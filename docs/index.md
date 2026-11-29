@@ -17,6 +17,7 @@ It is the Python version of [YPEA for MATLAB](https://github.com/smkalami/ypea),
 pip install ypea              # needs only NumPy
 pip install "ypea[plot]"      # with matplotlib for plots
 pip install "ypea[stats]"     # with SciPy for the statistical tests of experiments
+pip install "ypea[all]"       # with both
 ```
 
 YPEA needs Python 3.12 or newer.
@@ -34,7 +35,7 @@ problem = ypea.Problem(
     name="sphere",
 )
 
-pso = ypea.PSO(max_iter=100, pop_size=100, w=0.5, wdamp=1, c1=1, c2=2)
+pso = ypea.PSO(max_iter=100, pop_size=100, w=0.5, wdamp=1, c1=1, c2=2, w_final=None, max_velocity=None)
 result = pso.solve(problem, seed=1)
 
 print(result.best.obj_value)

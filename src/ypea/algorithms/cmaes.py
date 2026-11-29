@@ -62,8 +62,8 @@ class CMAES(Algorithm):
         n, lam = self.dim, self.lam
         mu = self.mu if self.mu is not None else lam // 2
         check(mu <= lam, "mu must not exceed the population size")
-        # eq. (49): ln((lambda + 1) / 2) - ln i, or ln(mu + 1/2) for a user given mu
-        top = np.log((lam + 1) / 2) if self.mu is None else np.log(mu + 0.5)
+        # eq. (49): ln((lambda + 1) / 2) - ln i, or ln(mu + 1/2) for another user given mu
+        top = np.log((lam + 1) / 2) if mu == lam // 2 else np.log(mu + 0.5)
         w = top - np.log(np.arange(1, mu + 1))
         self.weights = w / w.sum()
         self.mu_eff = 1.0 / np.sum(self.weights**2)

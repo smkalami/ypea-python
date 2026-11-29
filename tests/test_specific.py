@@ -72,7 +72,8 @@ def test_iwo_infinite_weeds_get_no_extra_seeds():
 
 def test_ca_with_a_small_population_keeps_searching():
     p = ypea.Problem(ypea.Real("x", shape=5, lb=-5, ub=5), lambda s: float(np.sum(s.x**2)))
-    r = ypea.CA(pop_size=5, max_nfe=2000).solve(p, seed=0)
+    # type 3 moves toward the best solution, so it keeps searching when the intervals shrink
+    r = ypea.CA(pop_size=5, max_nfe=2000, influence_type=3, beta=1.0).solve(p, seed=0)
     assert r.history.trace_nfe[-1] > 100 and r.best.obj_value < 1.0  # stalled at 28 after 4 evaluations before
 
 
@@ -145,7 +146,7 @@ def test_pso_linear_inertia_and_velocity_limit(sphere10):
     ypea.PSO(w=0.9, w_final=0.4, max_velocity=0.1, max_iter=11).solve(sphere10, seed=0, callbacks=[watch])
     assert np.isclose(seen[0][0], 0.9) and np.isclose(seen[-1][0], 0.4)
     assert max(v for _, v in seen) <= 0.1
-    # the defaults are unchanged
+    # the defaults are the linear schedule from 0.9 to 0.4 with the limit 0.15
     a = ypea.PSO(max_nfe=2000).solve(sphere10, seed=1)
-    b = ypea.PSO(max_nfe=2000, w_final=None, max_velocity=None).solve(sphere10, seed=1)
+    b = ypea.PSO(max_nfe=2000, w=0.9, w_final=0.4, max_velocity=0.15).solve(sphere10, seed=1)
     assert np.array_equal(a.history.trace_obj_value, b.history.trace_obj_value)

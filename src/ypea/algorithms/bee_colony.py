@@ -16,7 +16,8 @@ class ABC(Algorithm):
     A bee changes one random component j of its source: v_j = x_j + phi (x_j - x_kj),
     where k is another random source and phi is uniform in
     [-max_acceleration, max_acceleration]. The new position replaces the source only if
-    it is better (greedy selection). Onlooker bees then pick sources with probability
+    it is strictly better (greedy selection, as in Karaboga's reference code; the 2007
+    paper says both "better" and "equal or better"). Onlooker bees then pick sources with probability
     proportional to their fitness and search around them the same way. A source that
     fails to improve ``trial_limit`` times in a row is abandoned, and a scout bee replaces
     it with a random solution.
@@ -30,8 +31,9 @@ class ABC(Algorithm):
     trial_limit : abandonment limit. None (the default) means onlooker_count * d, where d is
         the code size, as in Karaboga (2005, Table 2). YPEA for MATLAB used
         round(0.6 * d * pop_size).
-    fitness : "auto" (default), "paper" or "rank". The paper uses 1 / (1 + f) for
-        f >= 0 and 1 + |f| for f < 0 (on the objective turned into "smaller is better").
+    fitness : "auto" (default), "paper" or "rank". "paper" uses 1 / (1 + f) for
+        f >= 0 and 1 + |f| for f < 0 (on the objective turned into "smaller is better"),
+        the rule of Karaboga's reference code (the papers give fitness only as a value).
         "auto" uses that formula, but switches to ranks when the problem has constraints,
         because an infeasible solution has no meaningful objective value. With ranks the
         selection probabilities are ``selection_probs`` of the population.

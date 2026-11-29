@@ -44,7 +44,7 @@ ALGORITHMS = {
                             revolution_step_size=0.1, revolution_step_size_damp=0.99, zeta=0.2),
     "IWO": lambda: ypea.IWO(max_iter=1000, pop_size=50, initial_pop_size=10, min_seed_count=0,
                             max_seed_count=5, step_size=0.02),
-    "PSO": lambda: ypea.PSO(max_iter=100, pop_size=100, w=0.5, wdamp=1, c1=1, c2=2),
+    "PSO": lambda: ypea.PSO(max_iter=100, pop_size=100, w=0.5, wdamp=1, c1=1, c2=2, w_final=None, max_velocity=None),
     "SA": lambda: ypea.SA(max_iter=100, pop_size=5, max_sub_iter=10, move_count=15),
     "TLBO": lambda: ypea.TLBO(max_iter=1000, pop_size=30),
     # new in YPEA for Python

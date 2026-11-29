@@ -16,7 +16,7 @@ import ypea
 problem = ypea.Problem(ypea.Real("x", shape=20, lb=-10, ub=10),
                        lambda sol: ypea.benchmarks.sphere(sol.x), vectorized=True, name="sphere")
 
-alg = ypea.PSO(max_iter=100, pop_size=100, w=0.5, wdamp=1, c1=1, c2=2)
+alg = ypea.PSO(max_iter=100, pop_size=100, w=0.5, wdamp=1, c1=1, c2=2, w_final=None, max_velocity=None)
 result = alg.solve(problem, seed=1)
 print(result.summary())
 ```

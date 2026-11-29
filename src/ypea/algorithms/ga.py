@@ -19,7 +19,8 @@ class GA(Algorithm):
     ----------
     crossover_prob : fraction of the population size produced by crossover
     crossover_inflation : gamma of blend crossover. Each child component is
-        a*x1 + (1 - a)*x2 with a drawn from [-gamma, 1 + gamma] (BLX alpha). The
+        a*x1 + (1 - a)*x2 with a drawn from [-gamma, 1 + gamma] (BLX alpha), and the second
+        child is the mirror a*x2 + (1 - a)*x1 with the same a, as in DEAP's cxBlend. The
         default 0.5 is BLX-0.5 (Eshelman and Schaffer 1993). YPEA for MATLAB used 0.1.
     mutation_prob : fraction of the population size produced by mutation
     mutation_rate : fraction of components changed in a mutant. 0 turns mutation off, also in the native space
@@ -137,8 +138,9 @@ class GA(Algorithm):
 
     def iterate(self):
         n = self.pop_size
-        nc = 2 * round(self.crossover_prob * n / 2)
-        nm = round(self.mutation_prob * n)
+        # halves round up, as in YPEA for MATLAB
+        nc = 2 * int(np.floor(self.crossover_prob * n / 2 + 0.5))
+        nm = int(np.floor(self.mutation_prob * n + 0.5))
         children = []
         if nc:
             p = self.select(nc)

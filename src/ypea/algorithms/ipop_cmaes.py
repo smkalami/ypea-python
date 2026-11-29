@@ -23,7 +23,8 @@ class IPOPCMAES(CMAES):
     Each run is the ``CMAES`` of this package. When a restart criterion holds, a new run
     starts from a random mean with step size ``sigma0``, and the population size is
     multiplied by ``incpopsize``. The number of parents is always lambda // 2. The best
-    solution over all runs is the result.
+    solution over all runs is the result. Each restart evaluates its initial mean once.
+    Bounds are handled by reflection, as in ``CMAES`` (the paper used a penalty).
 
     Parameters
     ----------

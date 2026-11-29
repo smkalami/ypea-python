@@ -6,7 +6,7 @@
 pip install ypea
 ```
 
-NumPy is the only required dependency. Two optional groups add more:
+NumPy is the only required dependency. Two optional groups add more, and `ypea[all]` installs both:
 
 | Group | Adds | Needed for |
 |---|---|---|

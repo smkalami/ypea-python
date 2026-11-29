@@ -24,8 +24,8 @@ class BA(Algorithm):
     recruited bees, ``elite_site_bee_count`` bees for each of the ``elite_site_count``
     elite sites and ``selected_site_bee_count`` bees for each other selected site. Every
     recruited bee is drawn uniformly from the patch around its site, a box of half width
-    r in every component. A site moves to its best recruited bee only if that bee is
-    strictly better. All other sites are replaced by new random scouts.
+    r in every component (cut at the bounds). A site moves to its best recruited bee only
+    if that bee is strictly better. All other sites are replaced by new random scouts.
 
     Probabilistic mode (as in YPEA for MATLAB): every site gets a relative score d with
     mean 1. A site is abandoned for a new random scout with probability 0.6 if
@@ -57,17 +57,24 @@ class BA(Algorithm):
     Derived counts are rounded half away from zero, as in MATLAB. Bee counts per site are
     at least 1, so small populations still search their sites.
 
-    Differences from the paper: the 2006 paper starts the neighborhood at its initial
-    size and shrinks it gradually, but gives no rule. The geometric damping of r comes
-    from YPEA for MATLAB (``dance_radius_damp=1`` gives a fixed size).
-    The paper uses fewer selected sites (m / n about 0.1) and a smaller patch (about 0.005 to
-    0.05 of the range). On 119 benchmark problems these did better at d = 10 but worse at
-    d = 30, and no better overall, so the defaults keep the MATLAB values.
+    Differences from the papers: the 2005 note tests a neighborhood that shrinks with the
+    iteration count but recommends a fixed one, and the 2006 paper says it shrinks but
+    gives no rule. The geometric damping of r comes from YPEA for MATLAB
+    (``dance_radius_damp=1`` gives the note's fixed size). The note's code replaces each
+    selected site by its best recruit even when it is worse (and keeps copies of the elite
+    sites), and here a site moves only to a strictly better recruit. The papers use fewer
+    selected sites (m / n about 0.03 to 0.33) and a smaller patch (about 0.005 to 0.05 of
+    the range in 2006, smaller in the note). On 119 benchmark problems these did better at
+    d = 10 but worse at d = 30, and no better overall, so the defaults keep the MATLAB
+    values.
     The probabilistic mode and its thresholds come from YPEA for MATLAB, with a rank
-    based score in place of 1 / f.
+    based score in place of 1 / f. The 2005 note tests recruitment in proportion to fitness
+    and roulette site selection, prefers the equal split and best site selection, and has
+    no abandonment thresholds.
 
-    References: Pham, Ghanbarzadeh, Koc, Otri, Rahim and Zaidi (2005), The Bees
-    Algorithm, Technical Note, Manufacturing Engineering Centre, Cardiff University.
+    References: Pham, Ghanbarzadeh, Koc, Otri, Rahim and Zaidi (2005), Bee Algorithm: a
+    novel approach to function optimisation, Technical Note MEC 0501, Manufacturing
+    Engineering Centre, Cardiff University.
     Pham, Ghanbarzadeh, Koc, Otri, Rahim and Zaidi (2006), The Bees Algorithm: a novel
     tool for complex optimisation problems, IPROMS 2006.
     """

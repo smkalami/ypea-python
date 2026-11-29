@@ -75,7 +75,9 @@ def test_pso_trace_matches_studio_exactly(name):
     f = rosenbrock_in_order if "rosenbrock" in name else sphere_in_order
     p = ypea.Problem(ypea.Real("x", shape=var["shape"][0], lb=var["lb"], ub=var["ub"]), f)
     seed = ypea.StudioRng(ypea.derive_seed(run["seed"], 0))
-    alg = ypea.PSO(**run["settings"], max_nfe=run["budget"])
+    # the traces were recorded with the PSO defaults before 0.9.0, so those are given here
+    old = {"w": 1.0, "wdamp": 0.99, "w_final": None, "max_velocity": None}
+    alg = ypea.PSO(**{**old, **run["settings"]}, max_nfe=run["budget"])
     for _ in range(2):  # the same StudioRng object gives the same run twice
         r = alg.solve(p, seed=seed)
         assert r.nfe == data["nfe"]

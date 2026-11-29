@@ -20,7 +20,7 @@ problem = ypea.Problem(
 )
 
 # the settings of the MATLAB example
-pso = ypea.PSO(max_iter=100, pop_size=100, w=0.5, wdamp=1, c1=1, c2=2)
+pso = ypea.PSO(max_iter=100, pop_size=100, w=0.5, wdamp=1, c1=1, c2=2, w_final=None, max_velocity=None)
 result = pso.solve(problem, seed=1)
 
 print(result.summary())

@@ -202,7 +202,9 @@ class Comparator:
                 o = np.argsort(f[:, k], kind="stable")
                 v = f[o, k]
                 span = v[-1] - v[0]
-                if span > 0 and np.isfinite(span):
+                if not span > 0:  # equal values (or NaN): no boundary and no gaps
+                    continue
+                if np.isfinite(span):
                     dist[o[1:-1]] += (v[2:] - v[:-2]) / span
                 dist[o[0]] = dist[o[-1]] = np.inf
             d[idx] = dist

@@ -184,7 +184,7 @@ SPACES = {
         "accept_rate": real(0.05, 0.5, valid=_UNIT),
         "influence_type": categorical(1, 2, 3, 4),
         "alpha": real(0.1, 1.5, valid=_POS),
-        "beta": real(0.5, 2.0, valid=_POS),
+        "beta": real(0.1, 2.0, valid=_POS),
         "selection": categorical(True, False),
     }, integer(10, 100, valid=(1, None))),
     alg.CMAES: _space({
@@ -282,13 +282,13 @@ SPACES = {
     alg.NSGAIII: _space({}, pop_reason="None gives the paper's choice from the number of reference points",
                         divisions="set by the number of objectives (Table I of the paper)", **_MO_FIXED),
     alg.PSO: _space({
-        "w": real(0.3, 1.0, valid=_POS),
-        "wdamp": real(0.9, 1.0, valid=_UNIT),
+        "w": real(0.5, 1.2, valid=_POS),
+        "w_final": real(0.0, 0.6, valid=(0, None)),
+        "max_velocity": real(0.05, 0.5, log=True, valid=_POS),
         "c1": real(0.5, 2.5, valid=_POS),
         "c2": real(0.5, 2.5, valid=_POS),
     }, integer(10, 100, valid=(1, None)),
-        w_final="an optional schedule that replaces wdamp, off by default",
-        max_velocity="an optional limit, off by default"),
+        wdamp="used only when w_final is None (the YPEA for MATLAB damping)"),
     alg.RandomSearch: _space({}, integer(10, 200, valid=(1, None)),
                              max_archive="the size of the front is chosen by the user"),
     alg.SA: _space({
@@ -296,6 +296,7 @@ SPACES = {
         "initial_temp": real(1.0, 1e4, log=True, valid=_POS),
         "final_temp": real(1e-4, 1.0, log=True, valid=_POS),
         "move_count": integer(1, 10, valid=(1, None)),
+        "selection": categorical("chain", "pool"),
         "mutation_rate": real(0.01, 0.5, valid=_UNIT),
         "mutation_step_size": _STEP,
         "mutation_step_size_damp": _DAMP,
@@ -322,6 +323,8 @@ SPACES = {
         max_archive="the size of the front is chosen by the user"),
     alg.MOPSO: _space({
         "w": real(0.1, 0.9, valid=_POS),
+        "c1": real(0.5, 2.0, valid=_POS),
+        "c2": real(0.5, 2.0, valid=_POS),
         "repository_size": integer(50, 200, valid=(1, None)),
         "divisions": integer(5, 50, valid=(1, None)),
         "mutation_rate": real(0.1, 1.0, valid=_POS),

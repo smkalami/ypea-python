@@ -21,7 +21,8 @@ def aggregate(F, weights, ideal, method="tchebycheff", theta=5.0):
     * "tchebycheff": max_i w_i |f_i - z_i|
     * "weighted_sum": sum_i w_i f_i
     * "pbi": d1 + theta d2, where d1 = (f - z) . w / |w| is the distance along w and d2
-      the distance from f to the line through z with direction w
+      the distance from f to the line through z with the unit direction w / |w|, as in Fig. 2
+      of Zhang and Li (2007) (the printed formula omits the normalization)
 
     A zero weight times an infinite (worst) value counts as 0, and NaN as infinity.
     """

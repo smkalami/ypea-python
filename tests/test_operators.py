@@ -154,10 +154,11 @@ def test_partition_ordering_numbers_separators_by_group():
 
 
 def test_default_space_is_unchanged(sphere10):
-    # values recorded from GA and SA before native operators were added (GA with its old default inflation)
+    # values recorded from GA and SA before native operators were added (GA with its old default inflation,
+    # counts rounded half up since 0.9.0)
     r = ypea.GA(max_nfe=3000, pop_size=30, crossover_inflation=0.1).solve(sphere10, seed=0)
-    assert r.best.obj_value == 0.0012462842352094355 and len(r.history.trace_nfe) == 143
-    r = ypea.SA(initial_temp=10, final_temp=1e-4, max_nfe=3000).solve(sphere10, seed=0)
+    assert r.best.obj_value == 0.007633010416890378 and len(r.history.trace_nfe) == 149
+    r = ypea.SA(initial_temp=10, final_temp=1e-4, max_nfe=3000, selection="chain").solve(sphere10, seed=0)
     assert r.best.obj_value == 0.48971543105868015 and len(r.history.trace_nfe) == 56
 
 

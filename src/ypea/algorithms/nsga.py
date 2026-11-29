@@ -47,7 +47,7 @@ def reference_points(m, divisions=None):
     return np.vstack(layers)
 
 
-def normalize(f, ideal=None, extremes=None, first=None):
+def normalize(f, ideal=None, extremes=None, first=None, feasible=None):
     """Adaptive normalization of NSGA-III (Deb and Jain 2014, Algorithm 2).
 
     ``f`` (n, m) holds the objective values of S_t, all to be minimized. ``ideal`` and
@@ -61,7 +61,10 @@ def normalize(f, ideal=None, extremes=None, first=None):
     the extreme points. When it does not exist (singular), or an intercept is not finite or
     at most 1e-6, each intercept is the largest translated value in the first front, and an
     intercept still at most 1e-6 is the largest translated value in S_t (the paper does not
-    say what to do then: this is the rule of pymoo).
+    say what to do then: pymoo uses a similar rule, and also caps each intercept at the
+    worst value seen in the run). Only the rows marked in ``feasible`` (all rows when none
+    is marked) set the ideal point and the extreme points, as in pymoo, so an infeasible
+    row cannot fix the normalization for the rest of a constrained run.
 
     Returns (fn, ideal, extremes, intercepts) with fn = (f - ideal) / intercepts.
     """
@@ -72,8 +75,10 @@ def normalize(f, ideal=None, extremes=None, first=None):
     if not fin.any():
         return fn, ideal, extremes, None
     ff = f[fin]
-    ideal = ff.min(axis=0) if ideal is None else np.minimum(ideal, ff.min(axis=0))
-    cand = ff if extremes is None else np.vstack([extremes, ff])
+    use = fin if feasible is None or not (fin & feasible).any() else fin & feasible
+    fu = f[use]
+    ideal = fu.min(axis=0) if ideal is None else np.minimum(ideal, fu.min(axis=0))
+    cand = fu if extremes is None else np.vstack([extremes, fu])
     w = np.full((m, m), 1e-6)
     np.fill_diagonal(w, 1.0)
     asf = np.max((cand - ideal)[None, :, :] / w[:, None, :], axis=2)  # (axis, candidate)
@@ -155,8 +160,9 @@ class NSGAII(Algorithm):
 
     Constraints use constrained domination (Deb et al. 2002, Section VI) through the
     problem's comparator: a feasible solution dominates an infeasible one, and of two
-    infeasible ones the smaller violation dominates. The same order drives the sort and the
-    tournaments, so the constrained tournament of the paper comes for free.
+    infeasible ones the smaller violation dominates (with exactly equal violations, Pareto
+    dominance decides). The same order drives the sort and the tournaments, so the
+    constrained tournament of the paper comes for free.
 
     Parameters
     ----------
@@ -183,7 +189,9 @@ class NSGAII(Algorithm):
 
     Differences from the paper: the initial population also gets crowding distances, so
     the first tournaments use them too (the paper ranks it by front only). A tournament
-    between two solutions with the same front and distance is decided by a coin.
+    between two solutions with the same front and distance is decided by a coin. The two
+    competitors are drawn at random with replacement and compared by front (Deb's C code
+    pairs two shuffled copies of the population and compares by direct domination).
 
     Reference: K. Deb, A. Pratap, S. Agarwal and T. Meyarivan, "A fast and elitist
     multiobjective genetic algorithm: NSGA-II", IEEE Transactions on Evolutionary
@@ -350,7 +358,8 @@ class NSGAIII(NSGAII):
         last = np.sort(rank)[n - 1]
         s = np.flatnonzero(rank <= last)
         f = self.problem.comparator.sign * merged.F[s]  # every objective to be minimized
-        fn, self._ideal, self._extremes, _ = normalize(f, self._ideal, self._extremes, rank[s] == 0)
+        fn, self._ideal, self._extremes, _ = normalize(f, self._ideal, self._extremes, rank[s] == 0,
+                                                       feasible=merged.V[s] <= 0)
         if len(s) > n:
             pi, dist = associate(fn, self._ref)
             before = rank[s] < last

@@ -7,13 +7,14 @@ how the adaptation memory is updated, and how the population size changes.
 
 Rules common to the three classes:
 
-* A trial vector replaces its parent when it is at least as good (``no_worse``). It counts
-  as a success (its F and CR are stored, and the parent goes to the archive) only when it
-  is strictly better.
+* A trial vector replaces its parent when it is at least as good (``no_worse``) in SHADE
+  and L-SHADE, and only when it is strictly better in JADE (Table I of the JADE paper keeps
+  the parent on ties). It counts as a success (its F and CR are stored, and the parent goes
+  to the archive) only when it is strictly better.
 * A trial component outside [0, 1] is set to the midpoint between the parent's component
   and the violated bound, as in the papers.
-* The pbest vector is drawn from the best ``max(2, round(p N))`` members (at most N), as in
-  the reference code of SHADE and L-SHADE.
+* The pbest vector is drawn from the best ``max(2, round(p N))`` members (at most N), with
+  halves rounded up, as in the reference code of SHADE and L-SHADE.
 * Rows cut by the evaluation budget (infinite violation) never count as successes and never
   enter the archive.
 * Weights for the weighted means (SHADE, L-SHADE) are |f_parent - f_trial| on the "smaller
@@ -32,6 +33,8 @@ from ..algorithm import Algorithm, check, is_int, is_real
 
 class _AdaptiveDE(Algorithm):
     """Shared core: DE/current-to-pbest/1/bin with an archive. Subclasses define the hooks."""
+
+    strict_replacement = False  # JADE keeps the parent on ties
 
     def validate(self):
         super().validate()
@@ -81,6 +84,10 @@ class _AdaptiveDE(Algorithm):
         with np.errstate(invalid="ignore", over="ignore"):
             use_f = (old.V <= 0) & (new.V <= 0) & np.isfinite(fo) & np.isfinite(fn)
             d = np.where(use_f, np.abs(fo - fn), np.abs(old.V - new.V))
+            # a finite trial that beat a non-finite parent made the largest improvement
+            leap = (old.V <= 0) & (new.V <= 0) & ~np.isfinite(fo) & np.isfinite(fn)
+            finite = d[~leap & np.isfinite(d)]
+            d = np.where(leap, finite.max() if finite.size and finite.max() > 0 else 1.0, d)
             s = d.sum()
         if not (np.isfinite(s) and s > 0):
             return np.full(len(d), 1.0 / len(d))
@@ -104,7 +111,7 @@ class _AdaptiveDE(Algorithm):
         rows = np.arange(n)
         F, CR = self._sample(n)
 
-        top = np.clip(np.round(self._p_rates(n) * n).astype(int), 2, n)
+        top = np.clip(np.floor(self._p_rates(n) * n + 0.5).astype(int), 2, n)
         pbest = self.argsort(self.pop)[(self.rng.random(n) * top).astype(int)]
         r1 = (rows + 1 + self.rng.integers(n - 1, size=n)) % n  # never equal to i
         pool = np.concatenate([X, self._archive])
@@ -128,7 +135,8 @@ class _AdaptiveDE(Algorithm):
             self._archive = np.concatenate([self._archive, X[success]])
             w = self._weights(self.pop[success], new[success])
             self._update_memory(F[success], CR[success], w)
-        self.pop.replace(self.no_worse(new, self.pop) & valid, new)
+        keep_ties = self.better(new, self.pop) if self.strict_replacement else self.no_worse(new, self.pop)
+        self.pop.replace(keep_ties & valid, new)
         self._resize()
         self._trim_archive(self._archive_size(len(self.pop)))
 
@@ -155,6 +163,8 @@ class JADE(_AdaptiveDE):
     optional external archive", IEEE Transactions on Evolutionary Computation 13(5),
     945 to 958 (2009).
     """
+
+    strict_replacement = True
 
     name = "Adaptive Differential Evolution with Optional External Archive"
     short_name = "JADE"

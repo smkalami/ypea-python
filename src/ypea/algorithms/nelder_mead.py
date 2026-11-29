@@ -107,12 +107,13 @@ class NelderMead(Algorithm):
 
         r = self.evaluate(c + self.reflection * (c - x))
         if self.better(r, best)[0]:
-            e = self.evaluate(c + self.expansion * (r.X[0] - c))
+            # from c and the worst vertex, not from the clipped reflection (Lagarias et al. 1998)
+            e = self.evaluate(c + self.expansion * self.reflection * (c - x))
             new = e if self.better(e, r)[0] else r
         elif self.better(r, second)[0]:
             new = r
         elif self.better(r, worst)[0]:
-            o = self.evaluate(c + self.contraction * (r.X[0] - c))
+            o = self.evaluate(c + self.contraction * self.reflection * (c - x))
             new = o if self.no_worse(o, r)[0] else None
         else:
             i = self.evaluate(c - self.contraction * (c - x))

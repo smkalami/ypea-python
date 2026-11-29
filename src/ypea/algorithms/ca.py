@@ -32,18 +32,24 @@ class CA(Algorithm):
 
         1. normative size only: x_j += alpha * size_j * N
         2. situational direction only: x_j moves toward s_j by abs(0.1 * alpha * N)
-        3. (default) both: x_j moves toward s_j by abs(alpha * size_j * N)
-        4. normative size and direction: x_j moves up by abs(alpha * size_j * N) when it is
+        3. both: x_j moves toward s_j by abs(alpha * size_j * N) (the YPEA for MATLAB default)
+        4. (default) normative size and direction: x_j moves up by abs(alpha * size_j * N) when it is
            below xmin_j, down when it is above xmax_j, and by beta * alpha * size_j * N
            inside the interval
 
         When x_j equals s_j (types 2 and 3) the step keeps its random sign.
 
-        The four types follow Reynolds and Chung (1997), with every step multiplied by
-        ``alpha`` (``alpha=1`` reproduces types 1, 3 and 4), and type 2 uses the fixed
-        step 0.1 * alpha in place of a self adapted strategy parameter.
+        The four types are CAEP(Ns), CAEP(Sd), CAEP(Ns+Sd) and CAEP(Nsd) of Chung and
+        Reynolds (1998), Section 3.7, with every step multiplied by ``alpha``. So
+        ``alpha=1`` reproduces types 1 and 3, and type 4 with ``beta=0.2`` (the paper's
+        value). Type 2 uses the constant step 0.1 * alpha (the paper allows a constant or
+        a self adapted step).
     alpha : step size
-    beta : scaling factor of the step inside the normative interval (type 4)
+    beta : scaling factor of the step inside the normative interval (type 4, default 0.2 as
+        in the paper). Type 4 with beta 0.2 did better than type 3 on 108 of 119 problems
+        and worse on none (classic d = 10 and 30, CEC 2017 d = 10 and 30, combinatorial).
+        With very small populations (about 5) type 4 can stall as the intervals shrink,
+        and type 3 keeps moving toward the best solution.
     selection : True (default) selects the best ``pop_size`` of parents and offspring.
         False replaces every individual by its offspring, as in YPEA for MATLAB (the
         default influence type then does not converge).
@@ -52,11 +58,14 @@ class CA(Algorithm):
     parents and the offspring are merged and the best ``pop_size`` survive. The culture
     is then updated from the survivors.
 
-    Differences: the four influence types follow YPEA for MATLAB (they match the CAEP
-    variants of Chung and Reynolds). YPEA for MATLAB replaced every individual by its
-    moved copy, without selection. Here the population is selected from parents and
-    offspring, as in the evolutionary programming base of CAEP. The survivors
-    are chosen by truncation, not by the tournament of evolutionary programming.
+    Differences: the four influence types follow YPEA for MATLAB, and they match four of
+    the seven CAEP variants of Chung and Reynolds (1998, Table 5.2). YPEA for MATLAB
+    replaced every individual by its moved copy, without selection. Here the population is
+    selected from parents and offspring, as in the evolutionary programming base of CAEP.
+    The survivors are chosen by truncation, not by the CAEP tournament (each solution
+    against c = 40 random rivals). CAEP repairs a component that leaves the domain to a
+    point just inside the bound, and here it is clipped to the bound. CAEP uses 40
+    individuals and accepts the top 20 percent (our default).
 
     Reference: R. G. Reynolds, "An introduction to cultural algorithms", Proceedings of
     the Third Annual Conference on Evolutionary Programming, 1994, pp. 131 to 139.
@@ -71,7 +80,7 @@ class CA(Algorithm):
     name = "Cultural Algorithm"
     short_name = "CA"
 
-    def __init__(self, *, accept_rate=0.2, influence_type=3, alpha=0.9, beta=1.0, selection=True, **kwargs):
+    def __init__(self, *, accept_rate=0.2, influence_type=4, alpha=0.9, beta=0.2, selection=True, **kwargs):
         self.accept_rate = accept_rate
         self.selection = selection
         self.influence_type = influence_type

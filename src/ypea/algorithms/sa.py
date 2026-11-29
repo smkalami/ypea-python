@@ -12,9 +12,16 @@ class SA(Algorithm):
     """Population based Simulated Annealing, as in YPEA for MATLAB.
 
     Each of the ``pop_size`` current solutions makes ``move_count`` random moves per
-    sub iteration and keeps the best of them as its candidate. The candidate is
-    accepted if it is better, or otherwise with probability exp(-delta / T)
-    (Metropolis rule). With ``pop_size=1`` and ``move_count=1`` this is classic SA.
+    sub iteration, so N solutions give N M moves. With ``selection="chain"`` each solution
+    keeps the best of its own moves as its candidate, so the population is
+    N independent chains. With ``selection="pool"`` (default) all N M moves are sorted together, the
+    current solutions are sorted too, and the k-th best move is the candidate of the k-th
+    best solution, so several candidates may come from one promising solution (the scheme
+    of YPEA for MATLAB, with both sides sorted). A candidate is accepted if it is better,
+    or otherwise with probability exp(-delta / T) (Metropolis rule). With ``pop_size=1``
+    and ``move_count=1`` both are classic SA. On 119 benchmark problems pool won 40, tied 47
+    and lost 32 against chain: better on the classic functions, worse on CEC 2017, so try
+    chain on hard rotated or hybrid functions.
 
     Parameters
     ----------
@@ -22,6 +29,7 @@ class SA(Algorithm):
     initial_temp, final_temp : the temperature falls geometrically from initial_temp
         to final_temp over the planned length of the run
     move_count : moves per solution in each sub iteration
+    selection : "pool" (default) or "chain", how candidates are chosen from the moves
     mutation_rate : probability that a component changes in a move (at least one changes)
     mutation_step_size : standard deviation of the Gaussian move (in code units)
     mutation_step_size_damp : the step size is multiplied by this after every iteration
@@ -43,7 +51,9 @@ class SA(Algorithm):
     difference in objective value otherwise (so also for two feasible solutions). With
     a penalty it is the difference in penalized objective. The temperature is in those
     units, so set ``initial_temp`` to match the scale of the objective. The temperature
-    never falls below ``final_temp``, even when the run lasts longer than planned.
+    never falls below ``final_temp``, even when the run lasts longer than planned. The
+    temperature drops after each iteration, so the last planned iteration runs one step
+    above ``final_temp`` (as in YPEA for MATLAB).
 
     Reference: Kirkpatrick, Gelatt and Vecchi (1983).
     """
@@ -53,8 +63,9 @@ class SA(Algorithm):
 
     def __init__(self, *, max_sub_iter=10, initial_temp=1000.0, final_temp=1.0, move_count=5,
                  mutation_rate=0.1, mutation_step_size=0.1, mutation_step_size_damp=0.99,
-                 pop_size=10, space="encoded", operators=None, mutation=None, **kwargs):
+                 pop_size=10, space="encoded", operators=None, mutation=None, selection="pool", **kwargs):
         self.max_sub_iter = max_sub_iter
+        self.selection = selection
         self.initial_temp, self.final_temp = initial_temp, final_temp
         self.move_count = move_count
         self.mutation_rate = mutation_rate
@@ -69,6 +80,7 @@ class SA(Algorithm):
         super().validate()
         check(is_int(self.max_sub_iter, 1), "max_sub_iter must be a positive integer")
         check(is_int(self.move_count, 1), "move_count must be a positive integer")
+        check(self.selection in ("chain", "pool"), "selection must be 'chain' or 'pool'")
         check(is_real(self.initial_temp, 0) and self.initial_temp > 0, "initial_temp must be positive")
         check(is_real(self.final_temp, 0) and 0 < self.final_temp <= self.initial_temp,
               "final_temp must be positive and not above initial_temp")
@@ -114,9 +126,14 @@ class SA(Algorithm):
         cmp = self.problem.comparator
         for _ in range(self.max_sub_iter):
             moves = self.evaluate(self.move(np.repeat(self.pop.X, m, axis=0)))
-            # best move of each solution (moves of solution i are rows i*m .. i*m + m - 1)
-            ranks = self.ranks(moves).reshape(n, m)
-            cand = moves[np.arange(n) * m + np.argmin(ranks, axis=1)]
+            if self.selection == "pool":
+                # the n best moves of the whole pool against the current solutions, rank to rank
+                self.pop = self.sort(self.pop)
+                cand = moves[self.argsort(moves)[:n]]
+            else:
+                # best move of each solution (moves of solution i are rows i*m .. i*m + m - 1)
+                ranks = self.ranks(moves).reshape(n, m)
+                cand = moves[np.arange(n) * m + np.argmin(ranks, axis=1)]
             accept = self.better(cand, self.pop)
             # delta from the comparator keys, so "worse" means the same as everywhere else:
             # the primary key difference, or the secondary one when the primary keys are equal.

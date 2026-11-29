@@ -28,6 +28,10 @@ class ACOR(Algorithm):
     The defaults are those of YPEA for MATLAB. The paper tuned k = 50, m = 2,
     q = 0.0001 and xi = 0.85 for its benchmark functions.
 
+    Differences from the paper: the paper rotates the coordinate system of each ant
+    (Appendix A, with Gram-Schmidt), which helps on rotated functions and is why it needs
+    k >= n. Here, as in YPEA for MATLAB, each component is sampled along its own axis.
+
     Reference: Socha, K. and Dorigo, M. (2008). Ant colony optimization for continuous
     domains. European Journal of Operational Research, 185(3), 1155 to 1173.
     """

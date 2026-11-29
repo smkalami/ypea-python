@@ -34,12 +34,13 @@ Item codes (F1, V1, A1, and so on) label the defects found in a review of the MA
 
 ### PSO
 
-- Same update rule and defaults. All particles move at once (synchronous). In MATLAB the global best changed during the loop over particles.
+- Same update rule. All particles move at once (synchronous). In MATLAB the global best changed during the loop over particles.
+- The inertia weight falls linearly from 0.9 to 0.4 over the run (`w=0.9, w_final=0.4`, Shi and Eberhart) and each velocity component is limited to 0.15 in code units (`max_velocity=0.15`). MATLAB damped w from 1 by 0.99 per iteration without a velocity limit, which `w=1, wdamp=0.99, w_final=None, max_velocity=None` still gives and which stays better on random key combinatorial problems (see Default values below).
 
 ### DE
 
 - `rand-to-best` works (A1, it crashed on a typo in MATLAB).
-- Exponential crossover follows Storn and Price (1997): from a random start, a run of consecutive components whose length depends on `crossover_prob` (A2). MATLAB ignored `crossover_prob` and could copy more than all components.
+- Exponential crossover follows the usual rule (the 1997 paper of Storn and Price has only binomial crossover): from a random start, a run of consecutive components whose length depends on `crossover_prob` (A2). MATLAB ignored `crossover_prob` and could copy more than all components.
 - `target-to-best` is also available under its usual name, `current-to-best`.
 - A strategy is given as `DE("DE/best/2/bin")` or with the separate settings.
 - Trial vectors are built from the population at the start of the iteration (synchronous).
@@ -48,6 +49,7 @@ Item codes (F1, V1, A1, and so on) label the defects found in a review of the MA
 - Components of a trial vector outside [0, 1] are clipped to the bound (as in YPEA for MATLAB). Some textbooks reset them at random instead.
 - A trial vector replaces its target when it is at least as good (ties accepted), as in Storn and Price.
 - The scale factor defaults to the fixed F = 0.5 of Storn and Price. MATLAB drew F per component from [0.2, 0.9], which `beta_min=0.2, beta_max=0.9` still gives (see Default values below).
+- The crossover rate defaults to `crossover_prob=0.9`, the value Price, Storn and Lampinen (2005) advise when variables depend on each other. MATLAB used 0.2, their value for separable functions (see Default values below).
 
 ### GA
 
@@ -56,7 +58,7 @@ Item codes (F1, V1, A1, and so on) label the defects found in a review of the MA
 
 ### SA
 
-- Each solution keeps the best of its own `move_count` moves and compares it with itself. In MATLAB the k-th best move of the whole population was compared with the k-th solution, which mixed unrelated solutions.
+- By default (`selection="pool"`) all moves of the population are sorted together and the k-th best move is compared with the k-th best current solution, so several candidates can come from one promising solution. This is the MATLAB scheme, except that MATLAB kept the current solutions in their stored order instead of sorting them. `selection="chain"` gives independent chains: each solution keeps the best of its own `move_count` moves and compares it with itself (see Default values below).
 - The Metropolis rule follows the problem's comparison rules: with feasibility rules, the difference in violation when the violations differ, otherwise the difference in objective. With a penalty, the difference in penalized objective. The temperature never falls below `final_temp`.
 - When only `max_nfe` is set, the cooling schedule is fitted to the number of iterations the budget allows.
 
@@ -70,6 +72,7 @@ Item codes (F1, V1, A1, and so on) label the defects found in a review of the MA
 - The mean is no longer evaluated every iteration. Only the initial mean is evaluated once.
 - New settings: `sigma0` (MATLAB fixed it at 0.3), `x0` (initial mean).
 - Recombination weights and learning rates follow Table 1 of the tutorial (equations 48 to 58) with positive weights only.
+- The step size is capped at 1, the width of the whole search space in code units.
 - Samples use the symmetric root of the covariance, mean + sigma * B D B^T z. The tutorial writes B D z, which has the same distribution, but the symmetric form does not depend on the signs or basis of the eigenvectors, so seeded runs are the same on every platform. Seeded CMA-ES and IPOP-CMA-ES results changed once in 0.4.0.
 
 ### IWO
@@ -84,7 +87,7 @@ Item codes (F1, V1, A1, and so on) label the defects found in a review of the MA
 - An employed or onlooker bee changes one random component: v_j = x_j + phi (x_j - x_kj), with phi uniform in [-max_acceleration, max_acceleration], as in the paper. MATLAB changed every component.
 - A source's trial counter resets to 0 when the source improves. MATLAB never reset it.
 - At most one scout per iteration: the source with the largest trial counter, if it has reached the limit. MATLAB replaced every source at the limit.
-- Onlooker probabilities use the paper's fitness, 1/(1 + f) for f >= 0 and 1 + |f| otherwise (F2). With constraints, ranks are used (`fitness="auto"`, the default). `fitness="paper"` or `"rank"` force one rule.
+- Onlooker probabilities use the fitness of Karaboga's reference code, 1/(1 + f) for f >= 0 and 1 + |f| otherwise (F2). With constraints, ranks are used (`fitness="auto"`, the default). `fitness="paper"` or `"rank"` force one rule.
 - The default number of onlookers is `pop_size` (the paper's SN), and the default trial limit is onlookers times the number of codes, as in Karaboga (2005, Table 2). MATLAB used 100 onlookers and round(0.6 * d * pop_size). Both can be set (`onlooker_count`, `trial_limit`).
 - Both bee phases are evaluated as one batch. Each source keeps the best candidate its onlookers found, if it is better.
 
@@ -110,10 +113,10 @@ Item codes (F1, V1, A1, and so on) label the defects found in a review of the MA
 ### CA
 
 - Influence types 2, 3 and 4 change only component j with the step for component j (A4). MATLAB added the step to the whole position vector inside the loop over j.
-- Survivors are selected from parents and offspring (the best `pop_size` survive), as in the evolutionary programming base of CAEP (Chung and Reynolds 1998). MATLAB had no selection, and the default influence type did not converge (about 60 to 70 on the 10D sphere). `selection=False` gives the MATLAB scheme.
+- Survivors are selected from parents and offspring (the best `pop_size` survive), a deterministic form of the tournament of CAEP (Chung and Reynolds 1998, each solution against c = 40 random rivals). MATLAB had no selection, and the default influence type did not converge (about 60 to 70 on the 10D sphere). `selection=False` gives the MATLAB scheme.
 - The belief space (normative and situational knowledge) is updated with the problem's comparison rules, so maximization and constraints work.
 - At least two solutions are accepted. With one, the normative intervals have zero width and the search stalls.
-- The four influence types keep the YPEA for MATLAB definitions. They come from Reynolds and Chung (1997), "Knowledge-based self-adaptation in evolutionary programming using cultural algorithms", IEEE ICEC, as given in Engelbrecht (2007), Section 14.3.4, equations 14.12 to 14.16. Two differences from that source: every step is multiplied by `alpha` (the source has no such factor, so `alpha=1` reproduces it for types 1, 3 and 4), and type 2 uses a fixed step of 0.1 alpha instead of the self adapted strategy parameter of evolutionary programming.
+- The four influence types keep the YPEA for MATLAB definitions. They are CAEP(Ns), CAEP(Sd), CAEP(Ns+Sd) and CAEP(Nsd) of Chung and Reynolds (1998), Section 3.7, also given in Engelbrecht (2007), Section 14.3.4. Two differences from that source: every step is multiplied by `alpha` (the source has no such factor, so `alpha=1` reproduces types 1 and 3, and type 4 with `beta=0.2`, the paper's value), and type 2 uses a constant step of 0.1 alpha (the paper allows a constant or a self adapted step).
 
 ### FA
 
@@ -123,7 +126,7 @@ Item codes (F1, V1, A1, and so on) label the defects found in a review of the MA
 ### HS
 
 - The damped bandwidth is used for pitch adjustment, so `fret_width_damp` has an effect (A3).
-- Pitch adjustment adds `bandwidth * U(-1, 1)`, as in Lee and Geem (2005). MATLAB used a normal distribution.
+- Pitch adjustment adds `bandwidth * U(-1, 1)`, the uniform step of Lee and Geem (2005), whose bandwidth is a fixed distance with no stated value. MATLAB used a normal distribution.
 - `fret_width_damp=1` keeps the bandwidth fixed, and `new_count=1` gives the one new harmony per iteration of the paper. The 2001 paper itself moves discrete values to a neighboring value.
 
 ### ICA
@@ -156,10 +159,15 @@ Defaults follow the value recommended in each algorithm's paper, and a default c
 | DE | `beta_min`, `beta_max` | 0.2, 0.9 (F drawn per component) | 0.5, 0.5 (fixed F = 0.5) | Storn and Price (1997), Simon (2013), Engelbrecht (2007) | never worse on 119 problems (classic d = 10 and 30, CEC 2017 d = 10 and 30, combinatorial): 38 wins, 81 ties, 0 losses, Friedman rank 1.25 against 1.75 |
 | GA | `crossover_inflation` | 0.1 | 0.5 (BLX-0.5) | Eshelman and Schaffer (1993), Simon (2013), Engelbrecht (2007) | 41 wins, 70 ties, 8 losses on the same 119 problems, Friedman rank 1.42 against 1.58. Slightly worse mean rank on CEC 2017 at d = 30 (1.59) |
 | CMA-ES | `pop_size` | 100 | 4 + floor(3 ln n) | Hansen (2016), Table 1, p. 31 | paper value |
-| IWO | step size schedule | `step_size_damp = 0.001` per iteration | `final_step_size = 0.001` with `modulation_index = 2` | schedule form of Mehrabian and Lucas (2006) | the MATLAB schedule stopped the search (see IWO above) |
+| IWO | step size schedule | `step_size_damp = 0.001` per iteration | `final_step_size = 0.001` with `modulation_index = 3` | schedule of Mehrabian and Lucas (2006), eq. 1, with the paper's recommended n = 3 (p. 366). 0.001 in code units is our choice. n = 3 did better than 2 on 40 of 119 problems and worse on 2 (classic d = 10 and 30, CEC 2017 d = 10 and 30, combinatorial) | the MATLAB schedule stopped the search (see IWO above) |
 | CA | `selection` | none | `True` | Chung and Reynolds (1998), CAEP | about 60 to 70 on the 10D sphere without it (see CA above) |
+| CA | `influence_type`, `beta` | 3, 1 | 4, 0.2 | CAEP(Nsd), Chung and Reynolds (1998), Section 3.7 | 108 wins, 11 ties, 0 losses on 119 problems (classic d = 10 and 30, CEC 2017 d = 10 and 30, combinatorial) |
 | BA | `neighborhood` | one component | `"patch"` | Pham et al. (2006) | see BA above |
 | ICA | `assimilation_coeff`, `zeta`, `empire_count`, `competition` | 1.5, 0.2, 5, roulette | 2, 0.1, 10, `"paper"` (the largest P - U(0, 1)) | Atashpaz-Gargari and Lucas (2007) | 30 wins, 83 ties, 6 losses on 119 problems (classic d = 10 and 30, CEC 2017 d = 10 and 30, combinatorial), Friedman rank 1.80 against 2.35 |
+| HS | `par` | 0.1 | 0.35 | Lee and Geem (2005) use 0.1 to 0.5 | 14 wins, 105 ties, 0 losses on 119 problems (classic d = 10 and 30, CEC 2017 d = 10 and 30, combinatorial) |
+| PSO | `w`, `wdamp`, `w_final`, `max_velocity` | 1, 0.99, none, none | 0.9, unused, 0.4, 0.15 | Shi and Eberhart (1998) and their later 0.9 to 0.4 schedule. The limit 0.15 (15 percent of the range) is our choice | 71 wins, 41 ties, 7 losses on 119 problems (classic d = 10 and 30, CEC 2017 d = 10 and 30, combinatorial). Worse on the combinatorial block (1 win, 5 ties, 5 losses), where the MATLAB settings stay the advice. The limit alone gave 55 wins, 55 ties, 9 losses |
+| DE | `crossover_prob` | 0.2 | 0.9 | Price, Storn and Lampinen (2005), p. 166 | 77 wins, 21 ties, 21 losses on 119 problems (classic d = 10 and 30, CEC 2017 d = 10 and 30, combinatorial), best Friedman rank in every block. 0.1 (Storn and Price 1997) had 39 wins, 34 ties, 46 losses |
+| SA | `selection` | pool, current solutions unsorted | `"pool"`, both sides sorted | YPEA for MATLAB | 40 wins, 47 ties, 32 losses against independent chains on 119 problems (classic d = 10 and 30, CEC 2017 d = 10 and 30, combinatorial). Better on the classic functions (26 wins, 8 losses), worse on CEC 2017 (12 wins, 22 losses) |
 
 Paper values that were tested and not adopted, because they did worse on the benchmarks (classic functions shifted and rotated at d = 10 and 30, and CEC 2017, with 15 runs and 10 000 * d evaluations, comparing the Friedman rank of the mean error and the Wilcoxon rank sum wins, ties and losses):
 
@@ -169,5 +177,10 @@ Paper values that were tested and not adopted, because they did worse on the ben
 | FA | `pop_size` | 100 | 40 | Yang (2009), p. 176 | Friedman rank 1.67 against 1.33 over the classic functions at d = 10 and 30, and significantly worse at d = 30 (2 wins, 12 ties, 11 losses, p = 0.003) |
 | HS | `new_count` | 20 | 1 (one new harmony per iteration) | Geem, Kim and Loganathan (2001) | 1 win, 39 ties, 10 losses over the classic functions at d = 10 and 30, significantly worse at d = 10 (p = 0.003) |
 | BA | site counts, `dance_radius` | 0.5, 0.4, 0.1, radius 0.1 | 0.1, 1/3, 0.05, radius 0.03 | Pham et al. (2006) | 48 wins, 26 ties, 45 losses on 119 problems: better at d = 10, worse at d = 30 (CEC 2017 d = 30: 2 wins, 21 losses). The smaller patch alone gave 53 wins, 24 ties, 42 losses with the same split |
+| DE | F (`beta_min`, `beta_max`) with CR 0.9 | 0.5 | 0.8 | Price, Storn and Lampinen (2005), p. 166 | 3 wins, 10 ties, 106 losses on 119 problems (classic d = 10 and 30, CEC 2017 d = 10 and 30, combinatorial) (F = 0.8 converges too slowly at 10 000 d evaluations) |
+| ABC | `trial_limit` | onlookers * d | 10 d, or 100 | other common values | 10 d: 4 wins, 98 ties, 17 losses. 100: 2 wins, 83 ties, 34 losses, on 119 problems (classic d = 10 and 30, CEC 2017 d = 10 and 30, combinatorial) |
+| BBO | `keep_rate` | 0.2 | 0.04 (about 2 of 50) | Simon (2008) | 12 wins, 92 ties, 15 losses on 119 problems (classic d = 10 and 30, CEC 2017 d = 10 and 30, combinatorial) |
+| ACOR | `pop_size`, `sample_count`, `q`, `zeta` | 100, 50, 0.5, 1 | 50, 2, 0.0001, 0.85 | Socha and Dorigo (2008), Table 2 | 42 wins, 26 ties, 51 losses on 119 problems (classic d = 10 and 30, CEC 2017 d = 10 and 30, combinatorial): slightly better at d = 30, worse on the combinatorial block (0 wins, 1 tie, 10 losses) |
+| MOPSO | `w` | 0.7 | 0.4 | Coello Coello et al. (2004) | on 21 ZDT, DTLZ and WFG problems, 0.7 had 14 wins, 2 ties, 5 losses in IGD and 13, 4, 4 in hypervolume against 0.4 |
 
 The other defaults either equal their paper value (CMA-ES, IPOP-CMA-ES, L-SHADE, FA `gamma`), use the standard published values (JADE, SHADE, Nelder-Mead) or keep the YPEA for MATLAB value, because their papers give no general value or have not been checked yet.

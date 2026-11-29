@@ -106,11 +106,12 @@ def test_equality_single_objective_run():
     p = ypea.Problem(ypea.Real("x", shape=2, lb=-2, ub=2), circle)
     assert p.evaluate(ypea.Solution(x=np.array([1.0, 0.0])))[1] == 0.0
     assert p.evaluate(ypea.Solution(x=np.array([2.0, 0.0])))[1] == pytest.approx(3 - 1e-4 - 1e-6)
-    r = ypea.DE(max_nfe=20000).solve(p, seed=0)
+    # DE finds this thin feasible ring on some seeds only, so the test keeps the CR of the run it was written for
+    r = ypea.DE(max_nfe=20000, crossover_prob=0.2).solve(p, seed=0)
     assert r.best.feasible and -1.4145 < r.best.obj_value < -1.3
     q = ypea.Problem(ypea.Real("x", shape=2, lb=-2, ub=2),
                      lambda s: (s.x.sum(axis=1), np.zeros((len(s.x), 0)), (s.x**2).sum(axis=1) - 1), vectorized=True)
-    rq = ypea.DE(max_nfe=20000).solve(q, seed=0)
+    rq = ypea.DE(max_nfe=20000, crossover_prob=0.2).solve(q, seed=0)
     assert rq.best.obj_value == pytest.approx(r.best.obj_value) and rq.best.violation == r.best.violation
 
 

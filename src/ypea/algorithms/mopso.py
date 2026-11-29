@@ -79,8 +79,8 @@ class MOPSO(Algorithm):
     1. Each particle takes a leader from the repository: a hypercube is chosen by roulette,
        with fitness 10 divided by the number of members in it (so sparse regions are
        preferred), and then a member of that hypercube at random.
-    2. ``v = w v + r1 (pbest - x) + r2 (leader - x)`` and ``x = x + v``, with r1 and r2
-       uniform in [0, 1] for each component. A component that leaves [0, 1] is set to the
+    2. ``v = w v + c1 r1 (pbest - x) + c2 r2 (leader - x)`` and ``x = x + v``, with r1 and r2
+       uniform in [0, 1] for each component (the paper has c1 = c2 = 1). A component that leaves [0, 1] is set to the
        bound and its velocity is reversed.
     3. Mutation: with probability ``p = (1 - t) ** (5 / mutation_rate)``, where t is the
        share of the run used, one random component of a particle is redrawn uniformly
@@ -98,6 +98,8 @@ class MOPSO(Algorithm):
     pop_size : number of particles (default 100, as in the paper)
     w : inertia weight (default 0.7). The paper uses 0.4. On 21 ZDT, DTLZ and WFG problems
         (15 runs, 25 000 evaluations), 0.7 gave a better IGD on 13 and a worse one on 6.
+    c1, c2 : acceleration toward the particle's best position and toward its leader
+        (default 1 and 1, as in the paper, which has no such factors)
     repository_size : the largest size of the leader repository (default 100)
     divisions : number of grid divisions per objective (default 30)
     mutation_rate : sets how fast mutation fades, through the exponent 5 / mutation_rate
@@ -134,9 +136,11 @@ class MOPSO(Algorithm):
     short_name = "MOPSO"
     objectives = "multi"
 
-    def __init__(self, *, w=0.7, repository_size=100, divisions=30, mutation_rate=0.5,
+    def __init__(self, *, w=0.7, c1=1.0, c2=1.0, repository_size=100, divisions=30, mutation_rate=0.5,
                  max_archive=None, **kwargs):
         self.w = w
+        self.c1 = c1
+        self.c2 = c2
         self.repository_size = repository_size
         self.divisions = divisions
         self.mutation_rate = mutation_rate
@@ -146,6 +150,7 @@ class MOPSO(Algorithm):
     def validate(self):
         super().validate()
         check(is_real(self.w, 0), "w must be non negative")
+        check(is_real(self.c1, 0) and is_real(self.c2, 0), "c1 and c2 must be non negative")
         check(is_int(self.repository_size, 1), "repository_size must be a positive integer")
         check(is_int(self.divisions, 1), "divisions must be a positive integer")
         check(is_real(self.mutation_rate, 0), "mutation_rate must be non negative")
@@ -168,7 +173,9 @@ class MOPSO(Algorithm):
         rep = rep[np.sort(first)]
         while len(rep) > self.repository_size:
             index, counts = self._cubes(rep)
-            members = np.flatnonzero(index == np.argmax(counts))
+            crowded = np.flatnonzero(counts == counts.max())  # ties are common, pick one at random
+            cube = crowded[self.rng.integers(len(crowded), size=1)[0]]
+            members = np.flatnonzero(index == cube)
             drop = members[self.rng.integers(len(members), size=1)[0]]
             rep = rep[np.flatnonzero(np.arange(len(rep)) != drop)]
         return rep
@@ -179,7 +186,7 @@ class MOPSO(Algorithm):
         index, counts = self._cubes(rep)
         leader = rep.X[select_leaders(index, counts, n, self.rng)]
         r1, r2 = self.rng.random((2, n, d))
-        V = self.w * V + r1 * (self.pbest.X - X) + r2 * (leader - X)
+        V = self.w * V + self.c1 * r1 * (self.pbest.X - X) + self.c2 * r2 * (leader - X)
         X = X + V
         out = (X < 0) | (X > 1)
         V[out] = -V[out]

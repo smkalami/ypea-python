@@ -318,3 +318,14 @@ def test_wrong_use(name):
             make(name, mutation=NativeMutation(swap, ypea.Permutation))
         with pytest.raises(TypeError, match="crossover"):
             make(name, crossover="sbx")
+
+
+def test_mopso_accelerations():
+    # c1 = c2 = 1 is the paper's update, and other values change the search
+    p = ypea.benchmarks.multi_problem("zdt1", dim=6, front_points=50)
+    a = ypea.MOPSO(max_nfe=600).solve(p, seed=1).front.obj_values
+    b = ypea.MOPSO(max_nfe=600, c1=1.0, c2=1.0).solve(p, seed=1).front.obj_values
+    c = ypea.MOPSO(max_nfe=600, c1=1.5, c2=0.5).solve(p, seed=1).front.obj_values
+    assert np.array_equal(a, b) and not np.array_equal(a, c)
+    with pytest.raises(ValueError, match="c1 and c2"):
+        ypea.MOPSO(c1=-1)
