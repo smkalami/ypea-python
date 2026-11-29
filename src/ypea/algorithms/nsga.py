@@ -23,7 +23,7 @@ def crowded_tournament(rng, rank, crowd, n):
     return np.where(a_wins, a, b)
 
 
-# the paper's Table I for 3, 5, 8, 10 and 15 objectives, our choice for the others
+# the paper's Table I for 3, 5, 8, 10 and 15 objectives, ypea's choice for the others
 def default_divisions(m):
     """Default divisions of the NSGA-III reference points for ``m`` objectives: one number
     for one layer, or (boundary, inside) for two layers."""
@@ -155,14 +155,11 @@ class NSGAII(Algorithm):
     each pair is crossed, and every child is mutated. Parents and children are merged and
     sorted into non-dominated fronts. The best fronts fill the next population, and the
     last front that does not fit whole is cut by crowding distance, the largest first.
-    The front and crowding distance of each survivor are those computed in the merged
-    population, as in the paper.
 
-    Constraints use constrained domination (Deb et al. 2002, Section VI) through the
-    problem's comparator: a feasible solution dominates an infeasible one, and of two
-    infeasible ones the smaller violation dominates (with exactly equal violations, Pareto
-    dominance decides). The same order drives the sort and the tournaments, so the
-    constrained tournament of the paper comes for free.
+    Constraints use constrained domination (Deb et al. 2002, Section VI): a feasible
+    solution dominates an infeasible one, and of two infeasible ones the smaller violation
+    dominates (with exactly equal violations, Pareto dominance decides). The sort and the
+    tournaments both use it.
 
     Parameters
     ----------
@@ -177,21 +174,13 @@ class NSGAII(Algorithm):
         settings, ``PolynomialMutation(eta=20)``, which changes each of the n codes with
         probability 1/n.
     space : "encoded" (the default) applies ``crossover`` and ``mutation`` to the [0, 1]
-        codes. "native" decodes each variable and applies its native operators, as GA does
-        (permutation crossovers and moves, integer and selection operators, see the guide
+        codes. "native" applies the native operators of each variable type (see the guide
         Native operators). Real variables keep SBX and polynomial mutation, so a problem
         with only Real variables runs exactly as with "encoded".
     operators : dict or None
         Native operators per variable name, as in GA (needs ``space="native"``).
-    max_archive : int or None
-        The largest size of the front kept in the result (see ``RandomSearch``). None (the
-        default) keeps every non-dominated solution found.
-
-    Differences from the paper: the initial population also gets crowding distances, so
-    the first tournaments use them too (the paper ranks it by front only). A tournament
-    between two solutions with the same front and distance is decided by a coin. The two
-    competitors are drawn at random with replacement and compared by front (Deb's C code
-    pairs two shuffled copies of the population and compares by direct domination).
+    max_archive : largest size of ``Result.front``. None (default) keeps every
+        non-dominated solution. When there are more, the most crowded ones are dropped.
 
     Reference: K. Deb, A. Pratap, S. Agarwal and T. Meyarivan, "A fast and elitist
     multiobjective genetic algorithm: NSGA-II", IEEE Transactions on Evolutionary
@@ -263,21 +252,17 @@ class NSGAII(Algorithm):
 
 
 class NSGAIII(NSGAII):
-    """Reference point based Non-dominated Sorting Genetic Algorithm III for many objectives.
+    """Reference-point-based Non-dominated Sorting Genetic Algorithm III for many objectives.
 
-    It is NSGA-II with a different way to cut the last front and no tournament. Each
+    NSGA-II with a different way to cut the last front and no tournament. Each
     iteration makes ``pop_size`` children from parents picked at random, crossed and
     mutated. Parents and children are merged and sorted into non-dominated fronts, and
     the best fronts fill S_t until it holds at least N solutions. When S_t has more, the
     members of S_t are normalized, each is associated with its nearest reference line, and
     the free places go one at a time to the least crowded reference points (niching).
 
-    Normalization (Algorithm 2 of the paper): the objectives are translated by the ideal
-    point (the smallest value of each objective found in every S_t so far), the extreme
-    point of each axis minimizes the achievement scalarizing function among S_t and the
-    extreme points found before, and the intercepts of the hyperplane through the extreme
-    points scale each objective. See ``normalize`` for what happens when the hyperplane
-    does not exist.
+    Objectives are normalized as in Algorithm 2 of the paper, with the ideal and extreme
+    points kept over the run (feasible solutions only, once one exists).
 
     Parameters
     ----------
@@ -285,32 +270,19 @@ class NSGAIII(NSGAII):
         The number of divisions p of each objective for the reference points of Das and
         Dennis: comb(m + p - 1, p) points. A pair (p_boundary, p_inside) gives two layers,
         the inside one shrunk by half toward the center, as the paper does for many
-        objectives. None (the default) gives the paper's choice (Table I): 12 for 3
-        objectives (91 points), 6 for 5 (210), (3, 2) for 8 and 10 (156 and 275), (2, 1)
-        for 15 (135). For the other numbers of objectives: 99 for 2 (100 points), 8 for 4
-        (165), (3, 2) for 6 to 10, and (2, 1) above 10.
+        objectives. None (the default) picks them from the number of objectives, as the
+        table below shows (Table I of the paper where it has a value).
     pop_size : population size N. None (the default) gives the smallest multiple of 4 at
         least as large as the number of reference points, as in Table I of the paper.
     crossover : ypea.operators.Crossover or None
         None (the default) is ``SBX(eta=30, prob=1.0)``, the setting of Table II.
     mutation : ypea.operators.Mutation or None
         None (the default) is ``PolynomialMutation(eta=20)`` with probability 1/n.
-    max_archive : int or None
-        The largest size of the front kept in the result. None keeps all of it.
+    space, operators : native operators, as in ``NSGAII``
+    max_archive : as in ``NSGAII``
 
-    Constraints: the fronts come from the problem's comparator, so with constraints they
-    follow constrained domination (feasible solutions first, then the smaller violation).
-    This is not the constrained NSGA-III of part II of the paper, which changes the
-    selection and the niching for infeasible solutions.
-
-    Differences from the paper: the paper's Table I has no setting for 2, 4, 6, 7, 9 or
-    more than 10 (other than 15) objectives, so those defaults are our choice. When the
-    hyperplane through the extreme points does not exist, the paper does not say what to
-    do, and the intercepts fall back to the largest values in the first front (see
-    ``normalize``). The paper's text (Section IV C) keeps the ideal and extreme points over
-    the whole run, while Algorithm 2 computes them from S_t alone. This class follows the
-    text, so it updates both in every iteration. Aspiration points supplied by the user
-    are not supported.
+    Constraints use the problem's rule, constrained domination by default. This is not the
+    constrained NSGA-III of part II of the paper.
 
     Reference: K. Deb and H. Jain, "An evolutionary many-objective optimization algorithm
     using reference-point-based nondominated sorting approach, part I: solving problems

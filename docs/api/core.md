@@ -1,6 +1,6 @@
 # Problems, results and runs
 
-The core classes. All of them are available from the top level package, for example `ypea.Problem`.
+All core classes are available from the top-level package, for example `ypea.Problem`.
 
 ::: ypea.problem.Problem
     options:

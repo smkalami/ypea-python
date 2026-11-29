@@ -17,8 +17,8 @@ def _mark(paths, key):
 
 
 EXAMPLES = _mark(sorted((ROOT / "examples").glob("*.py")), lambda p: p.stem)
-# differences-from-matlab.md has no code
-SKIP_PAGES = {"differences-from-matlab.md"}
+# changes.md has no code
+SKIP_PAGES = {"changes.md"}
 PAGES = _mark(sorted(p for p in (ROOT / "docs").rglob("*.md") if p.name not in SKIP_PAGES), lambda p: p.name)
 FENCE = re.compile(r"^```python\n(.*?)^```", re.M | re.S)
 

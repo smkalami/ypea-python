@@ -1,7 +1,7 @@
 """Solve a traveling salesman problem (TSP) with Simulated Annealing.
 
-A Python version of doc_ypea_sa.m of YPEA for MATLAB: 30 cities on a circle of radius 40,
-in shuffled order. The shortest tour follows the circle. Run it as
+The instance has 30 cities on a circle of radius 40, in shuffled order. The shortest
+tour follows the circle. Run it as
 
     python tsp_sa.py [output folder]
 
@@ -32,7 +32,7 @@ def tour_length(sol):
 problem = ypea.Problem(ypea.Permutation("tour", n), tour_length, name="circle_tsp30")
 optimum = 2 * n * radius * np.sin(np.pi / n)  # the perimeter of the regular polygon
 
-# the settings of the MATLAB example. The run stops when it finds the optimal tour.
+# the run stops when it finds the optimal tour
 sa = ypea.SA(
     max_iter=100, pop_size=5, max_sub_iter=10, move_count=15,
     mutation_rate=1 / problem.code_size, mutation_step_size=0.5, mutation_step_size_damp=1,

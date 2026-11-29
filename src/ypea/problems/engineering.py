@@ -1,8 +1,8 @@
 """Constrained engineering design problems.
 
 Each function returns a vectorized ``Problem`` (minimization) in the most cited formulation,
-with constraints ``g <= 0``, the best known value as ``optimum``, and ``info`` holding the best
-known solution (``x_opt``), the variant and the source. The best known points are stored with
+with constraints ``g <= 0``, the best-known value as ``optimum``, and ``info`` holding the
+best-known solution (``x_opt``), the variant and the source. The best-known points are stored with
 full precision: each was computed on the active constraints of the formulation below, and it
 rounds to the values published in the cited papers.
 """
@@ -61,17 +61,17 @@ def pressure_vessel(mixed=True):
 
     mixed=True (default, the original problem): Ts and Th are integer multiples of 0.0625 inch,
     given by ``Integer("thickness", 2, lb=1, ub=99)`` in those units, and ``Real("x")`` holds
-    (R, L). Best known f = 6059.714335 at Ts = 0.8125, Th = 0.4375, R = 42.098446,
+    (R, L). Best-known f = 6059.714335 at Ts = 0.8125, Th = 0.4375, R = 42.098446,
     L = 176.636596.
 
     mixed=False: the continuous version, with ``Real("x")`` = (Ts, Th, R, L) and
-    0 <= Ts, Th <= 99. Best known f = 5885.332774 at (0.778169, 0.384649, 40.319619, 200),
+    0 <= Ts, Th <= 99. Best-known f = 5885.332774 at (0.778169, 0.384649, 40.319619, 200),
     often reported as 5885.3328.
 
     References: E. Sandgren, "Nonlinear integer and discrete programming in mechanical design
-    optimization", Journal of Mechanical Design 112 (1990) 223-229. B. K. Kannan and
+    optimization", Journal of Mechanical Design 112 (1990) 223 to 229. B. K. Kannan and
     S. N. Kramer, "An augmented Lagrange multiplier based method for mixed integer discrete
-    continuous optimization", Journal of Mechanical Design 116 (1994) 405-411.
+    continuous optimization", Journal of Mechanical Design 116 (1994) 405 to 411.
     """
     source = "Sandgren (1990), Kannan and Kramer (1994)"
     if mixed:
@@ -121,11 +121,11 @@ def welded_beam():
     Pc = 4.013 E sqrt(t^2 b^6 / 36) / L^2 (1 - t / (2 L) sqrt(E / (4 G))), with P = 6000 lb,
     L = 14 inch, E = 30e6 psi and G = 12e6 psi. Bounds: 0.1 <= h, b <= 2 and 0.1 <= l, t <= 10.
 
-    Best known f = 1.724852 at (h, l, t, b) = (0.205730, 3.470489, 9.036624, 0.205730).
+    Best-known f = 1.724852 at (h, l, t, b) = (0.205730, 3.470489, 9.036624, 0.205730).
     Other versions of this problem use other constants or constraints, with other best values.
 
     Reference: C. A. C. Coello, "Use of a self adaptive penalty approach for engineering
-    optimization problems", Computers in Industry 41 (2000) 113-127.
+    optimization problems", Computers in Industry 41 (2000) 113 to 127.
     """
     x_opt = np.array([0.20572963978607842, 3.4704886656280074, 9.036623910357712, 0.2057296397861004])
     return Problem(Real("x", lb=[0.1, 0.1, 0.1, 0.1], ub=[2.0, 10.0, 10.0, 2.0]), welded_beam_obj,
@@ -153,7 +153,7 @@ def spring():
     outer diameter (four constraints). Bounds: 0.05 <= d <= 2, 0.25 <= D <= 1.3, 2 <= N <= 15.
     N is continuous, as in most papers.
 
-    Best known f = 0.012665233 at (d, D, N) = (0.051689, 0.356718, 11.288966). The rounded
+    Best-known f = 0.012665233 at (d, D, N) = (0.051689, 0.356718, 11.288966). The rounded
     point violates the first constraint by about 4e-6, the stored ``x_opt`` is feasible.
 
     Reference: J. S. Arora, Introduction to Optimum Design, McGraw-Hill, 1989. A. D. Belegundu,
@@ -197,13 +197,13 @@ def speed_reducer():
     Bounds: 2.6 <= x1 <= 3.6, 0.7 <= x2 <= 0.8, 17 <= x3 <= 28, 7.3 <= x4, x5 <= 8.3,
     2.9 <= x6 <= 3.9, 5.0 <= x7 <= 5.5.
 
-    Best known f = 2994.471066 at (3.5, 0.7, 17, 7.3, 7.715320, 3.350215, 5.286654). Some papers
+    Best-known f = 2994.471066 at (3.5, 0.7, 17, 7.3, 7.715320, 3.350215, 5.286654). Some papers
     use 7.8 as the lower bound of x5, which makes this point infeasible.
 
     References: J. Golinski, "An adaptive optimization system applied to machine synthesis",
-    Mechanism and Machine Theory 8 (1973) 419-436. E. Mezura-Montes and C. A. C. Coello,
+    Mechanism and Machine Theory 8 (1973) 419 to 436. E. Mezura-Montes and C. A. C. Coello,
     "Useful infeasible solutions in engineering optimization with evolutionary algorithms",
-    MICAI 2005, LNAI 3789, 652-662.
+    MICAI 2005, LNAI 3789, 652 to 662.
     """
     x_opt = np.array([3.5, 0.7, 17.0, 7.3, 7.715319911478245, 3.3502146660964467, 5.286654464980222])
     return Problem(Real("x", lb=[2.6, 0.7, 17.0, 7.3, 7.3, 2.9, 5.0], ub=[3.6, 0.8, 28.0, 8.3, 8.3, 3.9, 5.5]),
@@ -232,11 +232,11 @@ def three_bar_truss():
     x1 (outer bars) and x2 (middle bar), subject to three stress constraints, with l = 100 cm,
     P = 2 kN/cm^2 and sigma = 2 kN/cm^2. Bounds: 0 <= x1, x2 <= 1.
 
-    Best known f = 263.8958434 at (0.7886751, 0.4082483).
+    Best-known f = 263.8958434 at (0.7886751, 0.4082483).
 
     Reference: T. Ray and P. Saini, "Engineering design optimization using a swarm with an
     intelligent information sharing among individuals", Engineering Optimization 33 (2001)
-    735-748.
+    735 to 748.
     """
     x_opt = np.array([0.7886751347347404, 0.40824829006808844])
     return Problem(Real("x", 2, lb=0.0, ub=1.0), three_bar_truss_obj, vectorized=True, name="three_bar_truss",
@@ -259,11 +259,11 @@ def gear_train():
     the gear ratio Ta Tb / (Td Tf) is as close as possible to 1/6.931:
     f = (1/6.931 - Ta Tb / (Td Tf))^2. Only the bounds constrain the problem.
 
-    Best known f = 2.700857e-12 at (16, 19, 43, 49), which is the global optimum (checked by
+    Best-known f = 2.700857e-12 at (16, 19, 43, 49), which is the global optimum (checked by
     enumeration). Swapping Ta with Tb, or Td with Tf, gives the same value.
 
     Reference: E. Sandgren, "Nonlinear integer and discrete programming in mechanical design
-    optimization", Journal of Mechanical Design 112 (1990) 223-229.
+    optimization", Journal of Mechanical Design 112 (1990) 223 to 229.
     """
     return Problem(Integer("teeth", 4, lb=12, ub=60), gear_train_obj, vectorized=True, name="gear_train",
                    optimum=2.7008571488865134e-12,

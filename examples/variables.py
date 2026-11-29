@@ -1,8 +1,7 @@
 """Every type of decision variable, with random samples of its decoded values.
 
-A Python version of doc_ypea_var.m of YPEA for MATLAB. Each variable is stored as codes in
-[0, 1], and ``decode`` turns codes into values. ``sample`` decodes random codes. Indices
-are 0 based. Run it as ``python variables.py``.
+Each variable is stored as codes in [0, 1], and ``decode`` turns codes into values.
+``sample`` decodes random codes. Indices are 0 based. Run it as ``python variables.py``.
 """
 
 import numpy as np

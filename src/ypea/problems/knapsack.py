@@ -13,7 +13,7 @@ import numpy as np
 from ..problem import Problem
 from ..variables import Binary, Integer
 
-__all__ = ["KnapsackObjective", "knapsack", "integer_knapsack", "matlab_knapsack", "mknap1"]
+__all__ = ["KnapsackObjective", "knapsack", "integer_knapsack", "small_knapsack", "mknap1"]
 
 
 class KnapsackObjective:
@@ -66,14 +66,15 @@ def integer_knapsack(values, weights, capacity, upper, *, name="integer_knapsack
                    optimum=optimum, info={"source": source, "best_known": optimum})
 
 
-def matlab_knapsack():
-    """The 20 item binary knapsack of the YPEA for MATLAB documentation (capacity 20, optimum 73)."""
+def small_knapsack():
+    """A small 0/1 knapsack: 20 items, capacity 20, optimum 73."""
     v = [9, 6, 8, 7, 6, 3, 6, 1, 6, 6, 7, 9, 9, 7, 6, 9, 6, 1, 2, 8]
     w = [5, 8, 2, 5, 6, 1, 6, 4, 1, 5, 2, 2, 2, 2, 2, 1, 6, 3, 5, 7]
     x_opt = np.array([1, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0])
-    p = knapsack(v, w, 20, name="matlab_knapsack", optimum=73, source="YPEA for MATLAB, doc_ypea_problem")
+    p = knapsack(v, w, 20, name="small_knapsack", optimum=73, source="YPEA toolbox example")
     p.info["x_opt"] = x_opt
     return p
+
 
 
 def mknap1():

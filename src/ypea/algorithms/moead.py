@@ -59,44 +59,29 @@ class MOEAD(Algorithm):
         largest Das and Dennis lattice with at most ``pop_size`` points, so the population
         may be smaller: for 3 objectives, 100 gives 91 subproblems and 300 gives 300. For
         2 objectives every size is exact.
-    neighbors : T, the size of each neighborhood (default 20, as in the paper). It is
+    neighbors : T, the size of each neighborhood (default 20). It is
         reduced to the number of subproblems when larger.
     decomposition : "tchebycheff" (the default, used in the paper's continuous tests),
-        "weighted_sum" (reaches only the convex parts of a front) or "pbi" (penalty based
+        "weighted_sum" (reaches only the convex parts of a front) or "pbi" (penalty-based
         boundary intersection).
-    theta : the penalty factor of "pbi" (default 5, as in the paper).
+    theta : the penalty factor of "pbi" (default 5).
     crossover : ypea.operators.Crossover or None. The default (None) is the paper's
-        simulated binary crossover with index 20 and rate 1, ``SBX(prob=1.0)``. Of the two
-        children of SBX the first is kept (SBX swaps them at random).
+        simulated binary crossover with index 20 and rate 1, ``SBX(prob=1.0)``.
     mutation : ypea.operators.Mutation or None. The default (None) is the paper's
         polynomial mutation with index 20 and rate 1/n, ``PolynomialMutation()``.
-    space : "encoded" (the default) applies ``crossover`` and ``mutation`` to the [0, 1]
-        codes. "native" decodes each variable and applies its native operators, as GA does
-        (permutation crossovers and moves, integer and selection operators, see the guide
-        Native operators). Real variables keep SBX and polynomial mutation, so a problem
-        with only Real variables runs exactly as with "encoded".
-    operators : dict or None
-        Native operators per variable name, as in GA (needs ``space="native"``).
+    space, operators : native operators, as in ``NSGAII``
     batch : bool
         False (the default) follows the paper: each child is evaluated on its own and
-        updates the population before the next child is bred. True is a variant for costly
-        or parallel objectives: each iteration breeds all N children from the population
-        as it stands at the start of the iteration, evaluates them in one call (so a
-        vectorized objective or an executor gets N solutions at once), and then applies the
-        ideal point and neighbor updates of the children in subproblem order. The variant
-        is not in the paper. Its children cannot use the improvements made earlier in the
-        same iteration, so it may converge a little slower per evaluation.
-    max_archive : int or None
-        The largest size of the front (``Result.front``). None (the default) keeps every
-        non-dominated solution found.
+        updates the population before the next child is bred, so a vectorized objective
+        or an executor gives no speed up. True breeds all N children of an iteration from
+        the population at its start and evaluates them in one call, then applies their
+        updates in subproblem order. This variant suits costly or parallel objectives.
+    max_archive : largest size of ``Result.front``. None (default) keeps every
+        non-dominated solution.
 
     The paper's external population EP is not kept, because every run already keeps the
     exact archive of non-dominated solutions (``Result.front``). The objectives are used
     as they are (no normalization), with each objective turned into minimization first.
-
-    As in the paper, each child is evaluated on its own by default, so the objective is
-    called once per evaluation, and a vectorized objective or an executor gives no speed
-    up unless ``batch=True``.
 
     **Constraints.** A child is compared with a neighbor's solution by the problem's own
     rule, applied to the subproblem values: with Deb's feasibility rules the smaller total
@@ -132,7 +117,7 @@ class MOEAD(Algorithm):
         super().validate()
         check(is_int(self.neighbors, 2), "neighbors must be an integer of at least 2")
         check(self.decomposition in DECOMPOSITIONS, f"decomposition must be one of {DECOMPOSITIONS}")
-        check(is_real(self.theta, 0), "theta must be non negative")
+        check(is_real(self.theta, 0), "theta must be nonnegative")
         check(isinstance(self.batch, bool), "batch must be True or False")
         check_space(self)
 

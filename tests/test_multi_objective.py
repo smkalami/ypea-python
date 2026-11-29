@@ -343,7 +343,7 @@ def test_experiment_report_and_tune_with_several_objectives(tmp_path):
     assert rep.table().data["describe"]["two"]["RS"]["mean"] == rep.values("RS", "two", "hypervolume").mean()
     with pytest.raises(ValueError, match="no true front"):
         rep.table(metric="igd")
-    with pytest.raises(ValueError, match="single objective"):
+    with pytest.raises(ValueError, match="single-objective"):
         ypea.tune(ypea.RandomSearch, [p], budget=10, max_nfe_per_run=50)
 
 

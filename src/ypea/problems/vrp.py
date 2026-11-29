@@ -76,7 +76,7 @@ def cvrp(coords=None, demands=None, capacity=None, n_vehicles=None, *, distances
     if demands.ndim != 1 or len(demands) < 2 or demands[0] != 0:
         raise ValueError("demands must be a vector with the depot first and demand 0 at the depot")
     if np.any(demands < 0):
-        raise ValueError("demands must be non negative")
+        raise ValueError("demands must be nonnegative")
     if coords is not None:
         coords = np.asarray(coords, dtype=float)
         if coords.shape != (len(demands), 2):
@@ -115,7 +115,7 @@ def read_cvrplib(path, n_vehicles=None, *, rounding=True, optimum=None):
     example A-n32-k5), else to ceil(total demand / capacity). With ``rounding`` (default, the
     CVRPLIB convention for EUC_2D), distances are rounded to the nearest integer. ``optimum``
     defaults to a value given in the COMMENT line ("Optimal value: 784"). In some sets the
-    ``-kN`` number is the fewest vehicles possible, and the best known solution uses more
+    ``-kN`` number is the fewest vehicles possible, and the best-known solution uses more
     routes, so pass a larger ``n_vehicles`` when the instance needs it.
     """
     spec, sections = _parse_tsplib(Path(path).read_text())

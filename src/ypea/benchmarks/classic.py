@@ -10,7 +10,7 @@ Sources:
   optimization problems", Int. J. Math. Model. Numer. Optim. 4(2).
 - Yao, Liu and Lin (1999), "Evolutionary programming made faster", IEEE TEVC 3(2).
 - Awad et al. (2016), the CEC 2017 technical report "Problem definitions and evaluation
-  criteria for the CEC 2017 special session on single objective real parameter numerical
+  criteria for the CEC 2017 special session on single-objective real parameter numerical
   optimization".
 - Suganthan et al. (2005), the CEC 2005 technical report.
 """

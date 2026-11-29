@@ -35,36 +35,36 @@ def parse_strategy(text):
 class DE(Algorithm):
     """Differential Evolution (Storn and Price, 1995 and 1997).
 
+    Each trial vector mixes a mutant (a base vector plus F times the difference of random
+    vectors) with its target, and replaces the target when it is at least as good. All
+    trial vectors of an iteration are built from the same population.
+
     Parameters
     ----------
     strategy : str, optional
         Short form like ``"DE/best/2/bin"``. Sets ``base_vector``, ``diff_vectors_count``
         and ``crossover_method``.
-    base_vector : "rand", "best", "current-to-best" or "rand-to-best"
-        ("target-to-best" is accepted as the MATLAB name of "current-to-best"). The pull
-        toward the best vector uses the scale factor F (the 1995 report's DE2 has a separate
-        lambda).
+    base_vector : "rand", "best", "current-to-best" or "rand-to-best".
+        "target-to-best" is another name for "current-to-best". The pull toward the best
+        vector uses the scale factor F.
     diff_vectors_count : number of difference vectors
     crossover_method : "bin" or "exp"
     crossover_prob : crossover rate CR (default 0.9). Price, Storn and Lampinen (2005,
         p. 166) advise 0.2 for separable functions and 0.9 or 0.95 when the variables
-        depend on each other. Storn and Price (1997, p. 356) suggest 0.1 as a first choice.
-        On 119 benchmark problems 0.9 won 77, tied 21 and lost 21 against 0.2 (the YPEA
-        for MATLAB value), and 0.1 was worse than 0.2. The same book suggests F of 0.8 or
-        more with CR 0.9 for regular convergence, but at 10 000 d evaluations F = 0.8
-        lost 106 of 119 problems against F = 0.5, so raise F only for long runs.
+        depend on each other. 0.9 was chosen on benchmark tests.
     beta_min, beta_max : the scale factor is drawn uniformly from [beta_min, beta_max]
-        for every component (jitter, in the terms of Price, Storn and Lampinen). The default
-        is the fixed F = 0.5 of Storn and Price. ``beta_min=0.2, beta_max=0.9`` gives the
-        jitter of YPEA for MATLAB.
+        for every component (jitter). The default is the fixed F = 0.5 of Storn and Price.
+        For example, ``beta_min=0.2, beta_max=0.9`` draws F per component from [0.2, 0.9].
+        The same book suggests F of 0.8 or more with CR 0.9, but that converges too slowly
+        for short budgets, so raise F only for long runs.
 
-    A trial vector replaces its target when it is at least as good, as in the pseudocode of
-    Storn and Price (1997, Fig. 3), which helps on flat regions. The 1995 report replaces
-    only when the trial is strictly better. In exponential crossover, the number of copied
-    components L is 1 to d with P(L >= v) = CR^(v - 1), the usual rule (the 1997 paper has
-    only binomial crossover). The 1995 report draws L from 0 to d - 1, where L = 0 would
-    waste an evaluation on an unchanged vector.
-    All trial vectors of an iteration are built from the same population (synchronous).
+    In exponential crossover, the number of copied components L is 1 to d with
+    P(L >= v) = CR^(v - 1).
+
+    References: R. Storn and K. Price, "Differential evolution: a simple and efficient
+    heuristic for global optimization over continuous spaces", Journal of Global
+    Optimization 11, 1997. K. V. Price, R. M. Storn and J. A. Lampinen, "Differential
+    Evolution: A Practical Approach to Global Optimization", Springer, 2005.
     """
 
     name = "Differential Evolution"

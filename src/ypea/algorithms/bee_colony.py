@@ -12,41 +12,30 @@ FITNESS_MODES = ("auto", "paper", "rank")
 class ABC(Algorithm):
     """Artificial Bee Colony (Karaboga, 2005, and Karaboga and Basturk, 2007).
 
-    Each food source (a member of the population of ``pop_size``) has one employed bee.
-    A bee changes one random component j of its source: v_j = x_j + phi (x_j - x_kj),
-    where k is another random source and phi is uniform in
-    [-max_acceleration, max_acceleration]. The new position replaces the source only if
-    it is strictly better (greedy selection, as in Karaboga's reference code; the 2007
-    paper says both "better" and "equal or better"). Onlooker bees then pick sources with probability
-    proportional to their fitness and search around them the same way. A source that
-    fails to improve ``trial_limit`` times in a row is abandoned, and a scout bee replaces
-    it with a random solution.
+    Each food source (one of ``pop_size`` solutions) has an employed bee. The bee changes
+    one random component j of its source, v_j = x_j + phi (x_j - x_kj), where k is
+    another random source and phi is uniform in [-max_acceleration, max_acceleration].
+    The source moves only if the new position is strictly better, as in Karaboga's
+    reference code. Onlooker bees then pick sources in proportion to their fitness and
+    search around them the same way. A source that fails to improve ``trial_limit`` times
+    in a row is abandoned, and a scout bee replaces it with a random solution.
 
     Parameters
     ----------
     pop_size : number of food sources (the paper's SN)
-    onlooker_count : number of onlooker bees per iteration. None (the default) means SN
-        (pop_size), as in the paper. YPEA for MATLAB used 100.
+    onlooker_count : number of onlooker bees per iteration. None (the default) means
+        pop_size.
     max_acceleration : the limit a of the uniform factor phi in [-a, a]
     trial_limit : abandonment limit. None (the default) means onlooker_count * d, where d is
-        the code size, as in Karaboga (2005, Table 2). YPEA for MATLAB used
-        round(0.6 * d * pop_size).
-    fitness : "auto" (default), "paper" or "rank". "paper" uses 1 / (1 + f) for
-        f >= 0 and 1 + |f| for f < 0 (on the objective turned into "smaller is better"),
-        the rule of Karaboga's reference code (the papers give fitness only as a value).
-        "auto" uses that formula, but switches to ranks when the problem has constraints,
-        because an infeasible solution has no meaningful objective value. With ranks the
-        selection probabilities are ``selection_probs`` of the population.
+        the code size (Karaboga 2005, Table 2).
+    fitness : "auto" (default), "paper" or "rank". "paper" uses 1 / (1 + f) for f >= 0
+        and 1 + |f| for f < 0, with f turned into "smaller is better" (the rule of
+        Karaboga's reference code). "auto" uses that formula but switches to ranks when
+        the problem has constraints, since an infeasible solution has no meaningful
+        objective value. "rank" always uses ranks.
 
-    Differences from the paper
-    --------------------------
-    The bees of each phase work synchronously, so a phase is evaluated as one batch.
-    Every employed bee uses the sources as they were at the start of the phase. All
-    onlookers choose their sources at once, and each source keeps the best of the
-    candidates its onlookers found if that is better (greedy selection). Its trial
-    counter then resets to 0, or else grows by the number of onlookers that visited it.
-    At most one scout appears per iteration: the source with the largest
-    trial counter, if that counter has reached the limit.
+    Unlike the paper, each bee phase is evaluated as one batch, from the sources as they
+    were at its start.
 
     References: Karaboga, D. (2005). An idea based on honey bee swarm for numerical
     optimization. Technical report TR06, Erciyes University. Karaboga, D. and Basturk, B.
@@ -69,7 +58,7 @@ class ABC(Algorithm):
         super().validate()
         check(self.pop_size >= 2, "ABC needs pop_size >= 2")
         check(self.onlooker_count is None or is_int(self.onlooker_count, 0),
-              "onlooker_count must be a non negative integer or None")
+              "onlooker_count must be a nonnegative integer or None")
         check(is_real(self.max_acceleration, 0) and self.max_acceleration > 0, "max_acceleration must be positive")
         check(self.trial_limit is None or is_int(self.trial_limit, 1), "trial_limit must be a positive integer or None")
         check(self.fitness in FITNESS_MODES, f"fitness must be one of {FITNESS_MODES}")

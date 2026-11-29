@@ -1,4 +1,4 @@
-"""Plots. Needs matplotlib (``pip install ypea[plot]``).
+"""Plots. Needs matplotlib (``pip install "ypea[plot]"``).
 
 ``convergence`` draws single runs and ``front`` the objective vectors of multi-objective
 results. ``band``, ``boxes`` and ``rank_bars`` draw the results

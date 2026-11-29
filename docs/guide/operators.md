@@ -1,8 +1,8 @@
 # Native operators
 
-By default every algorithm works on the [0, 1] codes of the variables. This works for every variable type, but for some types an operator made for the type works better: a crossover of two tours should give a tour that keeps parts of both parents.
+Every algorithm works on the [0, 1] codes of the variables by default. That covers every type, but some types do better with operators made for them: a crossover of two tours should give a tour that keeps parts of both parents.
 
-GA, SA, NSGA-II, NSGA-III, SPEA2 and MOEA/D have a setting `space`. With `space="native"` they decode each variable, apply its native operators, and encode the children back:
+GA, SA, NSGA-II, NSGA-III, SPEA2 and MOEA/D take `space="native"`. They then decode each variable, apply its native operators, and encode the children back:
 
 ```python
 import ypea
@@ -14,13 +14,13 @@ for space in ("encoded", "native"):
 ```
 
 ```text
-encoded  741.35
+encoded  1069.89
 native   545.90
 ```
 
 ## Several objectives
 
-NSGA-II, NSGA-III, SPEA2 and MOEA/D use the same native operators for every type except `Real`, which keeps the paper's simulated binary crossover and polynomial mutation on its codes. So a problem with only real variables runs exactly as with `space="encoded"`, and a problem with tours, selections or integers gets operators made for them. On a traveling salesman problem with two distance matrices, the native space finds shorter tours with a long enough budget:
+NSGA-II, NSGA-III, SPEA2 and MOEA/D use the same native operators for every type except `Real`, which keeps simulated binary crossover and polynomial mutation on its codes. So a problem with only real variables runs exactly as with `space="encoded"`, while tours, selections and integers get operators made for them. On a TSP with two distance matrices, the native space finds shorter tours with a long enough budget:
 
 ```python
 import numpy as np
@@ -60,15 +60,15 @@ native   shortest tours [569.8 624.2]
 | `Partition`, `BinaryPartition` | the `Permutation` crossovers, on the ordering of the n items and k - 1 separators | the `Permutation` moves, on the same ordering |
 | `FixedSum` | the code operators of the algorithm, on the codes of that variable | the same |
 
-Every native operator keeps the rules of its type: a permutation stays a permutation, a mask keeps exactly k ones, a partition keeps every item in exactly one group, and values stay inside their bounds.
+Native operators keep the rules of each type: a permutation stays a permutation, a mask keeps exactly k ones, a partition keeps every item in one group, and values stay within bounds. In a problem with several variables, each variable gets its own operators.
 
-For a partition, the ordering is rebuilt from the groups as the variable's `encode` builds it: the items of group 0, then separator n, the items of group 1, separator n + 1, and so on. So the separators are numbered by group position, and order crossover and PMX treat them as distinct values. This lets a routing problem with k vehicles be modeled as `Partition("routes", n=customers, k=vehicles)` and still use the permutation operators. In a problem with several variables, each variable gets its own operators.
+A partition is ordered as its `encode` builds it: the items of group 0, then separator n, the items of group 1, separator n + 1, and so on. The separators are thus distinct values for OX and PMX, so a routing problem with k vehicles can be `Partition("routes", n=customers, k=vehicles)` and still use the permutation operators.
 
-With GA on a combinatorial problem, also set `mutation_step_size_damp=1`, so the step does not shrink until the search stops moving. See [GA](../algorithms/ga.md#long-runs-and-combinatorial-problems).
+With GA on a combinatorial problem, also set `mutation_step_size_damp=1`, so the step does not shrink until the search stalls. See [GA](../algorithms/ga.md#long-runs-and-combinatorial-problems).
 
 ## Operators as settings
 
-GA takes `crossover=` and `mutation=`, and SA takes `mutation=`, to replace the default operators with any compatible operator of `ypea.operators`. None (the default) keeps the defaults above, with the same results as before.
+GA takes `crossover=` and `mutation=`, and SA takes `mutation=`, to replace the defaults with any compatible operator of `ypea.operators`. None (the default) keeps the defaults above.
 
 | Operator | Space | Use |
 |---|---|---|
@@ -89,17 +89,17 @@ print(f"{ga.solve(sphere, seed=1).best.obj_value:.3g}")
 0.0606
 ```
 
-Each operator declares its space. A code operator works on whole code vectors and needs `space="encoded"` (the default). A native operator needs `space="native"`, applies to the variables of the types it lists, and leaves the other variables with their defaults. An entry of `operators` for a variable still comes first. The run checks this before it starts and raises a clear error, for example for `SBX` with `space="native"`, or a native operator whose types match no variable of the problem.
+A code operator needs `space="encoded"` (the default). A native operator needs `space="native"` and changes only the variables of the types it lists. An `operators` entry for a variable overrides it. The run raises a clear error before it starts if they do not fit, for example `SBX` with `space="native"`.
 
-`eta` is the distribution index: larger values keep children and mutants closer to their parents. The defaults are the NSGA-II settings of Deb et al. (2002). Like every operator in ypea, these draw their random numbers only through the methods that `ypea.StudioRng` offers, in fixed shapes.
+`eta` is the distribution index: larger values keep children and mutants closer to their parents. The defaults are the NSGA-II settings of Deb et al. (2002).
 
 To write your own code operator, subclass `ypea.operators.Crossover` or `Mutation` and implement `__call__(x1, x2, rng)` or `__call__(x, rng)` on code batches of shape (n, d).
 
 ## Your own operators
 
-`operators` maps a variable name to an object with `crossover(x1, x2, rng)` and `mutate(x, rng)` methods, or to a tuple `(crossover, mutate)`. The functions get decoded batches of shape (n, *shape): a crossover returns two child batches and a mutation one batch. A missing method or a None entry keeps the default.
+`operators` maps a variable name to an object with `crossover(x1, x2, rng)` and `mutate(x, rng)` methods, or to a tuple `(crossover, mutate)`. Both get decoded batches of shape (n, *shape). A crossover returns two child batches and a mutation one batch. A missing method or a None entry keeps the default.
 
-The operator classes of `ypea.operators` take lists of the permutation operators, so a subset is one line:
+The operator classes take lists of operators, so a subset is one line:
 
 ```python
 from ypea.operators import PermutationOperators, inversion, order_crossover
@@ -134,14 +134,14 @@ print(f"{sa.solve(problem, seed=1).best.obj_value:.2f}")
 ```
 
 ```text
-524.73
+535.73
 ```
 
-Draw random numbers only from the `rng` argument, so the runs stay reproducible. To keep runs compatible with `ypea.StudioRng`, use only its methods: `random`, `uniform`, `integers`, `standard_normal`, `standard_cauchy`, `geometric`, `choice` and `permutation`.
+Draw random numbers only from `rng`, so runs stay reproducible. To stay compatible with `ypea.StudioRng`, use only its methods: `random`, `uniform`, `integers`, `standard_normal`, `standard_cauchy`, `geometric`, `choice` and `permutation`.
 
 ## Operator functions
 
-`ypea.operators` also has the single operators, for use in your own code:
+`ypea.operators` also has the single operators, for your own code:
 
 - crossovers of arrays: `uniform_crossover(x1, x2, rng)` and `one_point_crossover(x1, x2, rng)`,
 - crossovers of two permutations with cut points `i <= j`: `order_crossover`, `pmx` and `cycle_crossover`,

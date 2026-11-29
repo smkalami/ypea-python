@@ -13,7 +13,7 @@ from .io import (
     read_tsplib_tour,
     tsplib_distances,
 )
-from .knapsack import integer_knapsack, knapsack, matlab_knapsack, mknap1
+from .knapsack import integer_knapsack, knapsack, mknap1, small_knapsack
 from .nqueens import nqueens
 from .qap import QAPLIB_OPTIMA, qap
 from .transportation import transportation
@@ -29,7 +29,7 @@ __all__ = [
     "circle_tsp",
     "integer_knapsack",
     "knapsack",
-    "matlab_knapsack",
+    "small_knapsack",
     "mknap1",
     "nqueens",
     "plot_tour",

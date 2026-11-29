@@ -6,7 +6,7 @@ values back into codes (encode). Decoding is batch first: codes have shape
 (n, code_size), and values have shape (n, *shape). Partition variables return lists,
 because their groups have different sizes.
 
-Indices in decoded permutations, selections and partitions are 0 based.
+Indices in decoded permutations, selections and partitions are zero-based.
 """
 
 from __future__ import annotations
@@ -101,7 +101,7 @@ class Integer(Variable):
     def decode(self, codes):
         c = codes.reshape(len(codes), *self.shape)
         width = self.ub - self.lb + 1
-        # min() keeps code 1.0 at ub (MATLAB decoded it to ub + 1)
+        # min() keeps code 1.0 at ub instead of ub + 1
         return self.lb + np.minimum(np.floor(width * c).astype(np.int64), width - 1)
 
     def encode(self, values):
@@ -184,7 +184,7 @@ class Permutation(_RowVariable):
 
 
 class Selection(_RowVariable):
-    """An ordered selection of k distinct items out of n (0 based indices)."""
+    """An ordered selection of k distinct items out of n (zero-based indices)."""
 
     def __init__(self, name, n, k, count=None):
         super().__init__(name, n, count)
@@ -283,7 +283,7 @@ class BinaryPartition(Partition):
 
 
 class FixedSum(Variable):
-    """Non negative reals with a fixed sum.
+    """Nonnegative reals with a fixed sum.
 
     ``axis=None`` fixes the sum of all elements, ``axis=1`` the sum of each row, and
     ``axis=0`` the sum of each column. ``target`` is a scalar, or one value per row or column.

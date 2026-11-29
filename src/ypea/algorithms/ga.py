@@ -13,20 +13,24 @@ _SELECTION = {"random": "random", "rand": "random",
 
 
 class GA(Algorithm):
-    """Real coded Genetic Algorithm with (mu + lambda) survival, as in YPEA for MATLAB.
+    """Genetic Algorithm with (mu + lambda) survival.
+
+    Each iteration makes ``crossover_prob * pop_size`` children by crossover and
+    ``mutation_prob * pop_size`` mutants. Parents, children and mutants are merged, and
+    the best ``pop_size`` survive. Roulette wheel selection uses ranks, so it does not
+    depend on the scale or sign of the objective.
 
     Parameters
     ----------
     crossover_prob : fraction of the population size produced by crossover
     crossover_inflation : gamma of blend crossover. Each child component is
         a*x1 + (1 - a)*x2 with a drawn from [-gamma, 1 + gamma] (BLX alpha), and the second
-        child is the mirror a*x2 + (1 - a)*x1 with the same a, as in DEAP's cxBlend. The
-        default 0.5 is BLX-0.5 (Eshelman and Schaffer 1993). YPEA for MATLAB used 0.1.
+        child is the mirror a*x2 + (1 - a)*x1 with the same a. The default 0.5 is BLX-0.5.
     mutation_prob : fraction of the population size produced by mutation
     mutation_rate : fraction of components changed in a mutant. 0 turns mutation off, also in the native space
     mutation_step_size : standard deviation of the Gaussian mutation (in code units)
     mutation_step_size_damp : the step size is multiplied by this after every iteration
-    selection : "roulettewheel" (rank based), "tournament" or "random"
+    selection : "roulettewheel" (rank-based), "tournament" or "random"
     selection_pressure : pressure for roulette wheel selection
     tournament_size : number of competitors in tournament selection
     space : "encoded" (the default) works on the [0, 1] codes. "native" decodes each
@@ -48,11 +52,10 @@ class GA(Algorithm):
         ``mutation_prob`` still sets the number of mutants, and ``mutation_rate=0`` still
         turns mutation off.
 
-    Parents, mutants and children are merged, and the best ``pop_size`` survive.
-    Roulette wheel selection uses ranks, so it does not depend on the scale or sign of
-    the objective (MATLAB used raw objective values).
-
-    References: Goldberg (1989). Eshelman and Schaffer (1993) for blend crossover.
+    References: D. E. Goldberg, "Genetic Algorithms in Search, Optimization, and Machine
+    Learning", Addison-Wesley, 1989. L. J. Eshelman and J. D. Schaffer, "Real-coded genetic
+    algorithms and interval-schemata", Foundations of Genetic Algorithms 2, Morgan
+    Kaufmann, 1993 (blend crossover).
     """
 
     name = "Genetic Algorithm"
@@ -79,16 +82,16 @@ class GA(Algorithm):
 
     def validate(self):
         super().validate()
-        check(is_real(self.crossover_prob, 0), "crossover_prob must be non negative")
-        check(is_real(self.mutation_prob, 0), "mutation_prob must be non negative")
-        check(is_real(self.crossover_inflation, 0), "crossover_inflation must be non negative")
+        check(is_real(self.crossover_prob, 0), "crossover_prob must be nonnegative")
+        check(is_real(self.mutation_prob, 0), "mutation_prob must be nonnegative")
+        check(is_real(self.crossover_inflation, 0), "crossover_inflation must be nonnegative")
         check(is_real(self.mutation_rate, 0, 1), "mutation_rate must be in [0, 1]")
-        check(is_real(self.mutation_step_size, 0), "mutation_step_size must be non negative")
+        check(is_real(self.mutation_step_size, 0), "mutation_step_size must be nonnegative")
         check(is_real(self.mutation_step_size_damp, 0) and self.mutation_step_size_damp > 0,
               "mutation_step_size_damp must be positive")
         check(self.selection in _SELECTION.values(),
               "selection must be 'roulettewheel', 'tournament' or 'random'")
-        check(is_real(self.selection_pressure, 0), "selection_pressure must be non negative")
+        check(is_real(self.selection_pressure, 0), "selection_pressure must be nonnegative")
         check(is_int(self.tournament_size, 1),
               "tournament_size must be a positive integer")
         check(self.space in ("encoded", "native"), "space must be 'encoded' or 'native'")
@@ -138,7 +141,7 @@ class GA(Algorithm):
 
     def iterate(self):
         n = self.pop_size
-        # halves round up, as in YPEA for MATLAB
+        # halves round up, and crossover makes an even number of children
         nc = 2 * int(np.floor(self.crossover_prob * n / 2 + 0.5))
         nm = int(np.floor(self.mutation_prob * n + 0.5))
         children = []

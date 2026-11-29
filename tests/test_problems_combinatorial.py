@@ -24,7 +24,6 @@ from ypea.problem import Solution
 from ypea.problems import (
     circle_tsp,
     integer_knapsack,
-    matlab_knapsack,
     mknap1,
     nqueens,
     plot_tour,
@@ -35,6 +34,7 @@ from ypea.problems import (
     read_qaplib_solution,
     read_tsplib,
     read_tsplib_tour,
+    small_knapsack,
     tsp,
 )
 
@@ -502,8 +502,8 @@ def brute_force_max(problem):
     return f[np.all(g <= 0, axis=1)].max()
 
 
-def test_matlab_knapsack():
-    p = matlab_knapsack()
+def test_small_knapsack():
+    p = small_knapsack()
     f, g = p.objective(Solution(x=p.info["x_opt"]))
     assert f == 73 and np.all(g <= 0)
     assert p.sense == "max"
@@ -567,7 +567,7 @@ def test_nqueens():
 
 
 def all_problems():
-    return [random_tsp(12, seed=1), circle_tsp(10, seed=1), matlab_knapsack(), mknap1()[0],
+    return [random_tsp(12, seed=1), circle_tsp(10, seed=1), small_knapsack(), mknap1()[0],
             integer_knapsack([1, 2, 3], [2, 2, 2], 5, upper=4), qap(*np.random.default_rng(0).random((2, 7, 7))),
             nqueens(9)]
 

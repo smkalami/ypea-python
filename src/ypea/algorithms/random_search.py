@@ -8,18 +8,14 @@ from ..algorithm import Algorithm
 class RandomSearch(Algorithm):
     """Pure random search: every iteration samples ``pop_size`` new points uniformly.
 
-    A reference method for comparisons. It keeps no state, because the framework tracks
-    the best solution (or, with several objectives, the front). Each iteration makes
-    exactly one draw, ``rng.random((pop_size, d))``. It solves single and multi-objective
-    problems.
+    A baseline for comparisons, for single and multi-objective problems. The result keeps
+    the best solution found (or, with several objectives, the front).
 
     Parameters
     ----------
     pop_size : number of random points per iteration (default 100)
-    max_archive : int or None
-        With several objectives, the largest size of the front. When more non-dominated
-        solutions are found, the most crowded ones are dropped. None (the default) keeps
-        all of them.
+    max_archive : with several objectives, the largest size of ``Result.front``. None
+        (default) keeps every non-dominated solution.
     """
 
     name = "Random Search"
@@ -34,4 +30,5 @@ class RandomSearch(Algorithm):
         self.pop = self.random_population()
 
     def iterate(self):
+        # exactly one draw per iteration, rng.random((pop_size, d))
         self.pop = self.random_population()

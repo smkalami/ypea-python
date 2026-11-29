@@ -57,6 +57,7 @@ class Table:
         return out
 
     def to_csv(self, path=None) -> str:
+        """The table as CSV text, also written to ``path`` when given."""
         buf = io.StringIO()
         w = csv.writer(buf, lineterminator="\n")
         w.writerow(self.header)
@@ -64,6 +65,7 @@ class Table:
         return _save(buf.getvalue(), path)
 
     def to_markdown(self, path=None) -> str:
+        """The table as Markdown text with its notes, also written to ``path`` when given."""
         def esc(s):
             return s.replace("|", "\\|")
         lines = ["| " + " | ".join(map(esc, self.header)) + " |",
@@ -92,6 +94,7 @@ class Table:
         return _save("\n".join(lines) + "\n", path)
 
     def to_html(self, path=None) -> str:
+        """The table as an HTML fragment with its notes, also written to ``path`` when given."""
         e = html.escape
         lines = ["<table>", "<thead><tr>" + "".join(f"<th>{e(h)}</th>" for h in self.header) + "</tr></thead>",
                  "<tbody>"]

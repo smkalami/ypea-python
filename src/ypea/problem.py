@@ -29,23 +29,22 @@ class Problem:
         ``(f, g)`` where ``g`` is a constraint value or a list of them, each satisfied
         when ``g <= 0``, or ``(f, g, h)`` where ``h`` is an equality constraint value or a
         list of them, each satisfied when ``h`` is close to 0 (see ``equality_atol``).
-        ``g`` may be None when there are only equalities. With several objectives ``f`` is a list or array of ``n_obj``
-        values (not a tuple, because a tuple means ``(f, g)``). None for a problem whose
-        solutions you evaluate yourself with ``Algorithm.ask_tell`` (``solve`` then
-        raises an error).
+        ``g`` may be None when there are only equalities. With several objectives, ``f``
+        is a list or array of ``n_obj`` values, never a tuple. Pass None to evaluate the
+        solutions yourself with ``Algorithm.ask_tell``. ``solve`` then raises an error.
     sense : "min" or "max", or a list with one of them per objective
         A single string applies to every objective.
     n_obj : int, optional
         Number of objectives (default 1, or the length of ``sense`` when it is a list).
         With more than one, the problem needs a multi-objective algorithm, or
-        ``ypea.scalarize`` to turn it into a single objective problem.
+        ``ypea.scalarize`` to turn it into a single-objective problem.
     vectorized : bool
         If True, ``objective`` is called once per population with a ``Solution`` whose
         attributes have a leading population axis, and returns arrays: ``f`` with shape
         (n,) (or (n, n_obj) with several objectives), and ``g`` with shape (n,) or
         (n, number of constraints).
     constraints : "feasibility" or "penalty"
-        How constrained solutions are compared (see ``ypea.comparison``).
+        How constrained solutions are compared (see the guide Objectives and constraints).
     penalty : float
         Penalty coefficient, used with ``constraints="penalty"``.
     equality_atol, equality_rtol, equality_scale : float, float, float or list of float
@@ -62,6 +61,7 @@ class Problem:
         ``Result.constraint_scale``. False adds the raw violations. A list gives fixed
         scales, one per constraint (the inequalities, then the equalities).
     name : str, optional
+        Name for results and reports. Default: the name of the objective function.
     optimum : float, optional
         Known optimal objective value. Results then report the error ``|f - optimum|``.
     info : dict, optional
@@ -102,7 +102,7 @@ class Problem:
         scale = np.asarray(equality_scale, dtype=float)
         if not (np.isfinite(equality_atol) and equality_atol >= 0 and np.isfinite(equality_rtol)
                 and equality_rtol >= 0 and scale.ndim <= 1 and np.all(np.isfinite(scale)) and np.all(scale > 0)):
-            raise ValueError("equality_atol and equality_rtol must be non negative, "
+            raise ValueError("equality_atol and equality_rtol must be nonnegative, "
                              "and equality_scale a positive number or a list of them")
         self.equality_atol, self.equality_rtol = float(equality_atol), float(equality_rtol)
         self.equality_scale = equality_scale
@@ -146,6 +146,7 @@ class Problem:
         return [Solution(**dict(zip(names, row, strict=True))) for row in zip(*parts.values(), strict=True)]
 
     def decode_one(self, x) -> Solution:
+        """Decode one code vector into a ``Solution``."""
         X = np.asarray(x, dtype=float).reshape(1, -1)
         parts = {v.name: v.decode(X[:, a:b])[0] for v, a, b in
                  zip(self.vars, self._slices[:-1], self._slices[1:], strict=True)}
@@ -157,6 +158,7 @@ class Problem:
         return np.concatenate([v.encode([get(v.name)])[0] for v in self.vars])
 
     def random_codes(self, n, rng):
+        """Draw ``n`` random code vectors in [0, 1] with the generator ``rng``."""
         return rng.random((n, self.code_size))
 
     # evaluation

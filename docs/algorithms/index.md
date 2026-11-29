@@ -1,19 +1,21 @@
 # Algorithms
 
-Every algorithm is a class with its settings as keyword arguments and a `solve(problem, seed=None, callbacks=(), executor=None)` method. Each page below is generated from the docstring of the class: the signature gives every setting with its default, and the text gives the method, the meaning of each setting, the differences from the paper and the references.
+Every algorithm is a class that takes its settings as keyword arguments and has a `solve(problem, seed=None)` method that returns a `Result`. Each page gives the method, every setting with its default, and the references.
 
-For the common settings, the stopping rules, seeds and choosing an algorithm, see the user guide page [Algorithms](../guide/algorithms.md).
+Every algorithm also takes the [common settings](../guide/algorithms.md#common-settings): `max_iter`, `pop_size`, `max_nfe`, `target`, `max_time` and `display`. `target` has no effect with several objectives. Stopping rules, seeds and advice on choosing an algorithm are in the guide page [Algorithms](../guide/algorithms.md).
 
-In the table, n is the number of codes of the problem (the number of real variables for a continuous problem).
+The single-objective pages run the algorithm with its defaults and 20 000 evaluations on the sphere function in 20 dimensions, and show the printed summary. Their figure shows the current solutions on the Rastrigin function in two dimensions (seed 1) after 1, 5, 20 and 50 iterations, with a cross at the global minimum, and the error of the best solution against the evaluations on the right. On a multi-objective page, the example measures the IGD of the front, and the figure shows the front found on ZDT1 with 10 variables after 10 000 evaluations (seed 1), with the true front in gray.
+
+In the tables, n is the number of codes of the problem (the number of real variables for a continuous problem).
 
 <figure markdown="span">
   ![Convergence of six algorithms on Rastrigin](../assets/figures/convergence-many.svg)
   <figcaption>Six algorithms with default settings on Rastrigin in 10 dimensions (20 000 evaluations, seed 1). One run says little, so compare algorithms with the experiment runner.</figcaption>
 </figure>
 
-## From YPEA for MATLAB
+## Single objective
 
-The 15 algorithms of YPEA for MATLAB, with their known defects fixed. [Differences from YPEA for MATLAB](../differences-from-matlab.md) lists every change.
+The classic metaheuristics.
 
 | Class | Algorithm | Default population |
 |---|---|---|
@@ -33,9 +35,9 @@ The 15 algorithms of YPEA for MATLAB, with their known defects fixed. [Differenc
 | [`SA`](sa.md) | Simulated Annealing | 10 |
 | [`TLBO`](tlbo.md) | Teaching-Learning-Based Optimization | 100 |
 
-## New in YPEA for Python
+## Modern baselines and reference methods
 
-Four modern baselines for benchmark studies and two reference methods. See also [New algorithms](../new-algorithms.md).
+Four modern baselines for benchmark studies and two reference methods.
 
 | Class | Algorithm | Default population |
 |---|---|---|
@@ -48,7 +50,7 @@ Four modern baselines for benchmark studies and two reference methods. See also 
 
 ## Multiple objectives
 
-Algorithms for problems with several objectives. See [Multiple objectives](../guide/multi-objective.md). In the table, H is the number of reference points.
+See [Multiple objectives](../guide/multi-objective.md). In the table, H is the number of reference points.
 
 | Class | Algorithm | Default population |
 |---|---|---|

@@ -1,6 +1,6 @@
 """Traveling salesman problem (TSP).
 
-A tour is a permutation of the cities (0 based). Its length is the sum of the distances
+A tour is a permutation of the cities (zero-based). Its length is the sum of the distances
 between consecutive cities, including the edge back from the last city to the first.
 """
 
@@ -79,17 +79,16 @@ def random_tsp(n, seed=None, *, size=100.0):
 
 
 def circle_tsp(n=30, radius=40.0, seed=None, *, center=(50.0, 50.0)):
-    """The TSP of the YPEA for MATLAB SA example: ``n`` cities on a circle, in shuffled order.
+    """A TSP with ``n`` cities evenly spaced on a circle, in shuffled order.
 
     The optimal tour follows the circle, so the optimum is the perimeter of the regular
-    polygon, ``2 n radius sin(pi / n)``. (The MATLAB example used ``2 pi radius``, the
-    circumference, which no tour reaches.)
+    polygon, ``2 n radius sin(pi / n)``.
     """
     rng = np.random.default_rng(seed)
     angle = 2 * np.pi * rng.permutation(int(n)) / n
     coords = np.column_stack([center[0] + radius * np.cos(angle), center[1] + radius * np.sin(angle)])
     return tsp(coords, name=f"circle_tsp{n}", optimum=2 * n * radius * np.sin(np.pi / n),
-               source="YPEA for MATLAB, SA example")
+               source="YPEA toolbox SA example")
 
 
 def plot_tour(problem, tour, ax=None, **kwargs):

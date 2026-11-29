@@ -31,7 +31,7 @@ class IPOPCMAES(CMAES):
     pop_size : population size (lambda) of the first run. None (default) gives the CMA-ES
         default 4 + floor(3 ln n), where n is the number of codes.
     sigma0 : initial step size of every run, in code units (the search space is [0, 1] per
-        code). Default 0.5, half the width of the search space, as in the paper.
+        code). Default 0.5, half the width of the search space.
     x0 : initial mean of the first run as a code vector in [0, 1]. None (default) draws it at
         random. Later runs always start from a random mean.
     incpopsize : factor that multiplies lambda at each restart. Default 2.
@@ -47,11 +47,8 @@ class IPOPCMAES(CMAES):
         coordinate i. None (default) gives 1e-12 * sigma0.
     max_condition : restart when the condition number of C exceeds this. Default 1e14.
 
-    Two more criteria are always on: NoEffectAxis (adding 0.1 standard deviation along a
-    principal axis, one axis per iteration in turn, does not change the mean) and
-    NoEffectCoord (adding 0.2 standard deviation in some coordinate does not change it).
-    The criteria based on objective values use only iterations whose samples are all
-    feasible, and are measured in "smaller is better" units, so they work for maximization.
+    The paper's NoEffectAxis and NoEffectCoord criteria are always on. The criteria on
+    objective values use only iterations whose samples are all feasible.
 
     After a run, ``restarts`` is the number of restarts, ``lam_current`` the population size
     of the last run, and ``restart_log`` a list of (nfe, new lambda, reason) for each restart.

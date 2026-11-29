@@ -2,11 +2,7 @@
 
 ::: ypea.algorithms.ipop_cmaes.IPOPCMAES
 
-The common settings (`max_iter`, `pop_size`, `max_nfe`, `target`, `max_time` and `display`) are described in [Algorithms](../guide/algorithms.md#common-settings).
-
 ## Example
-
-Minimize the sphere function in 20 dimensions with a budget of evaluations:
 
 ```python
 import ypea
@@ -19,9 +15,16 @@ result = alg.solve(problem, seed=1)
 print(result.summary())
 ```
 
-## How it searches
+```text
+IPOP-CMA-ES on sphere
+  best objective value: 3.48847e-15
+  feasible: True (violation 0)
+  evaluations: 20000, iterations: 868, time: 0.174 s, stopped by: max_nfe
+```
+
+## Search on Rastrigin
 
 <figure markdown="span">
   ![IPOP-CMA-ES solutions on Rastrigin at four iterations, and its convergence](../assets/figures/algorithm-ipop-cmaes.png)
-  <figcaption>The current solutions of IPOP-CMA-ES with default settings on the Rastrigin function in two dimensions (seed 1), after 1, 5, 20 and 50 iterations. The cross marks the global minimum. The right panel shows the error of the best solution against the evaluations.</figcaption>
+  <figcaption>IPOP-CMA-ES with default settings on Rastrigin in two dimensions.</figcaption>
 </figure>

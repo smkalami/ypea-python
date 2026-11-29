@@ -1,6 +1,6 @@
 # Ask and tell
 
-`solve` calls the objective function itself. When the solutions are evaluated somewhere else (a lab experiment, a job on a cluster, a simulator that runs on its own), use the ask and tell interface instead: the algorithm asks for a batch of solutions, you evaluate them, and you tell it the values.
+Use ask and tell when `solve` cannot call the objective itself: a lab experiment, a cluster job, a simulator that runs on its own. The algorithm asks for a batch, you evaluate it, and you tell it the values.
 
 ```python
 import numpy as np
@@ -22,7 +22,7 @@ print(result.nfe, result.stop_reason)
 500 max_nfe
 ```
 
-`result()` gives the same `Result` as `solve`. Told the true objective values, an ask and tell run gives exactly the result of `solve` with the same seed, for every algorithm and also with `ypea.StudioRng`.
+Told the true values, a run gives exactly the `Result` of `solve` with the same seed, for every algorithm and also with `ypea.StudioRng`.
 
 ```mermaid
 sequenceDiagram
@@ -43,15 +43,9 @@ sequenceDiagram
 
 ## What ask gives and tell takes
 
-`ask()` returns the next batch in the form the objective would get it: a list of `Solution` objects, or for a vectorized problem one `Solution` whose attributes have a leading batch axis. The codes of the batch, with shape (n, code_size), are in `run.codes`.
+`ask()` returns the batch as the objective would get it: a list of `Solution` objects, or for a vectorized problem one `Solution` with a leading batch axis. `run.codes` holds the codes, shape (n, code_size).
 
-`tell(values)` takes what the objective would return, in the same order:
-
-* one value `f` per solution, or `(f, g)` with constraint values `g` (satisfied when `g <= 0`), or `(f, g, h)` with equality constraints `h`, as described in [Objectives and constraints](objectives.md);
-* for a vectorized problem, the arrays `f`, `(f, g)` or `(f, g, h)` of the whole batch;
-* with several objectives, a list or array of values as `f` (shape (n, m) for a vectorized problem), see [Multiple objectives](multi-objective.md).
-
-`ask_tell(problem, seed=..., keep_evaluations=True)` keeps every told value in `result().evaluations`, as `solve` does.
+`tell(values)` takes what the objective would return, in the same order: `f`, `(f, g)` or `(f, g, h)` per solution (see [Objectives and constraints](objectives.md)), or the arrays of the whole batch for a vectorized problem. With several objectives, `f` is a list or array (shape (n, m) when vectorized).
 
 ```python
 def design(sol):
@@ -69,16 +63,16 @@ print(round(run.result().best.obj_value, 3))
 ```
 
 ```text
-0.505
+0.5
 ```
 
-The batch size changes from call to call. Population methods usually ask for a whole population, while Nelder-Mead asks for one solution at a time after its first simplex. The run never asks for more evaluations than `max_nfe`, so the last batch can be smaller. On a problem with constraints, a run whose first batch has fewer than 20 solutions then asks for a batch of random solutions, from which it takes the scales of the constraints (see [Scaling of the constraints](objectives.md#comparing-solutions-with-constraints)).
+The batch size varies. Population methods usually ask for a whole population, and Nelder-Mead asks for one solution at a time after its first simplex. The last batch may be smaller so the run stays within `max_nfe`. On a constrained problem whose first batch has fewer than 20 solutions, the next batch holds random solutions used to [scale the constraints](objectives.md#comparing-solutions-with-constraints).
 
-A problem may still have an objective. Then you can evaluate some solutions with it and others elsewhere. A problem with `objective=None` works only with `ask_tell`, and `solve` raises an error for it.
+`ask_tell(problem, seed=..., keep_evaluations=True)` keeps every told value in `result().evaluations`. A problem may still have an objective, so you can evaluate some solutions with it and others elsewhere. With `objective=None`, `solve` raises an error.
 
 ## Stopping early
 
-`run.stop()` ends the run at once and returns its result, with the stop reason `"stopped"`, or the reason you give:
+`run.stop()` ends the run and returns its result, with the stop reason `"stopped"` or the one you give:
 
 ```python
 problem = ypea.Problem(ypea.Real("x", shape=5, lb=-10, ub=10), objective=None)
@@ -93,16 +87,14 @@ print(result.nfe, result.stop_reason)
 60 out of lab time
 ```
 
-A batch that was asked for but not told is not counted. A run stopped before any value was told has no result, so `stop()` raises an error then.
-
-`max_iter`, `max_nfe`, `max_time` and `target` end the run as in `solve`, and so do callbacks and `request_stop`. `max_time` counts the time you spend evaluating.
+A batch asked for but not told is not counted. Before the first `tell`, there is no result and `stop()` raises an error. The usual stopping rules, callbacks and `request_stop` also apply, and `max_time` includes the time you spend evaluating.
 
 ## Errors
 
-* `tell()` before `ask()`, or `ask()` twice without a `tell()`, raises a `RuntimeError`.
-* `tell()` with the wrong number of values raises a `ValueError`, and the run waits for the right values.
-* An exception in the algorithm or in a callback is raised by `tell()`, and the run is then done.
+- `tell()` before `ask()`, or `ask()` twice in a row, raises a `RuntimeError`.
+- `tell()` with the wrong number of values raises a `ValueError`, and the run waits for the right values.
+- An exception in the algorithm or a callback is raised by `tell()`, and the run is then done.
 
 ## How it works
 
-The algorithm runs its normal loop in a background thread, on a copy of the algorithm object. Each time it needs solutions evaluated, it hands the batch to `ask()` and waits until `tell()` hands back the values. So every algorithm supports ask and tell without changes. Callbacks run in that background thread, between `tell()` and the next batch. `run.algorithm` is the copy that runs, for example to read `run.algorithm.iter` or `run.algorithm.best` between batches. When a run is no longer used, its thread ends.
+The algorithm runs its normal loop on a copy of itself in a background thread, and pauses whenever it needs values. Callbacks run in that thread, between `tell()` and the next batch. `run.algorithm` is the running copy, so you can read `run.algorithm.iter` or `run.algorithm.best` between batches.

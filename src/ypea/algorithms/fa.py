@@ -34,14 +34,7 @@ class FA(Algorithm):
     delta : scale of the random step (code units)
     m : exponent of the distance in the attractiveness
 
-    Differences from the paper: the distance is divided by sqrt(d) (eq. 8 uses the plain
-    Cartesian distance), and the random factor U(0, 1) on the attraction term, the
-    merge with the old population and the ``delta`` scale follow YPEA for MATLAB. With
-    the default beta_base = 2, the mean attraction is 1, as with beta_0 = 1 in the paper.
-    As in Yang's reference code, the light intensities are updated once per iteration,
-    not after every single move. The random term alpha (rand - 1/2) of eq. 9 becomes
-    ``alpha * delta * U(-1, 1)`` in code units, and ``alpha_damp`` shrinks it, which the
-    paper only suggests as future work.
+    With the default beta_base = 2 the mean attraction is 1, as with beta_0 = 1 in the paper.
 
     References: X.-S. Yang, "Firefly algorithms for multimodal optimization", Stochastic
     Algorithms: Foundations and Applications (SAGA 2009), LNCS 5792, pp. 169 to 178.
@@ -64,7 +57,7 @@ class FA(Algorithm):
         super().validate()
         for name in ("beta_base", "alpha", "alpha_damp", "delta"):
             check(is_real(getattr(self, name)) and getattr(self, name) > 0, f"{name} must be positive")
-        check(is_real(self.gamma, 0), "gamma must be non negative")
+        check(is_real(self.gamma, 0), "gamma must be nonnegative")
         check(is_real(self.m, 1), "m must be at least 1")
 
     def initialize(self):

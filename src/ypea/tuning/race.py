@@ -6,13 +6,10 @@ Operations Research Perspectives 3, 43 to 58, with the F-Race of Birattari, Stut
 Paquete and Varrentrapp (2002), "A racing algorithm for configuring metaheuristics",
 GECCO 2002, 11 to 18.
 
-Why a loop of its own and not ``Experiment``: a race runs a shrinking set of settings one
-instance at a time, while an experiment runs a fixed grid. Building an experiment for each
-step would start a new process pool every step and write a full history file for every
-run. So the race keeps one process pool for the whole tuning, stores one small file per
-run (the final error and violation), and reuses the experiment's statistics (Friedman test,
-post hoc test with the Holm correction) and its file helpers (atomic writes, run keys for
-resuming).
+A race runs a shrinking set of settings one instance at a time, so it has its own loop
+instead of ``Experiment``: one process pool for the whole tuning and one small file per run
+(the final error and violation). It reuses the statistics and file helpers of
+``ypea.experiment``.
 """
 
 from __future__ import annotations
@@ -90,14 +87,14 @@ def tune(algorithm_class, problems, budget, space=None, max_nfe_per_run=10_000, 
     Within an instance the settings are ranked, and the ranks feed the Friedman test.
 
     The schedule follows irace: about 2 + log2(d) iterations for d tuned parameters, each
-    with an equal share of the remaining budget; iteration j races
+    with an equal share of the remaining budget. Iteration j races
     share / (first_test + min(5, j)) settings. After ``first_test`` instances a Friedman
     test runs after every instance, and when it is significant, every setting that the post
     hoc test (each setting against the best one, Holm corrected, see
     ``ypea.experiment.stats.posthoc``) finds worse is dropped. irace uses Conover's post
-    hoc test here. A race ends at
-    2 + log2(d) survivors or when its share is used. The survivors (elites) go on to the
-    next race with their results, and new settings are sampled around them: a parent is
+    hoc test here. A race ends at 2 + log2(d) survivors or when its share is used. The
+    survivors (elites) go on to the next race with their results, and new settings are
+    sampled around them: a parent is
     chosen with a probability that falls linearly with its rank, numbers come from a
     truncated normal distribution whose width shrinks each iteration, and categories from
     probabilities that move toward the parent's value. Elites cannot be dropped before the
@@ -106,7 +103,7 @@ def tune(algorithm_class, problems, budget, space=None, max_nfe_per_run=10_000, 
     fixed = dict(fixed or {})
     problems = list(problems)
     if any(p.n_obj > 1 for p in problems):
-        raise ValueError("tune races single objective problems only: it compares one final value per run. "
+        raise ValueError("tune races single-objective problems only: it compares one final value per run. "
                          "Turn a problem into one objective with ypea.scalarize, or compare settings with "
                          "ypea.tuning.sweep, whose report gives IGD and hypervolume")
     names = [p.name for p in problems]

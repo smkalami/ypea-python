@@ -1,6 +1,6 @@
 # Indicators
 
-See the user guide page [Multi-objective benchmarks](../guide/multi-objective-problems.md#indicators).
+Guide: [Multi-objective benchmarks](../guide/multi-objective-problems.md#indicators).
 
 ::: ypea.indicators
     options:

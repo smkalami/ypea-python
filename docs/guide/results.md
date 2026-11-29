@@ -21,15 +21,15 @@ L-SHADE on rastrigin_d10
   best objective value: 4.45623e-07
   error: 4.45623e-07
   feasible: True (violation 0)
-  evaluations: 20000, iterations: 430, time: 0.0844 s, stopped by: max_nfe
+  evaluations: 20000, iterations: 430, time: 0.103 s, stopped by: max_nfe
 ```
 
 | Field | Meaning |
 |---|---|
-| `best` | the best solution (an `Individual`, see below), by the problem's comparison rules |
-| `best_feasible` | the best feasible solution by objective value alone, or None if no feasible solution was found |
+| `best` | the best solution (an `Individual`), by the problem's comparison rules |
+| `best_feasible` | the best feasible solution by objective value alone, or None if none was found |
 | `front` | with several objectives, the non-dominated solutions (see [Multiple objectives](multi-objective.md)). `best` and `best_feasible` are then None |
-| `evaluations` | every evaluated solution, when the run was started with `keep_evaluations=True` (see below) |
+| `evaluations` | every evaluated solution, with `keep_evaluations=True` (see below) |
 | `history` | the progress of the run (see below) |
 | `algorithm`, `params` | the short name of the algorithm and its settings |
 | `problem` | the name of the problem |
@@ -37,10 +37,11 @@ L-SHADE on rastrigin_d10
 | `nfe`, `iterations` | evaluations and iterations used |
 | `run_time` | seconds |
 | `stop_reason` | which rule stopped the run (see [stopping rules](algorithms.md#stopping-rules)) |
-| `optimum`, `error` | the known optimum of the problem and `abs(f - optimum)`, or None |
-| `extra` | information of the algorithm, for example the restarts of IPOP-CMA-ES |
+| `optimum`, `error` | the known optimum and `abs(f - optimum)`, or None |
+| `constraint_scale` | the scale of each constraint, or None |
+| `extra` | information from the algorithm, for example the restarts of IPOP-CMA-ES |
 
-The best solution has these fields:
+The best solution:
 
 ```python
 best = result.best
@@ -55,11 +56,11 @@ print(best.position.shape)       # its codes in [0, 1]
 (10,)
 ```
 
-With the default feasibility rules, `best_feasible` is the same solution as `best` once any feasible solution exists. With `constraints="penalty"` the best by penalized value may be infeasible, and `best_feasible` then gives the best solution that satisfies every constraint. Both are tracked exactly after every evaluation, and `summary()` shows the best feasible value when the best solution is infeasible.
+With the default feasibility rules, `best_feasible` is `best` once any feasible solution exists. With `constraints="penalty"`, `best` may be infeasible, and `best_feasible` is the best solution that satisfies every constraint. `summary()` shows the best feasible value when `best` is infeasible.
 
 ## All evaluations
 
-`solve(problem, keep_evaluations=True)` (and `ask_tell` with the same argument) keeps every evaluated solution in `result.evaluations`. It is off by default, because it needs memory for every evaluation. Rows past the `max_nfe` budget are not evaluated, so they are not kept.
+`solve(problem, keep_evaluations=True)`, or `ask_tell` with the same argument, keeps every evaluated solution in `result.evaluations`. It is off by default to save memory.
 
 ```python
 result = ypea.LSHADE(max_nfe=20_000).solve(problem, seed=1, keep_evaluations=True)
@@ -85,7 +86,7 @@ print(first.nfe, first.obj_values.round(3))
 
 ## History
 
-`result.history` has one entry per iteration (iteration 0 is the initialization) and one entry per improvement of the best solution:
+`result.history` has one entry per iteration (iteration 0 is the initialization) and one per improvement of the best solution:
 
 | Field | One value per |
 |---|---|
@@ -93,7 +94,7 @@ print(first.nfe, first.obj_values.round(3))
 | `trace_nfe`, `trace_obj_value`, `trace_violation` | improvement, with the exact evaluation count that found it |
 | `trace_feasible_nfe`, `trace_feasible_obj_value` | improvement of the best feasible solution |
 
-`history.at_nfe(points)` gives the best value found within each number of evaluations, which is how experiments record values at fixed budgets:
+`history.at_nfe(points)` gives the best value found within each budget:
 
 ```python
 print(result.history.at_nfe([100, 1_000, 10_000, 20_000]).round(3))
@@ -105,18 +106,16 @@ print(result.history.at_nfe([100, 1_000, 10_000, 20_000]).round(3))
 
 ## Saving a result
 
-`result.to_dict()` returns plain Python data (lists, numbers and strings) ready for JSON. Values that JSON cannot hold, such as inf, become strings:
+`result.to_dict()` returns plain data ready for JSON. Values JSON cannot hold, such as inf, become strings:
 
 ```python
 with open("result.json", "w") as f:
     json.dump(result.to_dict(), f)
 ```
 
-The experiment runner saves every run this way.
-
 ## Plots
 
-`ypea.plot` needs matplotlib (`pip install "ypea[plot]"`). `ypea.plot.convergence` draws the best value against the evaluations, and takes several results at once:
+`ypea.plot` needs matplotlib (`pip install "ypea[plot]"`). `ypea.plot.convergence` draws the best value of one or more results against the evaluations:
 
 ```python
 results = [alg.solve(problem, seed=1) for alg in (ypea.DE(max_nfe=20_000), ypea.PSO(max_nfe=20_000))]
@@ -138,6 +137,4 @@ ax.figure.savefig("convergence.png", dpi=150)
   <figcaption>The plot made by the code above: the error of the best solution of DE and PSO against the evaluations.</figcaption>
 </figure>
 
-Each function returns the matplotlib `Axes`, so the figure can be changed and saved as PNG, PDF or SVG. Three more functions, `band`, `boxes` and `rank_bars`, draw the results of many runs. [Experiment reports](experiments.md) use them.
-
-To draw a tour or the routes of a vehicle routing solution, use `ypea.problems.plot_tour` and `ypea.problems.plot_routes` (see [Test problems](test-problems.md)).
+Every plot function returns the matplotlib `Axes`. `band`, `boxes` and `rank_bars` draw the results of many runs, as in [experiment reports](experiments.md). `ypea.problems.plot_tour` and `ypea.problems.plot_routes` draw tours and vehicle routes (see [Test problems](test-problems.md)).

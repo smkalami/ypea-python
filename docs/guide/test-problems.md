@@ -1,12 +1,12 @@
 # Test problems
 
-`ypea.problems` has ready made problems from engineering design, combinatorial optimization and allocation, and readers for the standard instance libraries. Every problem is a vectorized `ypea.Problem` with its constraints, its best known value as `optimum` when one is known, and `info["source"]` naming where it comes from.
+`ypea.problems` has ready-made problems from engineering design, combinatorial optimization and allocation, and readers for the standard instance libraries. Each is a vectorized `ypea.Problem` with its constraints, its best-known value as `optimum` when known, and its origin in `info["source"]`.
 
 ## Engineering design
 
-Six constrained design problems in their most cited formulations. Each has the best known solution in `info["x_opt"]`, stored with full precision and feasible.
+Six design problems in their most cited formulations, all but `gear_train` constrained. Each has its best-known feasible solution in `info["x_opt"]`.
 
-| Function | Variables | Constraints | Best known f | Source |
+| Function | Variables | Constraints | Best-known f | Source |
 |---|---|---|---|---|
 | `pressure_vessel()` | 2 integer thicknesses, 2 reals | 4 | 6059.714335 | Sandgren 1990, Kannan and Kramer 1994 |
 | `pressure_vessel(mixed=False)` | 4 reals | 4 | 5885.332774 | the continuous version |
@@ -28,7 +28,7 @@ print(result.best.obj_value, result.best.feasible, problem.optimum)
 1.7248523085973648 True 1.7248523085975365
 ```
 
-The docstring of each function gives the formulas, the bounds and the variants found in the literature.
+Each docstring gives the formulas, the bounds and the variants found in the literature.
 
 ## Combinatorial problems
 
@@ -36,10 +36,10 @@ The docstring of each function gives the formulas, the bounds and the variants f
 |---|---|---|
 | `tsp(coords=None, distances=None)` | `Permutation("tour", n)` | Euclidean distances from coordinates, or any (also asymmetric) distance matrix |
 | `random_tsp(n, seed)` | `Permutation("tour", n)` | cities placed at random in a square |
-| `circle_tsp(n=30, radius=40, seed=None)` | `Permutation("tour", n)` | the TSP of the YPEA for MATLAB SA example. The optimum is the perimeter of the polygon. |
+| `circle_tsp(n=30, radius=40, seed=None)` | `Permutation("tour", n)` | n cities evenly spaced on a circle, in shuffled order. The optimum is the perimeter of the polygon. |
 | `knapsack(values, weights, capacity)` | `Binary("x", n)` | 0/1 knapsack, or multidimensional when `weights` is a matrix (maximization) |
 | `integer_knapsack(values, weights, capacity, upper)` | `Integer("x", n)` | each item may be packed up to `upper[i]` times |
-| `matlab_knapsack()` | `Binary("x", 20)` | the knapsack of the YPEA for MATLAB documentation (optimum 73) |
+| `small_knapsack()` | `Binary("x", 20)` | a small 0/1 knapsack with 20 items and capacity 20 (optimum 73) |
 | `mknap1()` | `Binary("x", n)` | the 7 multidimensional knapsack problems of OR-Library file mknap1 (Petersen 1967) |
 | `qap(flow, distance)` | `Permutation("p", n)` | quadratic assignment, with the cost of QAPLIB |
 | `nqueens(n=8)` | `Permutation("q", n)` | the number of queen pairs on a common diagonal (optimum 0) |
@@ -51,7 +51,7 @@ print(result.best.obj_value, result.best.solution.q)
 ```
 
 ```text
-0.0 [ 9  7  2  0  6  1 10  5  3  8 11  4]
+0.0 [ 8  1  3  6  0  9 11  4 10  7  5  2]
 ```
 
 `plot_tour(problem, result)` draws the best tour of a TSP with coordinates (needs matplotlib).
@@ -81,18 +81,16 @@ print(problem.name, result.best.obj_value, result.best.feasible, problem.optimum
 ```
 
 ```text
-c515-1 334.0 True 336
+c515-1 325.0 True 336
 ```
 
-The run comes close to the optimum of 336. Tightly constrained assignment problems are hard for general methods, so give them a larger budget or several runs.
+Tightly constrained assignment problems are hard for general methods, so give them a larger budget or several runs.
 
 ## Instance files
 
-Readers for the standard libraries return ready problems:
-
 | Reader | Library | Returns |
 |---|---|---|
-| `read_tsplib(path)`, `read_tsplib_tour(path)` | TSPLIB (TSP and ATSP) | a TSP problem, with the optimum of the known instances in `TSPLIB_OPTIMA`, and an optimal tour (0 based) |
+| `read_tsplib(path)`, `read_tsplib_tour(path)` | TSPLIB (TSP and ATSP) | a TSP problem, with the optimum of the known instances in `TSPLIB_OPTIMA`, and an optimal tour (zero-based) |
 | `tsplib_distances(coords, kind)` | TSPLIB | the distance matrix for an edge weight type: EUC_2D, EUC_3D, MAN_2D, MAN_3D, MAX_2D, MAX_3D, CEIL_2D, ATT or GEO |
 | `read_qaplib(path)`, `read_qaplib_solution(path)` | QAPLIB | a QAP problem (optima in `QAPLIB_OPTIMA`), and a solution `(cost, p)` |
 | `read_orlib_mknap(path)` | OR-Library mknap | a list of multidimensional knapsack problems |
@@ -102,6 +100,6 @@ Readers for the standard libraries return ready problems:
 
 ## Sources and licenses
 
-Three OR-Library files ship with the package, unchanged: `mknap1` (multidimensional knapsack), `gap1` (generalized assignment) and `phub4` (the CAB data). OR-Library (J. E. Beasley) makes all of its material available under the MIT license, and the notices in the package data folder give the full text and the papers to cite.
+Three OR-Library files ship unchanged with the package: `mknap1`, `gap1` and `phub4` (the CAB data). OR-Library (J. E. Beasley) is under the MIT license, and the notices in the package data folder give the full text and the papers to cite.
 
-TSPLIB and QAPLIB publish no license or redistribution terms, and CVRPLIB provides its instances for research use without clear redistribution rights. So no files of these libraries are included. Download the instances from the libraries and use the readers above.
+TSPLIB, QAPLIB and CVRPLIB give no clear redistribution terms, so their files are not included. Download the instances and use the readers above.

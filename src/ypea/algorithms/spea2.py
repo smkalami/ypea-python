@@ -80,31 +80,19 @@ class SPEA2(Algorithm):
 
     Parameters
     ----------
-    pop_size : the population size N (default 100, as in the report's continuous tests)
-    archive_size : the archive size N bar. None (the default) uses ``pop_size``, as in
-        the report.
+    pop_size : the population size N (default 100)
+    archive_size : the archive size N bar. None (the default) uses ``pop_size``.
     crossover : ypea.operators.Crossover or None. The default (None) is simulated binary
-        crossover with index 20, ``SBX()``, as in the report (its rate 0.9 is the NSGA-II
-        setting, because the report gives none).
+        crossover with index 20, ``SBX()``. Its rate 0.9 is the NSGA-II setting, because the
+        report gives none.
     mutation : ypea.operators.Mutation or None. The default (None) is polynomial mutation,
         ``PolynomialMutation()`` (index 20 and rate 1/n, the NSGA-II settings, because the
         report gives none).
-    space : "encoded" (the default) applies ``crossover`` and ``mutation`` to the [0, 1]
-        codes. "native" decodes each variable and applies its native operators, as GA does
-        (permutation crossovers and moves, integer and selection operators, see the guide
-        Native operators). Real variables keep SBX and polynomial mutation, so a problem
-        with only Real variables runs exactly as with "encoded".
-    operators : dict or None
-        Native operators per variable name, as in GA (needs ``space="native"``).
-    max_archive : int or None
-        The largest size of the front (``Result.front``). None (the default) keeps every
-        non-dominated solution found. This is not the algorithm's own archive, which is
+    space, operators : native operators, as in ``NSGAII``
+    max_archive : as in ``NSGAII``. It is separate from the algorithm's own archive of
         ``archive_size``.
 
-    Dominance is the problem's own rule (constrained domination by default), so with
-    constraints a feasible solution dominates an infeasible one. The front of the run
-    (``Result.front``) is the exact archive of every non-dominated solution found, kept
-    apart from the algorithm's archive.
+    Constraints use the problem's rule, constrained domination by default.
 
     Reference: E. Zitzler, M. Laumanns and L. Thiele (2001), SPEA2: Improving the strength
     Pareto evolutionary algorithm, TIK-Report 103, ETH Zurich.

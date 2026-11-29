@@ -1,6 +1,6 @@
 # Benchmarks
 
-See the user guide page [Benchmarks](../guide/benchmarks.md) for an overview.
+Guide: [Benchmarks](../guide/benchmarks.md).
 
 ## Classic suite
 
@@ -28,7 +28,7 @@ See the user guide page [Benchmarks](../guide/benchmarks.md) for an overview.
 
 ## Multi-objective benchmarks
 
-See the user guide page [Multi-objective benchmarks](../guide/multi-objective-problems.md).
+Guide: [Multi-objective benchmarks](../guide/multi-objective-problems.md).
 
 ::: ypea.benchmarks.multi.pareto_front
 

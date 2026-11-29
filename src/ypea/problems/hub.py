@@ -105,7 +105,7 @@ def cab(n=25, p=2, alpha=0.2, *, normalize=True):
     per unit of flow. Collection and distribution factors are 1.
 
     Reference: M. E. O'Kelly, "A quadratic integer program for the location of interacting hub
-    facilities", European Journal of Operational Research 32 (1987) 393-404.
+    facilities", European Journal of Operational Research 32 (1987) 393 to 404.
     """
     if n not in (10, 15, 20, 25):
         raise ValueError("n must be 10, 15, 20 or 25")

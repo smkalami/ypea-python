@@ -5,8 +5,8 @@ CASES = {
     "CA": (lambda **k: CA(**k), 1e-6),
     "CA-1": (lambda **k: CA(influence_type=1, **k), 1e3),
     "CA-2": (lambda **k: CA(influence_type=2, **k), 20),
-    "CA-3": (lambda **k: CA(influence_type=3, beta=1.0, **k), 1e-6),  # the YPEA for MATLAB default
+    "CA-3": (lambda **k: CA(influence_type=3, beta=1.0, **k), 1e-6),  # the default before 0.9.0
     "CA-4-beta1": (lambda **k: CA(beta=1.0, **k), 100),
 }
 
-CASES["CA-no-selection"] = (lambda **k: CA(selection=False, **k), 200.0)  # MATLAB scheme, does not converge
+CASES["CA-no-selection"] = (lambda **k: CA(selection=False, **k), 200.0)  # offspring replace every parent

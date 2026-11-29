@@ -1,8 +1,8 @@
 # YPEA for Python
 
-Yarpiz Evolutionary Algorithms (YPEA) is a toolbox for defining an optimization problem once and solving it with any of its 21 metaheuristics. This is the Python version of [YPEA for MATLAB](https://github.com/smkalami/ypea), redesigned and with the known defects fixed.
+Yarpiz Evolutionary Algorithms (YPEA) lets you define an optimization problem once and solve it with any of 26 metaheuristics. YPEA started some years ago as a [MATLAB toolbox](https://github.com/smkalami/ypea). This Python version replaces it, redesigned, with known defects fixed.
 
-**Status:** early development (0.9.0).
+**Status:** early development (0.9.1).
 
 ## Install
 
@@ -27,40 +27,43 @@ problem = ypea.Problem(
     objective=lambda sol: ypea.benchmarks.sphere(sol.x),
 )
 
-pso = ypea.PSO(max_iter=100, pop_size=100, w=0.5, wdamp=1, c1=1, c2=2, w_final=None, max_velocity=None)
-result = pso.solve(problem, seed=1)
+result = ypea.GA(max_nfe=20_000).solve(problem, seed=1)
 
-print(result.best.solution.x)
 print(result.best.obj_value)
+```
+
+```
+8.495166950680593e-12
 ```
 
 Any other algorithm solves the same problem, for example `ypea.LSHADE(max_nfe=20_000).solve(problem, seed=1)`.
 
 ## Features
 
-- **26 algorithms:** the 15 of YPEA for MATLAB (ABC, ACOR, BA, BBO, CA, CMA-ES, DE, FA, GA, HS, ICA, IWO, PSO, SA, TLBO), the modern baselines JADE, SHADE, L-SHADE and IPOP-CMA-ES, the multi-objective algorithms NSGA-II, NSGA-III, MOEA/D, MOPSO and SPEA2, and the reference methods Random Search and Nelder-Mead.
-- **Every variable type for every algorithm:** real, integer, binary, permutation, selection, partition and fixed sum variables, all encoded in [0, 1]. GA and SA also have native operators for permutations, selections, integers and reals (`space="native"`).
-- **Constraints built in:** the objective may return `(f, g)` with `g <= 0`. Deb's feasibility rules by default, or a penalty.
+- **26 algorithms:** ABC, ACOR, BA, BBO, CA, CMA-ES, DE, FA, GA, HS, ICA, IWO, PSO, SA and TLBO, the modern baselines JADE, SHADE, L-SHADE and IPOP-CMA-ES, the multi-objective algorithms NSGA-II, NSGA-III, MOEA/D, MOPSO and SPEA2, and the reference methods Random Search and Nelder-Mead.
+- **Every variable type for every algorithm:** real, integer, binary, permutation, selection, partition and fixed sum variables, all encoded in [0, 1]. GA, SA, NSGA-II, NSGA-III, SPEA2 and MOEA/D can also work on the variables directly with native operators (`space="native"`).
+- **Built-in constraints:** the objective may return `(f, g)` with `g <= 0`. Deb's feasibility rules by default, or a penalty.
 - **Reproducible and exact:** the same seed gives the same result, the evaluation budget is never exceeded, and every improvement is recorded. `seed=ypea.StudioRng(n)` draws the same numbers as YPEA Studio.
 - **Fast:** vectorized objectives and parallel evaluation.
+- **Multiple objectives:** Pareto fronts, ZDT, DTLZ and WFG problems, and the GD, IGD and hypervolume indicators.
 - **Benchmarks:** 26 classic functions with optional shift and rotation, and CEC 2017 and CEC 2022, checked against the official C code.
 - **Test problems:** engineering design, TSP, knapsack, QAP, n-Queens, vehicle routing, generalized assignment, hub location and transportation, with readers for the standard instance libraries.
-- **Experiments:** many algorithms on many problems, in parallel and resumable, with Wilcoxon, Friedman and Holm tests, CSV, LaTeX, Markdown and HTML tables, figures and a one page HTML report.
+- **Experiments:** many algorithms on many problems, in parallel and resumable, with Wilcoxon, Friedman and Holm tests, CSV, LaTeX, Markdown and HTML tables, figures and a one-page HTML report.
 
 ## Documentation
 
-The documentation site is at [smkalami.github.io/ypea-python](https://smkalami.github.io/ypea-python/), with the user guide, one page per algorithm and the API reference. Its sources are in the [`docs`](https://github.com/smkalami/ypea-python/blob/main/docs/index.md) folder. The [`examples`](https://github.com/smkalami/ypea-python/tree/main/examples) folder has complete scripts. If you know the MATLAB toolbox, start with the [differences from YPEA for MATLAB](https://github.com/smkalami/ypea-python/blob/main/docs/differences-from-matlab.md).
+The [documentation](https://smkalami.github.io/ypea-python/) has a user guide, one page per algorithm and the API reference. The [`examples`](https://github.com/smkalami/ypea-python/tree/main/examples) folder has complete scripts. If you used the original toolbox, read the [changes from the original toolbox](https://smkalami.github.io/ypea-python/changes/) first.
 
 ## Citing
 
 For this Python version (see `CITATION.cff`):
 
-Mostapha Kalami Heris, YPEA: Yarpiz Evolutionary Algorithms for Python, version 0.9.0, 2026. https://github.com/smkalami/ypea-python
+Mostapha Kalami Heris, YPEA: Yarpiz Evolutionary Algorithms for Python, version 0.9.1, 2026. https://github.com/smkalami/ypea-python
 
-For the original MATLAB toolbox:
-
-Mostapha Kalami Heris, Yarpiz Evolutionary Algorithms Toolbox for MATLAB (YPEA), Yarpiz, 2020.
+To cite the original toolbox, see [Citing](https://smkalami.github.io/ypea-python/citing/).
 
 ## License
 
 MIT
+
+MATLAB is a registered trademark of The MathWorks, Inc.

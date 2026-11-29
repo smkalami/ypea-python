@@ -1,6 +1,6 @@
 # Test problems
 
-See the user guide page [Test problems](../guide/test-problems.md) for an overview.
+Guide: [Test problems](../guide/test-problems.md).
 
 ## Engineering design
 
@@ -39,7 +39,7 @@ See the user guide page [Test problems](../guide/test-problems.md) for an overvi
       members:
         - knapsack
         - integer_knapsack
-        - matlab_knapsack
+        - small_knapsack
         - mknap1
         - KnapsackObjective
 

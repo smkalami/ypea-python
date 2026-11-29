@@ -15,7 +15,7 @@ def sweep(algorithm_class, settings, problems, runs=30, *, n=None, fixed=None, s
     settings : one of
         * a dict from parameter name to a list of values (a grid: every combination runs),
         * a list of dicts (each dict is one setting),
-        * a ``Space`` (or a dict of name to ``Param``, or None for the built in space) with
+        * a ``Space`` (or a dict of name to ``Param``, or None for the built-in space) with
           ``n`` random settings drawn from it, labeled "<name> 1", "<name> 2" and so on.
           The report's metadata holds the settings of each label.
     fixed : settings shared by every run (for example ``{"pop_size": 50}``)

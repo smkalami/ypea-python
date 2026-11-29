@@ -1,4 +1,4 @@
-"""Ready made ``Problem`` objects for the classic and the multi-objective benchmark functions."""
+"""Ready-made ``Problem`` objects for the classic and the multi-objective benchmark functions."""
 
 from __future__ import annotations
 

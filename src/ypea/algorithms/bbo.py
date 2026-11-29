@@ -22,17 +22,14 @@ class BBO(Algorithm):
     Parameters
     ----------
     keep_rate : share of the best habitats kept from one iteration to the next (elitism)
-    alpha : migration step. 1 (the default) copies the feature as in the paper. YPEA for
-        MATLAB used 0.9.
+    alpha : migration step. 1 (the default) copies the feature. Smaller values blend it
+        with the current one.
     mutation_prob : probability that a feature mutates
     mutation_step_size : standard deviation of the mutation step (code units)
     mutation_step_size_damp : the step size is multiplied by this after every iteration
 
-    Differences from the paper: Simon mutates a habitat with a probability based on its
-    species count and replaces a feature with a random value. This version keeps the
-    Gaussian mutation of YPEA for MATLAB, with a fixed probability per feature and a
-    shrinking step size. Elitism keeps a share of the population instead of a fixed
-    number of habitats.
+    Unlike Simon (2008), each feature mutates with a fixed probability by a Gaussian step
+    that shrinks over the run, and elitism keeps a share of the population.
 
     Reference: Simon (2008), Biogeography-based optimization, IEEE Transactions on
     Evolutionary Computation 12(6), 702 to 713.
@@ -53,16 +50,16 @@ class BBO(Algorithm):
     def validate(self):
         super().validate()
         check(is_real(self.keep_rate, 0, 1), "keep_rate must be in [0, 1]")
-        check(is_real(self.alpha, 0), "alpha must be non negative")
+        check(is_real(self.alpha, 0), "alpha must be nonnegative")
         check(is_real(self.mutation_prob, 0, 1), "mutation_prob must be in [0, 1]")
-        check(is_real(self.mutation_step_size, 0), "mutation_step_size must be non negative")
+        check(is_real(self.mutation_step_size, 0), "mutation_step_size must be nonnegative")
         check(is_real(self.mutation_step_size_damp, 0) and self.mutation_step_size_damp > 0,
               "mutation_step_size_damp must be positive")
 
     def initialize(self):
         n = self.pop_size
         self.pop = self.sort(self.random_population())
-        # MATLAB round (half away from zero)
+        # halves round up
         self._keep = int(np.floor(self.keep_rate * n + 0.5))
         self.mu = np.linspace(1, 0, n)
         self.lam = 1 - self.mu

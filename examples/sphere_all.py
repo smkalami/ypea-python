@@ -1,8 +1,7 @@
-"""Minimize the sphere function with every algorithm of YPEA.
+"""Minimize the sphere function with every single-objective algorithm of YPEA.
 
-Python versions of the doc_ypea_*.m scripts of YPEA for MATLAB: each algorithm uses the
-settings of its MATLAB example. The algorithms that are new in YPEA for Python get a budget
-of evaluations instead. Run it as
+The classic algorithms use hand picked settings and iteration counts. The modern
+baselines and reference methods get a budget of evaluations instead. Run it as
 
     python sphere_all.py [algorithm ...]
 
@@ -47,7 +46,7 @@ ALGORITHMS = {
     "PSO": lambda: ypea.PSO(max_iter=100, pop_size=100, w=0.5, wdamp=1, c1=1, c2=2, w_final=None, max_velocity=None),
     "SA": lambda: ypea.SA(max_iter=100, pop_size=5, max_sub_iter=10, move_count=15),
     "TLBO": lambda: ypea.TLBO(max_iter=1000, pop_size=30),
-    # new in YPEA for Python
+    # modern baselines and reference methods
     "JADE": lambda: ypea.JADE(max_nfe=20_000),
     "SHADE": lambda: ypea.SHADE(max_nfe=20_000),
     "LSHADE": lambda: ypea.LSHADE(max_nfe=20_000),

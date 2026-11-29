@@ -115,9 +115,11 @@ class Evaluations:
 
     @property
     def feasible(self) -> np.ndarray:
+        """True for each row whose violation is 0."""
         return self.violations <= 0
 
     def to_dict(self) -> dict:
+        """Plain Python data (JSON ready) of every field."""
         return _plain({"nfe": self.nfe, "positions": self.positions, "obj_values": self.obj_values,
                        "violations": self.violations})
 
@@ -202,6 +204,7 @@ class Result:
         return _plain(d)
 
     def summary(self) -> str:
+        """A short text summary of the run: the best value (or the front), the budget used and the stop reason."""
         if self.front is not None:
             f = self.front
             return "\n".join([

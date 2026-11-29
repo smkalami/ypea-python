@@ -1,6 +1,6 @@
 # Callbacks
 
-A callback is a function that `solve` calls after every iteration with the algorithm as its argument. Pass a list of them:
+A callback is a function that `solve` calls after every iteration, with the algorithm as its argument:
 
 ```python
 import numpy as np
@@ -17,7 +17,7 @@ print(len(values), values[-1] == result.best.obj_value)
 50 True
 ```
 
-Inside a callback, the algorithm gives the state of the run:
+A callback may read, but should not change, the state of the run:
 
 | Attribute | Meaning |
 |---|---|
@@ -26,8 +26,6 @@ Inside a callback, the algorithm gives the state of the run:
 | `alg.best` | the best solution so far, as a population of one (`best.obj_value[0]`, `best.V[0]` for its violation, `best.X[0]` for its codes) |
 | `alg.pop` | the current population (`pop.X` codes, `pop.F` objective values, `pop.V` violations) |
 | `alg.problem` | the problem, for example `alg.problem.decode_one(alg.best.X[0])` |
-
-A callback should only read this state.
 
 ## Stopping a run
 
@@ -43,14 +41,14 @@ print(result.stop_reason, result.iterations)
 ```
 
 ```text
-callback 102
+callback 118
 ```
 
-For a fixed goal, the `target` setting does the same without a callback.
+For a fixed goal, the `target` setting does this without a callback.
 
 ## Start and end
 
-An object with `on_start(alg)` or `on_end(alg, result)` methods gets them called before the first iteration and after the last one. `ypea.callbacks.Print` uses them:
+A callable object may also have `on_start(alg)` and `on_end(alg, result)` methods, called before the first iteration and after the last. Such a class can update a plot or write a log. `ypea.callbacks.Print` is one:
 
 ```python
 result = ypea.DE(max_iter=30).solve(problem, seed=1, callbacks=[ypea.callbacks.Print(every=10)])
@@ -58,10 +56,8 @@ result = ypea.DE(max_iter=30).solve(problem, seed=1, callbacks=[ypea.callbacks.P
 
 ```text
 Differential Evolution (DE) started on sphere
-Iteration 10: Best Obj. Value = 8.99709, NFE = 1100
-Iteration 20: Best Obj. Value = 4.28249, NFE = 2100
-Iteration 30: Best Obj. Value = 1.75327, NFE = 3100
-Finished: max_iter, best = 1.75327
+Iteration 10: Best Obj. Value = 10.9784, NFE = 1100
+Iteration 20: Best Obj. Value = 5.83877, NFE = 2100
+Iteration 30: Best Obj. Value = 2.09417, NFE = 3100
+Finished: max_iter, best = 2.09417
 ```
-
-A callback class with the three methods can, for example, update a plot after every iteration, as the TSP example of YPEA for MATLAB does, or write progress to a log file.

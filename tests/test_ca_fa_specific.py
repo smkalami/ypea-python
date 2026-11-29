@@ -19,7 +19,7 @@ def _offspring(alg, problem):
 
 
 def test_ca_steps_each_component_toward_situational(sphere10):
-    # MATLAB added the step of component j to the whole vector (review item A4)
+    # each component gets only its own step
     alg = CA(influence_type=2, max_iter=1, pop_size=20)
     parents, s, X = _offspring(alg, sphere10)
     s = s.X

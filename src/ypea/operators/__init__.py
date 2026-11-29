@@ -140,12 +140,14 @@ def cycle_crossover(p1, p2, i=None, j=None):
 # permutation mutations: one row, two distinct positions i and j
 
 def swap(x, i, j, rng):
+    """Swap the items at positions i and j."""
     y = x.copy()
     y[i], y[j] = x[j], x[i]
     return y
 
 
 def inversion(x, i, j, rng):
+    """Reverse the segment between positions i and j, both included."""
     lo, hi = min(i, j), max(i, j) + 1
     y = x.copy()
     y[lo:hi] = x[lo:hi][::-1]
@@ -158,6 +160,7 @@ def insertion(x, i, j, rng):
 
 
 def scramble(x, i, j, rng):
+    """Shuffle the segment between positions i and j, both included."""
     lo, hi = min(i, j), max(i, j) + 1
     y = x.copy()
     y[lo:hi] = x[lo:hi][rng.permutation(hi - lo)]

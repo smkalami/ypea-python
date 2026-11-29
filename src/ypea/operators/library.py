@@ -109,7 +109,7 @@ class SBX(Crossover):
 
     def __init__(self, eta=20.0, prob=0.9, prob_var=0.5):
         if not (np.isfinite(eta) and eta >= 0):
-            raise ValueError("eta must be a non negative number")
+            raise ValueError("eta must be a nonnegative number")
         if not (0 <= prob <= 1 and 0 <= prob_var <= 1):
             raise ValueError("prob and prob_var must be in [0, 1]")
         self.eta, self.prob, self.prob_var = float(eta), float(prob), float(prob_var)
@@ -154,7 +154,7 @@ class PolynomialMutation(Mutation):
 
     def __init__(self, eta=20.0, prob=None):
         if not (np.isfinite(eta) and eta >= 0):
-            raise ValueError("eta must be a non negative number")
+            raise ValueError("eta must be a nonnegative number")
         if prob is not None and not 0 <= prob <= 1:
             raise ValueError("prob must be in [0, 1] or None")
         self.eta, self.prob = float(eta), prob

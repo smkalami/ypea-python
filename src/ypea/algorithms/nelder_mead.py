@@ -10,37 +10,28 @@ from ..algorithm import Algorithm, check, is_real
 class NelderMead(Algorithm):
     """Nelder-Mead simplex method with restarts (Nelder and Mead 1965, Lagarias et al. 1998).
 
-    Works on the codes in [0, 1] like every other method. The simplex has d + 1 vertices,
-    where d is the number of codes, so ``pop_size`` is not used.
+    A local method for smooth problems with few variables. The simplex has d + 1 vertices,
+    where d is the number of codes, so ``pop_size`` is not used. It starts at a random
+    point x0, and vertex i is x0 with code i - 1 moved by ``initial_step`` (downward when
+    the move would pass 1).
 
-    Start: one random point x0 = rng.random(d). Vertex i (i = 1 to d) is x0 with coordinate
-    i - 1 moved by ``initial_step``, downward when the move would pass 1. The d + 1 points
-    are evaluated as one batch.
-
-    One iteration (Lagarias et al. 1998, with the comparator in place of "<"): sort the
-    simplex from best to worst (stable). Let x1 be the best vertex, xn the second worst, x
-    the worst, and c the centroid of all vertices but the worst. Then:
+    Each iteration sorts the simplex. With x1 the best vertex, xn the second worst, x the
+    worst and c the centroid of all vertices but x:
 
     1. Reflect: r = c + reflection * (c - x).
-    2. If r is better than x1, expand: e = c + expansion * (r - c). Keep e if it is better
-       than r, otherwise keep r.
+    2. If r is better than x1, expand: e = c + expansion * reflection * (c - x). Keep the
+       better of e and r.
     3. Else if r is better than xn, keep r.
-    4. Else if r is better than x, contract outside: o = c + contraction * (r - c). Keep o
-       if it is at least as good as r, otherwise shrink.
+    4. Else if r is better than x, contract outside: o = c + contraction * reflection *
+       (c - x). Keep o if it is at least as good as r, otherwise shrink.
     5. Else contract inside: i = c - contraction * (c - x). Keep i if it is better than x,
        otherwise shrink.
-    6. Shrink: every vertex but x1 moves to x1 + shrink * (v - x1). The d new points are
-       evaluated as one batch.
+    6. Shrink: every vertex but x1 moves to x1 + shrink * (v - x1).
 
-    Every trial point is evaluated through ``evaluate``, which clips it to [0, 1], and the
-    clipped point is what enters the simplex. All comparisons use the problem's comparison
-    rules, so maximization and constraints need no extra code.
-
-    Restart: at the start of an iteration, when the largest distance from the best vertex
-    to any other vertex is below ``restart_tol``, the method starts again from a new random
-    point, as in "Start". The framework keeps the best solution across restarts, so the
-    method can use its whole budget. The only random draws are ``rng.random(d)`` at the
-    start and at each restart.
+    Trial points are clipped to [0, 1]. Comparisons follow the problem's rules, so
+    maximization and constraints work as usual. When the largest distance from x1 to
+    another vertex falls below ``restart_tol``, the method restarts from a new random
+    point. The best solution is kept across restarts, so the whole budget is used.
 
     Parameters
     ----------
@@ -77,7 +68,7 @@ class NelderMead(Algorithm):
         check(is_real(self.contraction, 0, 1) and 0 < self.contraction < 1, "contraction must be in (0, 1)")
         check(is_real(self.shrink, 0, 1) and 0 < self.shrink < 1, "shrink must be in (0, 1)")
         check(is_real(self.initial_step, 0, 1) and self.initial_step > 0, "initial_step must be in (0, 1]")
-        check(is_real(self.restart_tol, 0), "restart_tol must be non negative")
+        check(is_real(self.restart_tol, 0), "restart_tol must be nonnegative")
 
     def initialize(self):
         self.restarts = 0
@@ -87,6 +78,7 @@ class NelderMead(Algorithm):
         return {"restarts": self.restarts}
 
     def _start(self):
+        # the only random draw of the method: rng.random(d) at the start and at each restart
         x0 = self.rng.random(self.dim)
         V = np.repeat(x0[None, :], self.dim + 1, axis=0)
         i = np.arange(self.dim)

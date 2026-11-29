@@ -42,7 +42,7 @@ class Algorithm:
     max_nfe : int or None
         Maximum number of objective function evaluations. Never exceeded.
     target : float or None
-        Stop when a feasible solution at least this good is found (the MATLAB ``goal``).
+        Stop when a feasible solution at least this good is found.
     max_time : float or None
         Stop after this many seconds (checked between iterations).
     display : bool
@@ -190,13 +190,13 @@ class Algorithm:
         self.validate()
         m = problem.n_obj
         if m > 1 and self.objectives == "single":
-            raise ValueError(f"{self.short_name} solves single objective problems, and this problem has {m} "
+            raise ValueError(f"{self.short_name} solves single-objective problems, and this problem has {m} "
                              "objectives. Use a multi-objective algorithm, or turn the problem into a single "
                              "objective one with ypea.scalarize(problem, weights)")
         if m == 1 and self.objectives == "multi":
             raise ValueError(f"{self.short_name} solves multi-objective problems, and this problem has one objective")
         if m > 1 and self.target is not None:
-            raise ValueError("target needs a single objective problem")
+            raise ValueError("target needs a single-objective problem")
         self.check_problem(problem)
 
     def check_problem(self, problem):
@@ -258,9 +258,11 @@ class Algorithm:
         return result
 
     def initialize(self):
+        """Create and evaluate the first solutions. Every algorithm implements it."""
         raise NotImplementedError
 
     def iterate(self):
+        """Run one iteration: create, evaluate and select new solutions. Every algorithm implements it."""
         raise NotImplementedError
 
     def request_stop(self, reason: str):
@@ -343,7 +345,7 @@ class Algorithm:
         return self.evaluator.archive
 
     def dominates(self, a: Population, b: Population) -> np.ndarray:
-        """Element wise: does a dominate b? Broadcasts a length 1 population."""
+        """Element-wise: does a dominate b? Broadcasts a length 1 population."""
         return self.problem.comparator.dominates(a.F, a.V, b.F, b.V)
 
     def nondominated_sort(self, pop: Population) -> np.ndarray:
@@ -375,11 +377,11 @@ class Algorithm:
         return self.evaluate(self.rng.random((self.pop_size if n is None else n, self.dim)))
 
     def better(self, a: Population, b: Population) -> np.ndarray:
-        """Element wise: is a strictly better than b? Broadcasts a length 1 population."""
+        """Element-wise: is a strictly better than b? Broadcasts a length 1 population."""
         return self.problem.comparator.better(a.F, a.V, b.F, b.V)
 
     def no_worse(self, a: Population, b: Population) -> np.ndarray:
-        """Element wise: is a at least as good as b?"""
+        """Element-wise: is a at least as good as b?"""
         return ~self.better(b, a)
 
     def argsort(self, pop: Population) -> np.ndarray:

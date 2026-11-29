@@ -1,6 +1,4 @@
-"""Minimize the sphere function with Particle Swarm Optimization.
-
-A Python version of doc_ypea_pso.m of YPEA for MATLAB. Run it as
+"""Minimize the sphere function with Particle Swarm Optimization. Run it as
 
     python sphere_pso.py [output folder]
 
@@ -19,7 +17,7 @@ problem = ypea.Problem(
     name="sphere",
 )
 
-# the settings of the MATLAB example
+# constant inertia 0.5 and no velocity limit
 pso = ypea.PSO(max_iter=100, pop_size=100, w=0.5, wdamp=1, c1=1, c2=2, w_final=None, max_velocity=None)
 result = pso.solve(problem, seed=1)
 

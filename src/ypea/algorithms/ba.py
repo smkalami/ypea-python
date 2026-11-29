@@ -10,7 +10,7 @@ _TYPES = {"standard": "standard", "std": "standard", "probabilistic": "probabili
 
 
 def _round(x):
-    # MATLAB round (half away from zero), so derived counts match YPEA for MATLAB
+    # halves round up (Python's round() would round them to even)
     return int(np.floor(x + 0.5))
 
 
@@ -27,15 +27,12 @@ class BA(Algorithm):
     r in every component (cut at the bounds). A site moves to its best recruited bee only
     if that bee is strictly better. All other sites are replaced by new random scouts.
 
-    Probabilistic mode (as in YPEA for MATLAB): every site gets a relative score d with
-    mean 1. A site is abandoned for a new random scout with probability 0.6 if
-    d < 0.9, 0.2 if 0.9 <= d < 0.95, 0.05 if 0.95 <= d < 1.15 and 0 otherwise. A site
-    that is kept gets ceil(d * recruited_bee_count) recruited bees, and each of them
-    changes one random component of the site by r * U(-1, 1). The score is
-    d = n * p, where p are the rank based selection probabilities (p proportional to
-    exp(-r) with r from 0 for the best to 1 for the worst). So d goes from about 1.58
-    for the best site to about 0.58 for the worst, and it does not depend on the scale
-    or the sign of the objective.
+    Probabilistic mode: every site gets a rank-based score d with mean 1, from about 1.58
+    for the best site to about 0.58 for the worst. A site is abandoned for a new random
+    scout with probability 0.6 if d < 0.9, 0.2 if 0.9 <= d < 0.95, 0.05 if
+    0.95 <= d < 1.15 and 0 otherwise. A site that is kept gets
+    ceil(d * recruited_bee_count) recruited bees, and each of them changes one random
+    component of the site by r * U(-1, 1).
 
     Parameters
     ----------
@@ -51,26 +48,14 @@ class BA(Algorithm):
     dance_radius_damp : r is multiplied by this after every iteration
     neighborhood : how a recruited bee leaves its site in the standard mode. "patch"
         (default, the paper) draws every component uniformly from the box of half width
-        r. "component" changes one random component by r * U(-1, 1), as in YPEA for
-        MATLAB, which works much better on problems with many components.
+        r. "component" changes one random component by r * U(-1, 1), which works much
+        better on problems with many components.
 
-    Derived counts are rounded half away from zero, as in MATLAB. Bee counts per site are
-    at least 1, so small populations still search their sites.
+    Each site gets at least one bee, so small populations still search their sites.
 
-    Differences from the papers: the 2005 note tests a neighborhood that shrinks with the
-    iteration count but recommends a fixed one, and the 2006 paper says it shrinks but
-    gives no rule. The geometric damping of r comes from YPEA for MATLAB
-    (``dance_radius_damp=1`` gives the note's fixed size). The note's code replaces each
-    selected site by its best recruit even when it is worse (and keeps copies of the elite
-    sites), and here a site moves only to a strictly better recruit. The papers use fewer
-    selected sites (m / n about 0.03 to 0.33) and a smaller patch (about 0.005 to 0.05 of
-    the range in 2006, smaller in the note). On 119 benchmark problems these did better at
-    d = 10 but worse at d = 30, and no better overall, so the defaults keep the MATLAB
-    values.
-    The probabilistic mode and its thresholds come from YPEA for MATLAB, with a rank
-    based score in place of 1 / f. The 2005 note tests recruitment in proportion to fitness
-    and roulette site selection, prefers the equal split and best site selection, and has
-    no abandonment thresholds.
+    The papers have no probabilistic mode and no rule for shrinking r. Their fewer
+    selected sites and smaller patch did better at d = 10 but worse at d = 30 on benchmark
+    tests, so the defaults stay.
 
     References: Pham, Ghanbarzadeh, Koc, Otri, Rahim and Zaidi (2005), Bee Algorithm: a
     novel approach to function optimisation, Technical Note MEC 0501, Manufacturing
@@ -105,10 +90,10 @@ class BA(Algorithm):
             check(is_real(v, 0, 1) and v > 0, f"{name} must be in (0, 1]")
         check(is_real(self.elite_site_bee_ratio, 0) and self.elite_site_bee_ratio > 0,
               "elite_site_bee_ratio must be positive")
-        check(is_real(self.dance_radius, 0), "dance_radius must be non negative")
+        check(is_real(self.dance_radius, 0), "dance_radius must be nonnegative")
         check(is_real(self.dance_radius_damp, 0) and self.dance_radius_damp > 0, "dance_radius_damp must be positive")
 
-    # derived counts (as in YPEA for MATLAB)
+    # derived counts
 
     @property
     def scout_bee_count(self):

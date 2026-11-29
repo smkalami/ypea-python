@@ -141,7 +141,7 @@ def read_tsplib(path, optimum=None):
 
 
 def read_tsplib_tour(path):
-    """Read a TSPLIB tour file (``.opt.tour``) and return the tour as a 0 based array."""
+    """Read a TSPLIB tour file (``.opt.tour``) and return the tour as a zero-based array."""
     _, sections = _parse_tsplib(Path(path).read_text())
     tour = np.asarray(sections["TOUR_SECTION"], dtype=np.int64)
     end = np.flatnonzero(tour == -1)
@@ -167,7 +167,7 @@ def read_qaplib(path, optimum=None):
 
 
 def read_qaplib_solution(path):
-    """Read a QAPLIB ``.sln`` file. Returns ``(cost, p)`` with ``p`` 0 based."""
+    """Read a QAPLIB ``.sln`` file. Returns ``(cost, p)`` with ``p`` zero-based."""
     tokens = Path(path).read_text().replace(",", " ").split()
     n, cost = int(tokens[0]), float(tokens[1])
     return cost, np.array(tokens[2:2 + n], dtype=np.int64) - 1

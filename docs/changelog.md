@@ -1,16 +1,22 @@
 # Changelog
 
+## 0.9.1 (2026-11-29)
+
+- **Docs:** rewritten to be brief: each fact is stated once, algorithm pages show the defaults with real output, and stale outputs and figures are updated for the 0.9.0 defaults. The page on changes from the original toolbox moved to `changes.md`, and the shared rules of JADE, SHADE and L-SHADE moved to the JADE page.
+- **Test problems:** the 20-item example knapsack is now `ypea.problems.small_knapsack()`. Its earlier name is removed, so update calls to it.
+- **Fixes in the docs:** the JADE tie rule (JADE replaces a parent only when the trial is strictly better), and `target` is not a setting of the multi-objective algorithms.
+- No seeded result changes.
+
 ## 0.9.0 (2026-11-29)
 
 - **Install:** `pip install "ypea[all]"` installs both optional groups, `plot` and `stats`.
-- **SA:** new setting `selection`. `"pool"` (the new default) sorts all moves of an iteration together and makes the k-th best move the candidate of the k-th best current solution, so a promising solution can place several candidates, as in YPEA for MATLAB. `"chain"` gives the previous behavior (independent chains). Seeded SA results change.
-- **New defaults (seeded results change):** PSO lowers the inertia weight linearly from 0.9 to 0.4 and limits each velocity component to 0.15 in code units (`w=0.9, w_final=0.4, max_velocity=0.15`, before `w=1, wdamp=0.99` without a limit). DE uses `crossover_prob=0.9` (before 0.2). SA uses `selection="pool"`. On 119 problems (classic and CEC 2017 at d = 10 and 30, plus combinatorial problems) PSO had 71 wins and 7 losses, DE 77 wins and 21 losses and SA 40 wins and 32 losses against the previous values. For random key combinatorial problems, the previous PSO settings remain the better choice. The old values stay available as settings.
-- **Fixes from a paper audit (seeded results change in these cases only):** crowding distance no longer gives an infinite distance to two arbitrary solutions when an objective is constant over a front (NSGA-II, and `max_archive` trimming). JADE keeps the parent when a trial vector ties with it, as in the JADE paper. The pbest count of JADE, SHADE and L-SHADE rounds halves up, as in the reference code (for example 17 of 150, before 16). In SHADE and L-SHADE, a finite trial that beats a parent with an infinite or NaN value now gets the largest weight of its batch, before 0. CMA-ES with `mu=lambda // 2` given explicitly now uses the default weights. GA rounds its crossover and mutation counts half up, as YPEA for MATLAB (for example 5 mutants of 15, before 4).
+- **SA:** new setting `selection`. `"pool"` (the new default) sorts all moves of an iteration together and makes the k-th best move the candidate of the k-th best current solution, so a promising solution can place several candidates. `"chain"` keeps the previous behavior (independent chains). Seeded SA results change.
+- **New defaults (seeded results change):** PSO lowers the inertia weight linearly from 0.9 to 0.4 and limits each velocity component to 0.15 in code units (`w=0.9, w_final=0.4, max_velocity=0.15`, before `w=1, wdamp=0.99` without a limit). DE uses `crossover_prob=0.9` (before 0.2), SA `selection="pool"`, CA influence type 4 with `beta=0.2` (CAEP(Nsd), before type 3 with beta 1), IWO `modulation_index=3` (the paper's recommendation, before 2) and HS `par=0.35` (before 0.1). Each was chosen on benchmark tests (see [Default values](changes.md#default-values)). On random-key combinatorial problems the previous PSO settings are still better. The old values stay available as settings.
+- **Fixes from a paper audit (seeded results change in these cases only):** crowding distance no longer gives an infinite distance to two arbitrary solutions when an objective is constant over a front (NSGA-II, and `max_archive` trimming). JADE keeps the parent when a trial vector ties with it, as in the JADE paper. The pbest count of JADE, SHADE and L-SHADE rounds halves up, as in the reference code (for example 17 of 150, before 16). In SHADE and L-SHADE, a finite trial that beats a parent with an infinite or NaN value now gets the largest weight of its batch, before 0. CMA-ES with `mu=lambda // 2` given explicitly now uses the default weights. GA rounds its crossover and mutation counts half up (for example 5 mutants of 15, before 4).
 - **MOPSO repository (seeded MOPSO results change):** when the repository is full, the member to remove now comes from a hypercube chosen at random among the most crowded ones. Before, ties always went to the first hypercube in sorted order, so on three objectives the repository, and with it the leaders, collapsed to one end of the front. The reported front was not affected.
 - **Nelder-Mead (seeded results change near the bounds):** the expansion and the outside contraction are built from the centroid and the worst vertex, as in Lagarias et al. (1998), not from the reflection after it was clipped to the bounds.
 - **NSGA-III (seeded results change on constrained problems):** only feasible solutions set the ideal and extreme points of the normalization (all solutions while none is feasible), as in pymoo.
-- **Docs:** corrected sources for DE (exponential crossover and accepted ties), and notes on the DE crossover rate, the current-to-best pull, the CMA-ES step size cap, ACOR sampling without the paper's rotation, the last SA temperature, the source of the ABC fitness formula, IPOP restarts and bounds, the second BLX child, NSGA-II tournaments and the PBI distance.
-- **New defaults (seeded results change):** CA uses influence type 4 with `beta=0.2` (CAEP(Nsd) with the paper's value, before type 3 with beta 1), IWO uses `modulation_index=3` (the paper's recommendation, before 2) and HS uses `par=0.35` (before 0.1). On 119 problems (classic and CEC 2017 at d = 10 and 30, plus combinatorial problems) the new values had 108 wins and 0 losses (CA), 40 wins and 2 losses (IWO) and 14 wins and 0 losses (HS). The old values stay available as settings.
+- **Docs:** corrected sources for DE (exponential crossover and accepted ties).
 - **MOPSO:** settings `c1` and `c2` scale the pulls toward the particle's best position and its leader (default 1 and 1, as in the paper). Default results are unchanged.
 
 ## 0.8.0 (2026-11-28)
@@ -23,14 +29,14 @@
 
 - **MOPSO inertia (seeded MOPSO results change once):** the default `w` is now 0.7 (before 0.4, the paper's value). On 21 ZDT, DTLZ and WFG problems (15 runs, 25 000 evaluations), 0.7 had 13 wins, 2 ties and 6 losses in IGD and 12 wins, 4 ties and 5 losses in hypervolume. `MOPSO(w=0.4)` gives the paper's setting.
 - **Constraint scaling (seeded results on constrained problems change once):** each constraint is divided by its largest violation among the first solutions of a run (at least 20, so algorithms that start with fewer evaluate random solutions to make up 20), as Deb (2000) recommends, so constraints of different sizes count alike. The scales stay fixed for the run and are in `Result.constraint_scale`. The penalty uses the scaled violation too. `Problem(constraint_scaling=False)` gives the raw sum as before, and a list gives fixed scales. See [Scaling of the constraints](guide/objectives.md#comparing-solutions-with-constraints).
-- **ICA defaults from the paper (seeded ICA results change once):** `assimilation_coeff=2`, `zeta=0.1`, `empire_count=10` (before 1.5, 0.2 and 5), and the competition rule of Atashpaz-Gargari and Lucas (2007), the largest P - U(0, 1). On 119 benchmark problems (15 runs each), they had 30 wins, 83 ties and 6 losses against the old values. `competition="roulette"` gives the old draw. See [Differences from YPEA for MATLAB](differences-from-matlab.md#default-values).
-- **HS and BA:** the paper values tested (one new harmony per iteration, and the Bees Algorithm's fewer sites and smaller patch) did not do better, so the defaults stay. The evidence is in [Differences from YPEA for MATLAB](differences-from-matlab.md#default-values).
+- **ICA defaults from the paper (seeded ICA results change once):** `assimilation_coeff=2`, `zeta=0.1`, `empire_count=10` (before 1.5, 0.2 and 5), and the competition rule of Atashpaz-Gargari and Lucas (2007), the largest P - U(0, 1). On 119 benchmark problems (15 runs each), they had 30 wins, 83 ties and 6 losses against the old values. `competition="roulette"` gives the old draw. See [Default values](changes.md#default-values).
+- **HS and BA:** the paper values tested (one new harmony per iteration, and the Bees Algorithm's fewer sites and smaller patch) did not do better, so the defaults stay. The evidence is in [Default values](changes.md#default-values).
 - **Docs:** claims about the papers of BA, HS, ICA, TLBO, CA and FA corrected after checking them against the papers.
 
 ## 0.6.0 (2026-11-26)
 
-- **New defaults for DE and GA (seeded results change once):** DE uses the fixed scale factor F = 0.5 of Storn and Price (`beta_min=0.5, beta_max=0.5`, before a new F per component from [0.2, 0.9]), and GA uses BLX-0.5 (`crossover_inflation=0.5`, before 0.1). On 119 benchmark problems (15 runs each), F = 0.5 had 38 wins, 81 ties and no loss, and BLX-0.5 had 41 wins, 70 ties and 8 losses. The old values stay available as settings. See [Differences from YPEA for MATLAB](differences-from-matlab.md#default-values).
-- **Multiple objectives (core):** `Problem(..., n_obj=m, sense=[...])`, constrained domination, fast non-dominated sorting and the crowding distance of Deb et al. (2002) in the comparator, an exact archive of the non-dominated solutions in every run (`Result.front`, with `max_archive`), a trace that rebuilds the front at any budget (`history.front_at`), and `ypea.scalarize` (weighted sum or Tchebycheff). `RandomSearch` solves both kinds of problems, and the other algorithms raise a clear error on several objectives. See [Multiple objectives](guide/multi-objective.md). Single objective results are unchanged.
+- **New defaults for DE and GA (seeded results change once):** DE uses the fixed scale factor F = 0.5 of Storn and Price (`beta_min=0.5, beta_max=0.5`, before a new F per component from [0.2, 0.9]), and GA uses BLX-0.5 (`crossover_inflation=0.5`, before 0.1). On 119 benchmark problems (15 runs each), F = 0.5 had 38 wins, 81 ties and no loss, and BLX-0.5 had 41 wins, 70 ties and 8 losses. The old values stay available as settings. See [Default values](changes.md#default-values).
+- **Multiple objectives (core):** `Problem(..., n_obj=m, sense=[...])`, constrained domination, fast non-dominated sorting and the crowding distance of Deb et al. (2002) in the comparator, an exact archive of the non-dominated solutions in every run (`Result.front`, with `max_archive`), a trace that rebuilds the front at any budget (`history.front_at`), and `ypea.scalarize` (weighted sum or Tchebycheff). `RandomSearch` solves both kinds of problems, and the other algorithms raise a clear error on several objectives. See [Multiple objectives](guide/multi-objective.md). Single-objective results are unchanged.
 - **Operator library:** `ypea.operators.SBX` and `PolynomialMutation` (Deb's bounded forms, in the [0, 1] codes), and `NativeCrossover` and `NativeMutation`. GA takes `crossover=` and `mutation=`, and SA takes `mutation=`, with a check that each operator fits the space and the variables. The defaults and their results are unchanged. GA's method `crossover` is now `blend_crossover`.
 - **Equality constraints:** the objective may return `(f, g, h)`. An equality counts as satisfied when `|h| <= atol + rtol * scale` (defaults 1e-4, 1e-6 and 1, set with `equality_atol`, `equality_rtol` and `equality_scale`). See [Equality constraints](guide/objectives.md#equality-constraints).
 - **Best feasible solution and the evaluation log:** `Result.best_feasible` is the best feasible solution, tracked exactly with its own trace, also when `constraints="penalty"` makes the best solution infeasible. `solve(..., keep_evaluations=True)` keeps every evaluated solution in `Result.evaluations`.
@@ -40,7 +46,7 @@
 - **NSGA-II and NSGA-III:** `ypea.NSGAII` (Deb et al. 2002) and `ypea.NSGAIII` (Deb and Jain 2014) for problems with several objectives, with the papers' operators by default and any code operator from `ypea.operators` as `crossover=` and `mutation=`. See [NSGA-II](algorithms/nsga2.md) and [NSGA-III](algorithms/nsga3.md).
 - **MOEA/D** (Zhang and Li 2007): decomposition with Tchebycheff (default), weighted sum or PBI subproblems on Das and Dennis weights, SBX and polynomial mutation by default. See [MOEA/D](algorithms/moead.md).
 - **MOPSO** (Coello Coello, Pulido and Lechuga 2004): a particle swarm with a repository of leaders in an adaptive grid and the paper's fading mutation. See [MOPSO](algorithms/mopso.md).
-- **Experiments with several objectives:** each run stores the IGD and hypervolume of its front at the end and at the checkpoints, and `Report.table(metric="igd")` and `metric="hypervolume"` compare them with the same Wilcoxon and Friedman tests as for one objective, with convergence plots of the checkpoints. The hypervolume is normalized by the ideal and nadir points of the true front, with the reference point 1.1. `ypea.benchmarks.multi_problem` gives ZDT, DTLZ and WFG benchmarks as problems with their true fronts. Single objective runs and their stored files are unchanged. See [Experiments](guide/experiments.md#several-objectives).
+- **Experiments with several objectives:** each run stores the IGD and hypervolume of its front at the end and at the checkpoints, and `Report.table(metric="igd")` and `metric="hypervolume"` compare them with the same Wilcoxon and Friedman tests as for one objective, with convergence plots of the checkpoints. The hypervolume is normalized by the ideal and nadir points of the true front, with the reference point 1.1. `ypea.benchmarks.multi_problem` gives ZDT, DTLZ and WFG benchmarks as problems with their true fronts. Single-objective runs and their stored files are unchanged. See [Experiments](guide/experiments.md#several-objectives).
 - **MOEA/D `batch=True`:** a variant that breeds and evaluates a whole generation in one call, then applies the updates in order, for vectorized or parallel objectives. The default (`batch=False`, the paper) is unchanged.
 - **SPEA2** (Zitzler, Laumanns and Thiele 2001): strength and density fitness, an archive with the truncation operator, SBX and polynomial mutation by default. See [SPEA2](algorithms/spea2.md).
 
@@ -53,7 +59,7 @@
 
 - **Benchmarks:** 26 classic functions with seeded shift and rotation, and the CEC 2017 and CEC 2022 suites with the official data, checked against the official C code. See [Benchmarks](guide/benchmarks.md).
 - **Test problems:** constrained engineering design (pressure vessel, welded beam, spring, speed reducer, three bar truss, gear train), combinatorial problems (TSP, knapsack, QAP, n-Queens) and allocation problems (CVRP, generalized assignment, hub location, transportation), with readers for TSPLIB, QAPLIB, OR-Library and CVRPLIB files. See [Test problems](guide/test-problems.md).
-- **Experiments:** `ypea.Experiment` runs many algorithms on many problems in parallel, with reproducible seeds, and resumes interrupted studies. `ypea.Report` gives Wilcoxon, Friedman and Holm tests, CSV, LaTeX, Markdown and HTML tables, figures, a one page HTML report, and the CEC 1e-8 rule (`zero_below`). See [Experiments](guide/experiments.md).
+- **Experiments:** `ypea.Experiment` runs many algorithms on many problems in parallel, with reproducible seeds, and resumes interrupted studies. `ypea.Report` gives Wilcoxon, Friedman and Holm tests, CSV, LaTeX, Markdown and HTML tables, figures, a one-page HTML report, and the CEC 1e-8 rule (`zero_below`). See [Experiments](guide/experiments.md).
 - **Native operators** for GA and SA (`space="native"`): permutation crossovers and moves, operators for real, integer, binary and selection variables, and custom operators. Default results are unchanged. See [Native operators](guide/operators.md).
 - `Problem(info=...)` for metadata, `Result.to_dict()` for JSON, and `Result.extra` for information of the algorithm.
 - **Tuning:** iterated racing (as in irace) and sweeps of algorithm settings. See [Tuning](tuning.md).
@@ -61,7 +67,7 @@
 - Faster evaluation and comparison in the core (5 to 38% less run time), with identical results.
 - CMA-ES and IPOP-CMA-ES sample with the symmetric root B D B^T z, so seeded runs do not depend on the eigenvector signs. This changes seeded CMA-ES results once.
 - ICA: the weakest empire can no longer win its own colony in the competition.
-- [Default values](differences-from-matlab.md#default-values) records which defaults follow their papers, with benchmark evidence.
+- [Default values](changes.md#default-values) records which defaults follow their papers, with benchmark evidence.
 
 ## 0.3.0 (2026-11-25)
 
@@ -78,13 +84,13 @@
 
 ## 0.2.0 (2026-11-25)
 
-- All 15 algorithms of YPEA for MATLAB: ABC, ACOR, BA, BBO, CA, CMA-ES, DE, FA, GA, HS, ICA, IWO, PSO, SA and TLBO.
+- All 15 algorithms of the original toolbox: ABC, ACOR, BA, BBO, CA, CMA-ES, DE, FA, GA, HS, ICA, IWO, PSO, SA and TLBO.
 - Four modern baselines: JADE, SHADE, L-SHADE and IPOP-CMA-ES.
 - CMA-ES rewritten from the tutorial of Hansen (2016), with the recombination weights and learning rates of its Table 1.
 - ABC and IWO use the fitness formula of their papers, and switch to ranks when the problem has constraints.
 - Defaults follow the papers: the onlooker count and trial limit of ABC, the initial step size of IPOP-CMA-ES.
-- `CA(selection=False)` and `BA(neighborhood="component")` keep the schemes of YPEA for MATLAB.
-- [Differences from YPEA for MATLAB](differences-from-matlab.md) lists every change.
+- `CA(selection=False)` and `BA(neighborhood="component")` keep the schemes of the original toolbox.
+- [Changes from the original toolbox](changes.md) lists every change.
 
 ## 0.1.1 (2026-11-25)
 

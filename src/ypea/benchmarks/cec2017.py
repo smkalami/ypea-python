@@ -1,4 +1,4 @@
-"""CEC 2017 single objective bound constrained benchmark suite.
+"""CEC 2017 single-objective bound-constrained benchmark suite.
 
 A port of the official C code ``cec17_test_func.cpp`` (Awad, Ali, Liang, Qu and
 Suganthan, 2016), with the official shift vectors, rotation matrices and shuffle data.

@@ -14,7 +14,11 @@ def reflect(X):
 
 
 class CMAES(Algorithm):
-    """CMA-ES with rank-mu and rank-one updates and cumulative step size adaptation.
+    """Covariance Matrix Adaptation Evolution Strategy (CMA-ES).
+
+    CMA-ES learns the shape of its search distribution, which makes it strong on smooth,
+    badly scaled or rotated continuous problems with small or medium budgets. This version
+    has rank-mu and rank-one updates and cumulative step size adaptation.
 
     Parameters
     ----------
@@ -26,11 +30,8 @@ class CMAES(Algorithm):
 
     Samples that leave [0, 1] are reflected back at the bounds, and the reflected points are
     used both for evaluation and for the update. The default population size, weights and
-    learning rates follow Table 1 of the tutorial (equations 48 to 58), with positive weights
-    only (no active CMA, so the mu best samples are recombined, as in Appendix C). The step
-    size is capped at 1, the width of the search space. Samples use the symmetric root
-    B D B^T z of the covariance (the tutorial's B D z has the same distribution), so seeded
-    runs do not depend on the signs of the eigenvectors.
+    learning rates follow Table 1 of the tutorial, with positive weights only (no active
+    CMA). The step size is capped at 1, the width of the search space.
 
     Reference: N. Hansen, "The CMA Evolution Strategy: A Tutorial", arXiv:1604.00772 (2016).
     """

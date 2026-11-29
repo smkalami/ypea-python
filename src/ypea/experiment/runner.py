@@ -43,9 +43,9 @@ class Experiment:
         How run ``i`` gets its random numbers. With "numpy", run ``i`` uses
         ``numpy.random.SeedSequence(seed, spawn_key=(a, p, i))``, where ``a`` and ``p`` are
         stable 32-bit hashes of the label and the problem name: every run has its own
-        independent stream. With "studio", run ``i`` uses
-        ``ypea.StudioRng(ypea.derive_seed(seed, i))``, as YPEA Studio does, so run ``i``
-        gets the same seed for every algorithm and problem (common random numbers). With
+        independent stream. With "studio", run ``i`` uses the Studio generator with the
+        seed ``ypea.derive_seed(seed, i)`` (see the guide Algorithms), so run ``i`` gets
+        the same seed for every algorithm and problem (common random numbers). With
         either rule a result does not depend on ``n_jobs``, on the order of the algorithms
         or problems, or on which of them are included.
     n_jobs : int
@@ -59,22 +59,10 @@ class Experiment:
         record no checkpoints, only their final values. With several objectives the
         checkpoints hold IGD and hypervolume instead (see below).
 
-    **Several objectives.** Each run also stores the IGD and hypervolume of its final front,
-    and of its front at each checkpoint (rebuilt with ``History.front_at``). Only feasible
-    members with finite values count, each objective turned into minimization. A problem
-    gives its true front as ``info["pareto_front"]`` (``ypea.benchmarks.multi_problem`` does
-    this) or a reference point as ``info["ref_point"]``, both in its own objective values.
-
-    * IGD: ``ypea.indicators.igd`` of the front against ``info["pareto_front"]``, on the raw
-      objective values. Problems without a true front have no IGD.
-    * Hypervolume: each objective is normalized by the ideal point z and the nadir point n
-      of the true front, f' = (f - z) / (n - z), and the reference point is 1.1 in every
-      normalized objective, unless ``info["ref_point"]`` gives another one. The best value
-      is then a little below 1.1 ** m. Without a true front, the raw objective values and
-      ``info["ref_point"]`` are used. Exact for up to 3 objectives, a seeded Monte Carlo
-      estimate above (``ypea.indicators.hypervolume``).
-
-    A multi-objective problem with neither ``pareto_front`` nor ``ref_point`` raises an error.
+    **Several objectives.** Each run also stores the IGD and hypervolume of its final front
+    and of its front at each checkpoint. The problem needs ``info["pareto_front"]`` or
+    ``info["ref_point"]``. The guide Experiments and statistics explains how both
+    indicators are computed.
 
     Each run file holds ``Result.to_dict()``, the checkpoint values, the problem sense and
     a run key. The key is a hash of the algorithm class and settings, the problem name,
@@ -163,7 +151,7 @@ class Experiment:
                         "seeds": self.seeds, "seed": seed_info, "run": i, "checkpoints": nfe,
                     }
                     ind = self._indicators[p.name]
-                    if ind is not None:  # several objectives only, so single objective keys stay the same
+                    if ind is not None:  # several objectives only, so single-objective keys stay the same
                         settings["indicators"] = self._indicator_info[p.name]
                     yield {"label": label, "algorithm": alg, "problem": p, "run": i,
                            "seed": seed, "checkpoints": nfe, "settings": settings, "indicators": ind,
@@ -171,6 +159,7 @@ class Experiment:
                            "path": None if self.output is None else store.run_path(self.output, label, p.name, i)}
 
     def metadata(self) -> dict:
+        """The settings of the experiment and the versions and machine it runs on, as saved in ``metadata.json``."""
         from .. import __version__
 
         keys = {}

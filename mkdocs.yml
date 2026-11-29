@@ -124,7 +124,6 @@ nav:
       - Experiments: api/experiment.md
       - Operators: api/operators.md
       - Plots: api/plot.md
-  - Differences from YPEA for MATLAB: differences-from-matlab.md
-  - New algorithms: new-algorithms.md
+  - Changes from the original toolbox: changes.md
   - Changelog: changelog.md
   - Citing: citing.md

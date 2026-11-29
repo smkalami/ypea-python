@@ -1,6 +1,6 @@
 # Operators
 
-See the user guide page [Native operators](../guide/operators.md) for an overview.
+Guide: [Native operators](../guide/operators.md).
 
 ::: ypea.operators
     options:

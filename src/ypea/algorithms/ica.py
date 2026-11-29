@@ -16,19 +16,19 @@ class ICA(Algorithm):
     (revolution), a colony that becomes better than its imperialist takes its place, and
     the empires compete: the weakest colony of the weakest empire goes to another empire.
     When the weakest empire has no colonies left, it collapses, and its imperialist becomes
-    a colony of another empire (only the weakest empire is checked, as in MATLAB, so an
-    empty empire lasts until it is the weakest). With one empire left, the run continues
-    with assimilation and revolution.
+    a colony of another empire. Only the weakest empire is checked, so an empty empire
+    lasts until it is the weakest. With one empire left, the run continues with
+    assimilation and revolution.
 
     Parameters
     ----------
     pop_size : number of countries (imperialists and colonies)
     empire_count : number of empires (imperialists) at the start, at least 2 and less
-        than ``pop_size`` (default 10, about 10 percent of the countries as in the paper).
+        than ``pop_size`` (default 10).
         The number of colonies is ``pop_size - empire_count``.
-    selection_pressure : pressure of the power based probabilities (see below)
+    selection_pressure : pressure of the power-based probabilities (see below)
     assimilation_coeff : beta. Each colony component moves by beta * U(0, 1) times its
-        distance to the imperialist (default 2, as in the paper).
+        distance to the imperialist (default 2).
     revolution_prob : probability that a colony is revolved in an iteration
     revolution_rate : fraction of the code components changed by a revolution
     revolution_step_size : initial standard deviation of the revolution (code units)
@@ -38,14 +38,12 @@ class ICA(Algorithm):
     competition : ``"paper"`` (default) uses the rule of the paper: with normalized
         total costs NTC_k = TC_k - max(TC), the possession
         probability is P_k = |NTC_k| / sum |NTC|, and the empire with the largest
-        P_k - U(0, 1) wins. ``"roulette"`` (as in YPEA for MATLAB) draws the empire that
-        wins the weakest colony with the probabilities below.
+        P_k - U(0, 1) wins. ``"roulette"`` draws the empire that wins the weakest colony
+        with the probabilities below.
 
-    On 119 benchmark problems (15 runs each), the paper's values (2, 0.1, 10 empires and
-    the paper's competition) had 30 wins, 83 ties and 6 losses against the MATLAB values
-    (1.5, 0.2, 5 empires and roulette).
+    The defaults are the paper's values.
 
-    Rank based costs
+    Rank-based costs
     ----------------
     Every cost is the normalized rank of a country in the whole population,
     c = rank / (pop_size - 1), from 0 (best) to 1 (worst), so the method works for
@@ -55,33 +53,14 @@ class ICA(Algorithm):
     where x is the imperialist costs (initial split) or the total costs (competition).
     In the competition the weakest empire gets p = 0.
 
-    Differences from the paper
-    --------------------------
-    * The paper uses a linear power (cost minus the largest cost) on raw objective
-      values. Here the power is exponential in rank based costs, as in YPEA for MATLAB,
-      which keeps ``selection_pressure`` meaningful.
-    * Assimilation draws an independent U(0, beta) factor per component, as in YPEA for
-      MATLAB, instead of a step along the line to the imperialist plus a random angle
-      theta. The per component factors already deviate the move from the direct line,
-      and an angle is not well defined in many dimensions.
-    * Revolution is not described in the 2007 paper, although its results mention a
-      mutation, and later versions of ICA describe it. As in
-      YPEA for MATLAB, each imperialist tries one Gaussian revolution per iteration and
-      keeps it only if it is better, and each colony is revolved with probability
-      ``revolution_prob`` and always keeps the change.
-    * A revolved colony is revolved right after assimilation and evaluated once.
-    * The paper's competition (the largest P - U(0, 1)) uses the rank based total costs.
-      ``competition="roulette"`` draws the winner by roulette on the empire powers, as in
-      YPEA for MATLAB.
-    * The paper removes every empire without colonies. Here, as in YPEA for MATLAB, only
-      the weakest empire is checked after each competition.
-    * Colonies are split by the rank based power with largest remainder rounding, so
-      the counts always add up (the paper rounds each share).
-    * The paper stops when one empire is left. Here the run continues until a limit.
+    Unlike the paper, the power is exponential in rank-based costs, and assimilation draws
+    an independent U(0, beta) factor per component instead of using a random angle. The
+    paper does not describe revolution: here each imperialist tries one Gaussian move per
+    iteration and keeps it only if it is better, while a revolved colony always keeps it.
 
     Reference: E. Atashpaz-Gargari and C. Lucas, "Imperialist competitive algorithm:
     an algorithm for optimization inspired by imperialistic competition," IEEE Congress
-    on Evolutionary Computation, 2007, pp. 4661-4667.
+    on Evolutionary Computation, 2007, pp. 4661 to 4667.
     """
 
     name = "Imperialist Competitive Algorithm"
@@ -105,14 +84,14 @@ class ICA(Algorithm):
         super().validate()
         check(is_int(self.empire_count, 2) and self.empire_count < self.pop_size,
               "empire_count must be an integer, at least 2 and less than pop_size")
-        check(is_real(self.selection_pressure, 0), "selection_pressure must be non negative")
-        check(is_real(self.assimilation_coeff, 0), "assimilation_coeff must be non negative")
+        check(is_real(self.selection_pressure, 0), "selection_pressure must be nonnegative")
+        check(is_real(self.assimilation_coeff, 0), "assimilation_coeff must be nonnegative")
         check(is_real(self.revolution_prob, 0, 1), "revolution_prob must be in [0, 1]")
         check(is_real(self.revolution_rate, 0, 1), "revolution_rate must be in [0, 1]")
-        check(is_real(self.revolution_step_size, 0), "revolution_step_size must be non negative")
+        check(is_real(self.revolution_step_size, 0), "revolution_step_size must be nonnegative")
         check(is_real(self.revolution_step_size_damp, 0) and self.revolution_step_size_damp > 0,
               "revolution_step_size_damp must be positive")
-        check(is_real(self.zeta, 0), "zeta must be non negative")
+        check(is_real(self.zeta, 0), "zeta must be nonnegative")
         check(self.competition in ("roulette", "paper"), 'competition must be "roulette" or "paper"')
 
     @property

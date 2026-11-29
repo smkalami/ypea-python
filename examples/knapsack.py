@@ -1,8 +1,7 @@
-"""Solve the binary knapsack problem of the YPEA for MATLAB documentation.
+"""Solve a binary knapsack problem with a capacity constraint.
 
-From doc_ypea_problem.m: pack items of the given values and weights, with a total weight
-of at most 20, to get the largest total value. The MATLAB version subtracts a penalty in
-the objective. Here the objective returns the constraint, and YPEA handles it. Run it as
+Pack items of the given values and weights, with a total weight of at most 20, to get the
+largest total value. The objective returns the constraint, and YPEA handles it. Run it as
 
     python knapsack.py
 """
@@ -30,12 +29,12 @@ print(result.summary())
 print("items packed:", np.flatnonzero(result.best.solution.x))
 print("total weight:", w @ result.best.solution.x)
 
-# a penalty method instead: f - 100 * violation, as in the MATLAB example
+# a penalty method instead: f - 100 * violation
 penalty = ypea.Problem(ypea.Binary("x", shape=len(v)), knapsack, sense="max",
                        constraints="penalty", penalty=100, name="knapsack_penalty")
 print("with a penalty:", ga.solve(penalty, seed=1).best.obj_value)
 
 # the same instance ships with YPEA, with its known optimum of 73
-ready = ypea.problems.matlab_knapsack()
+ready = ypea.problems.small_knapsack()
 result = ypea.DE(max_nfe=10_000).solve(ready, seed=1)
 print(f"{ready.name}: best {result.best.obj_value:g}, optimum {ready.optimum}")

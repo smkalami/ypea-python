@@ -30,7 +30,7 @@ def parse_sense(sense: str) -> str:
 
 
 def _pareto(a, b):
-    """Element wise over the last axis: does a Pareto dominate b (both to be minimized)?"""
+    """Element-wise over the last axis: does a Pareto dominate b (both to be minimized)?"""
     # one objective at a time: a reduction over a short last axis is many times slower
     a, b = np.broadcast_arrays(a, b)
     le, lt = a[..., 0] <= b[..., 0], a[..., 0] < b[..., 0]
@@ -41,7 +41,7 @@ def _pareto(a, b):
 
 
 def _equal(a, b):
-    """Element wise over the last axis: are all entries equal?"""
+    """Element-wise over the last axis: are all entries equal?"""
     a, b = np.broadcast_arrays(a, b)
     eq = a[..., 0] == b[..., 0]
     for k in range(1, a.shape[-1]):
@@ -73,7 +73,7 @@ class Comparator:
         self.constraint_handling = constraint_handling
         self.penalty = float(penalty)
         if not self.penalty >= 0:
-            raise ValueError("penalty must be non negative")
+            raise ValueError("penalty must be nonnegative")
 
     @property
     def worst_value(self):
@@ -97,7 +97,7 @@ class Comparator:
         return np.where(np.isnan(p), np.inf, p), V
 
     def better(self, F1, V1, F2, V2):
-        """Element wise: is solution 1 strictly better than solution 2? Broadcasts.
+        """Element-wise: is solution 1 strictly better than solution 2? Broadcasts.
 
         With several objectives this is ``dominates``."""
         if self.n_obj > 1:
@@ -132,7 +132,7 @@ class Comparator:
     # several objectives (these work for one objective too)
 
     def dominates(self, F1, V1, F2, V2, rule=None):
-        """Element wise: does solution 1 dominate solution 2? Broadcasts.
+        """Element-wise: does solution 1 dominate solution 2? Broadcasts.
 
         ``F`` has shape (..., m) and ``V`` shape (...). ``rule`` is the constraint handling,
         "feasibility" or "penalty", by default the comparator's own.

@@ -28,7 +28,7 @@ docs = ["mkdocs-material", "mkdocstrings[python]"]
 
 [project.urls]
 Source = "https://github.com/smkalami/ypea-python"
-"MATLAB version" = "https://github.com/smkalami/ypea"
+"Original toolbox" = "https://github.com/smkalami/ypea"
 
 [tool.hatch.version]
 path = "src/ypea/__init__.py"

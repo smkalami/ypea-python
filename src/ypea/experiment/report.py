@@ -1,4 +1,4 @@
-"""Reports of an experiment: tables, figures and a one page HTML summary."""
+"""Reports of an experiment: tables, figures and a one-page HTML summary."""
 
 from __future__ import annotations
 
@@ -30,9 +30,7 @@ class Report:
     ``"hypervolume"`` (larger is better), as stored by the runner (see ``Experiment``).
     There, ``metric="error"`` means IGD, or the hypervolume on problems without a true front.
 
-    ``zero_below``: errors below this value count as 0. The CEC rules use 1e-8, so set
-    ``report.zero_below = 1e-8`` when comparing with published CEC results. The default
-    None keeps the raw values.
+    ``zero_below``: errors below this value count as 0 (default None, the raw values).
     """
 
     zero_below = None
@@ -69,10 +67,11 @@ class Report:
         if metric == "obj_value" or (metric == "igd" and not has_front):
             raise ValueError(f"{problem} has several objectives and "
                              + ("no true front: use metric 'hypervolume'" if not has_front else
-                                "no single objective value: use metric 'igd' or 'hypervolume'"))
+                                "no single-objective value: use metric 'igd' or 'hypervolume'"))
         return metric if metric != "error" else "igd" if has_front else "hypervolume"
 
     def smaller_is_better(self, problem, metric="error") -> bool:
+        """True when smaller values of ``metric`` are better on ``problem``."""
         key = self._key(problem, metric)
         return key in ("error", "igd") or (key == "obj_value" and self._problem[problem]["sense"] == "min")
 
@@ -179,7 +178,7 @@ class Report:
         return plot.rank_bars(dict(zip(self.labels, ranks, strict=True)), ax=ax)
 
     def save_html(self, path=None, stat="mean", metric="error", baseline=None, figures=True) -> Path:
-        """One self contained HTML page with the settings, the table and the figures
+        """One self-contained HTML page with the settings, the table and the figures
         (PNG images embedded in the page). Figures need matplotlib and are skipped without
         it. ``path`` defaults to ``report.html`` in the output folder."""
         if path is None:

@@ -3,10 +3,10 @@
 * ``tune(ypea.DE, problems, budget=2000)``: iterated racing, as in irace.
 * ``sweep(ypea.DE, {"crossover_prob": [0.1, 0.5, 0.9]}, problems)``: a grid, a list of
   settings or random settings, run as an experiment, returning its ``Report``.
-* ``space(ypea.DE)``: the built in parameter space. Build your own with ``Space``,
+* ``space(ypea.DE)``: the built-in parameter space. Build your own with ``Space``,
   ``real``, ``integer`` and ``categorical``.
 
-Statistical tests need SciPy (``pip install ypea[stats]``).
+Statistical tests need SciPy (``pip install "ypea[stats]"``).
 """
 
 from .race import TuneResult, tune

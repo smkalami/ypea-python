@@ -2,13 +2,9 @@
 
 ::: ypea.algorithms.adaptive_de.LSHADE
 
-The common settings (`max_iter`, `pop_size`, `max_nfe`, `target`, `max_time` and `display`) are described in [Algorithms](../guide/algorithms.md#common-settings).
-
-The rules shared by JADE, SHADE and L-SHADE are on the page [New algorithms](../new-algorithms.md#adaptive-differential-evolution-jade-shade-l-shade).
+The rules it shares with JADE and SHADE are on the [JADE](jade.md#rules-shared-with-shade-and-l-shade) page.
 
 ## Example
-
-Minimize the sphere function in 20 dimensions with a budget of evaluations:
 
 ```python
 import ypea
@@ -21,9 +17,16 @@ result = alg.solve(problem, seed=1)
 print(result.summary())
 ```
 
-## How it searches
+```text
+L-SHADE on sphere
+  best objective value: 4.58976e-08
+  feasible: True (violation 0)
+  evaluations: 20000, iterations: 250, time: 0.072 s, stopped by: max_nfe
+```
+
+## Search on Rastrigin
 
 <figure markdown="span">
   ![L-SHADE solutions on Rastrigin at four iterations, and its convergence](../assets/figures/algorithm-lshade.png)
-  <figcaption>The current solutions of L-SHADE with default settings on the Rastrigin function in two dimensions (seed 1), after 1, 5, 20 and 50 iterations. The cross marks the global minimum. The right panel shows the error of the best solution against the evaluations.</figcaption>
+  <figcaption>L-SHADE with default settings on Rastrigin in two dimensions.</figcaption>
 </figure>

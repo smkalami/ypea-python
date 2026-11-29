@@ -1,4 +1,4 @@
-"""CEC 2022 single objective bound constrained benchmark suite.
+"""CEC 2022 single-objective bound-constrained benchmark suite.
 
 A port of the official C code ``cec22_test_func.cpp`` (Kumar, Price, Mohamed, Hadi and
 Suganthan, 2021), with the official shift vectors, rotation matrices and shuffle data.

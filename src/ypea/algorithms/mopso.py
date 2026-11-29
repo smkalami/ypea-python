@@ -80,7 +80,7 @@ class MOPSO(Algorithm):
        with fitness 10 divided by the number of members in it (so sparse regions are
        preferred), and then a member of that hypercube at random.
     2. ``v = w v + c1 r1 (pbest - x) + c2 r2 (leader - x)`` and ``x = x + v``, with r1 and r2
-       uniform in [0, 1] for each component (the paper has c1 = c2 = 1). A component that leaves [0, 1] is set to the
+       uniform in [0, 1] for each component. A component that leaves [0, 1] is set to the
        bound and its velocity is reversed.
     3. Mutation: with probability ``p = (1 - t) ** (5 / mutation_rate)``, where t is the
        share of the run used, one random component of a particle is redrawn uniformly
@@ -95,37 +95,21 @@ class MOPSO(Algorithm):
 
     Parameters
     ----------
-    pop_size : number of particles (default 100, as in the paper)
-    w : inertia weight (default 0.7). The paper uses 0.4. On 21 ZDT, DTLZ and WFG problems
-        (15 runs, 25 000 evaluations), 0.7 gave a better IGD on 13 and a worse one on 6.
+    pop_size : number of particles (default 100)
+    w : inertia weight (default 0.7, chosen on benchmark tests). The paper uses 0.4.
     c1, c2 : acceleration toward the particle's best position and toward its leader
-        (default 1 and 1, as in the paper, which has no such factors)
+        (default 1 and 1, which gives the paper's update)
     repository_size : the largest size of the leader repository (default 100)
     divisions : number of grid divisions per objective (default 30)
     mutation_rate : sets how fast mutation fades, through the exponent 5 / mutation_rate
         (default 0.5). 0 turns mutation off.
-    max_archive : int or None
-        The largest size of the front (``Result.front``). None (the default) keeps every
-        non-dominated solution found.
+    max_archive : largest size of ``Result.front``. None (default) keeps every
+        non-dominated solution.
 
     The repository guides the swarm only. The front of the run (``Result.front``) is the
     exact archive of every non-dominated solution found, kept apart from it.
 
-    The paper leaves some details open. Here:
-
-    - The grid spans the range of the repository in each objective, each objective turned
-      into minimization, and is computed again after every change (the paper moves the
-      grid bounds only when a new member falls outside them).
-    - Hypercubes with one member get fitness 10 like the others (the paper names those
-      with more than one member).
-    - r1 and r2 are drawn for each component, and mutation acts after the move and before
-      the evaluation.
-    - A full repository drops a random member of its most crowded hypercube, and of
-      members with equal objective values and violation only the first is kept.
-
-    Comparisons use the problem's dominance rule. With the default constraint handling
-    this is the paper's rule: a feasible solution beats an infeasible one, and of two
-    infeasible ones the smaller violation wins.
+    Constraints use the problem's rule, constrained domination by default (the paper's rule).
 
     Reference: C. A. Coello Coello, G. T. Pulido and M. S. Lechuga (2004), Handling
     multiple objectives with particle swarm optimization, IEEE Transactions on
@@ -149,11 +133,11 @@ class MOPSO(Algorithm):
 
     def validate(self):
         super().validate()
-        check(is_real(self.w, 0), "w must be non negative")
-        check(is_real(self.c1, 0) and is_real(self.c2, 0), "c1 and c2 must be non negative")
+        check(is_real(self.w, 0), "w must be nonnegative")
+        check(is_real(self.c1, 0) and is_real(self.c2, 0), "c1 and c2 must be nonnegative")
         check(is_int(self.repository_size, 1), "repository_size must be a positive integer")
         check(is_int(self.divisions, 1), "divisions must be a positive integer")
-        check(is_real(self.mutation_rate, 0), "mutation_rate must be non negative")
+        check(is_real(self.mutation_rate, 0), "mutation_rate must be nonnegative")
 
     def initialize(self):
         self.pop = self.random_population()

@@ -12,6 +12,14 @@ FITNESS_MODES = ("auto", "paper", "rank")
 class IWO(Algorithm):
     """Invasive Weed Optimization (Mehrabian and Lucas, 2006).
 
+    Each weed spreads seeds around itself: the best weed gets ``max_seed_count`` seeds,
+    the worst ``min_seed_count``, and the others a number in between. Seeds are Gaussian
+    with a standard deviation that shrinks over the run,
+    (1 - u) ** modulation_index * (step_size - final_step_size) + final_step_size,
+    where u is the share of the run used (``max_nfe``, ``max_iter`` or ``max_time``,
+    whichever is largest). Weeds and seeds compete, and the best ``pop_size`` survive.
+    Weeds with an infinite or NaN objective value get the fewest seeds.
+
     Parameters
     ----------
     pop_size : maximum population size (competitive exclusion keeps the best ones)
@@ -19,19 +27,15 @@ class IWO(Algorithm):
     min_seed_count, max_seed_count : seeds produced by the worst and the best weed
     step_size : initial standard deviation of seed dispersal (code units)
     final_step_size : standard deviation at the end of the run
-    modulation_index : exponent of the nonlinear step size schedule (default 3, the paper's
-        recommendation). It did better than 2 on 40 of 119 problems and worse on 2
-        (classic d = 10 and 30, CEC 2017 d = 10 and 30, combinatorial).
-    fitness : "auto" (default), "paper" or "rank". The paper gives each weed a seed count
-        that grows linearly from the worst to the best objective value. "auto" uses that
-        formula, but switches to ranks when the problem has constraints, because an
-        infeasible solution has no meaningful objective value.
+    modulation_index : exponent of the step size schedule (default 3, the paper's
+        recommendation)
+    fitness : "auto" (default), "paper" or "rank". "paper" sets the seed count linearly
+        from the worst to the best objective value. "auto" does the same, but uses ranks
+        when the problem has constraints, because an infeasible solution has no meaningful
+        objective value. "rank" always uses ranks.
 
-    The step size is (1 - u) ** modulation_index * (step_size - final_step_size)
-    + final_step_size, where u goes from 0 to 1 over the run (``progress()``: the share of
-    ``max_nfe``, ``max_iter`` or ``max_time`` used, whichever is largest). So the step
-    reaches final_step_size when the run ends, however it is limited. Weeds with an
-    infinite or NaN objective value get min_seed_count seeds.
+    Reference: A. R. Mehrabian and C. Lucas, "A novel numerical optimization algorithm
+    inspired from weed colonization", Ecological Informatics 1(4), 2006, 355 to 366.
     """
 
     name = "Invasive Weed Optimization"
@@ -51,8 +55,8 @@ class IWO(Algorithm):
         check(is_int(self.initial_pop_size, 1), "initial_pop_size must be a positive integer")
         check(is_int(self.min_seed_count, 0) and is_int(self.max_seed_count, 1)
               and self.min_seed_count <= self.max_seed_count, "need 0 <= min_seed_count <= max_seed_count, max >= 1")
-        check(is_real(self.step_size, 0) and is_real(self.final_step_size, 0), "step sizes must be non negative")
-        check(is_real(self.modulation_index, 0), "modulation_index must be non negative")
+        check(is_real(self.step_size, 0) and is_real(self.final_step_size, 0), "step sizes must be nonnegative")
+        check(is_real(self.modulation_index, 0), "modulation_index must be nonnegative")
         check(self.fitness in FITNESS_MODES, f"fitness must be one of {FITNESS_MODES}")
 
     def initialize(self):

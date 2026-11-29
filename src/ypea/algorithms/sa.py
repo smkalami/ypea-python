@@ -9,33 +9,34 @@ from ..operators import NativeOperators, check_operator
 
 
 class SA(Algorithm):
-    """Population based Simulated Annealing, as in YPEA for MATLAB.
+    """Simulated Annealing with a population.
 
-    Each of the ``pop_size`` current solutions makes ``move_count`` random moves per
-    sub iteration, so N solutions give N M moves. With ``selection="chain"`` each solution
-    keeps the best of its own moves as its candidate, so the population is
-    N independent chains. With ``selection="pool"`` (default) all N M moves are sorted together, the
-    current solutions are sorted too, and the k-th best move is the candidate of the k-th
-    best solution, so several candidates may come from one promising solution (the scheme
-    of YPEA for MATLAB, with both sides sorted). A candidate is accepted if it is better,
-    or otherwise with probability exp(-delta / T) (Metropolis rule). With ``pop_size=1``
-    and ``move_count=1`` both are classic SA. On 119 benchmark problems pool won 40, tied 47
-    and lost 32 against chain: better on the classic functions, worse on CEC 2017, so try
-    chain on hard rotated or hybrid functions.
+    Each of the ``pop_size`` solutions makes ``move_count`` random moves per sub iteration.
+    With ``selection="pool"`` (default) all moves are ranked together, the solutions are
+    ranked too, and the k-th best move becomes the candidate of the k-th best solution, so
+    a promising solution can spread several candidates. With ``selection="chain"`` each
+    solution keeps its own best move, giving independent chains, which can do better on
+    hard rotated or hybrid functions and on combinatorial problems such as tours. A
+    candidate is accepted if it is better, or else with
+    probability exp(-delta / T). With ``pop_size=1`` and ``move_count=1`` this is classic SA.
+
+    delta follows the problem's comparison rules: with feasibility rules (the default) it is
+    the difference in violation when the violations differ and the difference in objective
+    otherwise, and with a penalty it is the difference in penalized objective. Set
+    ``initial_temp`` to match the scale of these differences.
 
     Parameters
     ----------
     max_sub_iter : sub iterations at a fixed temperature
     initial_temp, final_temp : the temperature falls geometrically from initial_temp
-        to final_temp over the planned length of the run
+        to final_temp over the planned length of the run, and never below final_temp
     move_count : moves per solution in each sub iteration
     selection : "pool" (default) or "chain", how candidates are chosen from the moves
     mutation_rate : probability that a component changes in a move (at least one changes)
     mutation_step_size : standard deviation of the Gaussian move (in code units)
     mutation_step_size_damp : the step size is multiplied by this after every iteration
-    space : "encoded" (the default) moves in the [0, 1] codes. "native" decodes each
-        variable, applies its native mutation (``ypea.operators``), and encodes the move
-        back. Types without native operators use the Gaussian move on their codes.
+    space : "encoded" (default) moves in the [0, 1] codes. "native" applies the native
+        mutation of each variable type, and types without one use the Gaussian move.
     operators : dict, optional
         Maps a variable name to an object with a ``mutate(x, rng)`` method, or a tuple
         ``(None, mutate)``, used in place of the default move with ``space="native"``.
@@ -43,19 +44,10 @@ class SA(Algorithm):
         An operator in place of the Gaussian move, for example
         ``ypea.operators.PolynomialMutation()``. A code operator needs ``space="encoded"``,
         a native one (``NativeMutation``) needs ``space="native"`` and replaces the move of
-        the variable types it lists. None (the default) keeps the default moves. SA does
-        not recombine, so it has no crossover setting.
+        the variable types it lists. None (default) keeps the default moves.
 
-    delta follows the problem's comparison rules. With feasibility rules (the default) it
-    is the difference in constraint violation when the violations differ, and the
-    difference in objective value otherwise (so also for two feasible solutions). With
-    a penalty it is the difference in penalized objective. The temperature is in those
-    units, so set ``initial_temp`` to match the scale of the objective. The temperature
-    never falls below ``final_temp``, even when the run lasts longer than planned. The
-    temperature drops after each iteration, so the last planned iteration runs one step
-    above ``final_temp`` (as in YPEA for MATLAB).
-
-    Reference: Kirkpatrick, Gelatt and Vecchi (1983).
+    Reference: S. Kirkpatrick, C. D. Gelatt and M. P. Vecchi, "Optimization by simulated
+    annealing", Science 220(4598), 1983, 671 to 680.
     """
 
     name = "Simulated Annealing"
@@ -85,7 +77,7 @@ class SA(Algorithm):
         check(is_real(self.final_temp, 0) and 0 < self.final_temp <= self.initial_temp,
               "final_temp must be positive and not above initial_temp")
         check(is_real(self.mutation_rate, 0, 1), "mutation_rate must be in [0, 1]")
-        check(is_real(self.mutation_step_size, 0), "mutation_step_size must be non negative")
+        check(is_real(self.mutation_step_size, 0), "mutation_step_size must be nonnegative")
         check(is_real(self.mutation_step_size_damp, 0) and self.mutation_step_size_damp > 0,
               "mutation_step_size_damp must be positive")
         check(self.space in ("encoded", "native"), "space must be 'encoded' or 'native'")

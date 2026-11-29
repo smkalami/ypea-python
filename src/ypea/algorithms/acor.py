@@ -11,7 +11,7 @@ class ACOR(Algorithm):
     """Ant Colony Optimization for Continuous Domains (Socha and Dorigo, 2008).
 
     The archive holds the ``pop_size`` best solutions found so far (the paper's k),
-    sorted from best to worst. Solution l (1 based) has the weight
+    sorted from best to worst. Solution l (counted from 1) has the weight
     w_l = exp(-(l - 1)^2 / (2 q^2 k^2)) / (q k sqrt(2 pi)). Each new solution picks one
     guide l with probability proportional to w_l and samples every component i from a
     normal distribution with mean s_l,i and standard deviation
@@ -25,12 +25,10 @@ class ACOR(Algorithm):
     q : intensification factor. Small values favor the best solutions.
     zeta : deviation distance ratio (the paper's xi). Larger values slow convergence.
 
-    The defaults are those of YPEA for MATLAB. The paper tuned k = 50, m = 2,
-    q = 0.0001 and xi = 0.85 for its benchmark functions.
-
-    Differences from the paper: the paper rotates the coordinate system of each ant
-    (Appendix A, with Gram-Schmidt), which helps on rotated functions and is why it needs
-    k >= n. Here, as in YPEA for MATLAB, each component is sampled along its own axis.
+    The paper's tuned values (k = 50, m = 2, q = 0.0001, xi = 0.85) did no better overall
+    than the defaults on benchmark tests. Unlike the paper, which rotates the coordinate
+    system of each ant, every component is sampled along its own axis, so rotated
+    functions are harder.
 
     Reference: Socha, K. and Dorigo, M. (2008). Ant colony optimization for continuous
     domains. European Journal of Operational Research, 185(3), 1155 to 1173.

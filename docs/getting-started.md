@@ -6,23 +6,16 @@
 pip install ypea
 ```
 
-NumPy is the only required dependency. Two optional groups add more, and `ypea[all]` installs both:
+NumPy is the only required dependency. Two optional groups add more, for example `pip install "ypea[plot]"`, and `"ypea[all]"` installs both:
 
 | Group | Adds | Needed for |
 |---|---|---|
 | `ypea[plot]` | matplotlib | `ypea.plot`, the figures of experiment reports, `plot_tour` and `plot_routes` |
 | `ypea[stats]` | SciPy | the Wilcoxon rank sum marks and the Friedman p values in experiment tables |
 
-To work on YPEA itself, clone the repository and install it in editable mode with the test tools:
-
-```text
-pip install -e ".[dev]"
-pytest
-```
-
 ## Three steps
 
-Every optimization in YPEA has the same three steps: define the problem, choose an algorithm, and call `solve`.
+Define the problem, choose an algorithm, and call `solve`.
 
 ```mermaid
 flowchart LR
@@ -31,7 +24,7 @@ flowchart LR
     C --> D["Result<br>best solution, history"]
 ```
 
-**1. Define the problem.** A problem has decision variables and an objective function. The objective gets a decoded solution, with one attribute per variable, and returns a number.
+**1. Define the problem.** A problem has decision variables and an objective. The objective gets a decoded solution, with one attribute per variable, and returns a number.
 
 ```python
 import numpy as np
@@ -48,13 +41,13 @@ problem = ypea.Problem(ypea.Real("x", shape=10, lb=-5.12, ub=5.12), rastrigin)
 
 The default sense is minimization. Use `sense="max"` to maximize.
 
-**2. Choose an algorithm.** Settings go to the constructor and are checked there. Every algorithm has the common settings `max_iter`, `pop_size`, `max_nfe` (the number of function evaluations), `target`, `max_time` and `display`.
+**2. Choose an algorithm.** Settings go to the constructor, which checks them. Every algorithm takes `max_iter`, `pop_size`, `max_nfe` (the budget of function evaluations), `target`, `max_time` and `display`.
 
 ```python
-de = ypea.DE(max_nfe=30_000, pop_size=50)
+de = ypea.DE(max_nfe=30_000, pop_size=50, crossover_prob=0.2)  # 0.2 suits separable functions such as Rastrigin
 ```
 
-**3. Solve.** `solve` returns a `Result`. The same seed gives the same result.
+**3. Solve.** `solve` returns a `Result`.
 
 ```python
 result = de.solve(problem, seed=1)
@@ -64,34 +57,34 @@ print(result.best.solution.x.round(3))
 
 ```text
 DE on rastrigin
-  best objective value: 4.26326e-13
+  best objective value: 0
   feasible: True (violation 0)
-  evaluations: 30000, iterations: 599, time: 0.208 s, stopped by: max_nfe
-[ 0. -0.  0.  0.  0. -0.  0.  0. -0.  0.]
+  evaluations: 30000, iterations: 599, time: 0.199 s, stopped by: max_nfe
+[-0.  0.  0. -0. -0.  0. -0. -0. -0.  0.]
 ```
 
 ## Try other algorithms
 
-All algorithms take the same problem, so comparing them is a loop:
+Every algorithm takes the same problem, so comparing them is a loop:
 
 ```python
-for alg in (ypea.PSO(), ypea.GA(), ypea.LSHADE(), ypea.IPOPCMAES()):
+for alg in (ypea.PSO(max_nfe=10_000), ypea.GA(max_nfe=10_000), ypea.LSHADE(max_nfe=10_000), ypea.IPOPCMAES(max_nfe=10_000)):
     r = alg.solve(problem, seed=1)
     print(f"{alg.short_name:12s} {r.best.obj_value:10.4g}")
 ```
 
 ```text
-PSO               50.08
-GA              0.04109
-L-SHADE           13.49
-IPOP-CMA-ES       10.04
+PSO               7.299
+GA                1.013
+L-SHADE           1.208
+IPOP-CMA-ES       11.94
 ```
 
-None of these settings gives a limit, so each run stops after 100 iterations. Set `max_nfe` to give every algorithm the same budget. For real comparisons with many runs, statistics and tables, use an [experiment](guide/experiments.md).
+`max_nfe` gives every algorithm the same budget. One run proves little, so for a fair comparison with many runs, statistics and tables, use an [experiment](guide/experiments.md).
 
 ## Constraints
 
-The objective may also return the constraint values `g`. A constraint is satisfied when its value is at most 0:
+The objective may also return constraint values `g`. A constraint holds when its value is at most 0:
 
 ```python
 def circle(sol):
@@ -112,7 +105,7 @@ print(result.best.solution.x.round(4), result.best.feasible)
 
 The exact solution is (2, 1) / sqrt(5), the point of the circle closest to (2, 1).
 
-See [Objectives and constraints](guide/objectives.md) for the rules that compare feasible and infeasible solutions.
+[Objectives and constraints](guide/objectives.md) explains how feasible and infeasible solutions compare.
 
 ## A combinatorial problem
 
@@ -150,12 +143,12 @@ ax.figure.savefig("convergence.png")
 
 ## Examples
 
-The `examples` folder of the repository has complete scripts, most of them Python versions of the YPEA for MATLAB documentation:
+The `examples` folder of the repository has complete scripts:
 
 | Script | What it shows |
 |---|---|
 | `sphere_pso.py` | PSO on the sphere function, constriction coefficients, a convergence plot |
-| `sphere_all.py` | every algorithm on the sphere function, with the settings of its MATLAB example |
+| `sphere_all.py` | every single-objective algorithm on the sphere function |
 | `max_problem.py` | a maximization problem with three variables |
 | `knapsack.py` | a binary knapsack with a constraint, feasibility rules and a penalty |
 | `tsp_sa.py` | a TSP solved with Simulated Annealing, with a plot of the tour |
@@ -171,4 +164,4 @@ Each runs in a few seconds, for example `python examples/tsp_sa.py`.
 - [Problems and variables](guide/problems.md): every variable type.
 - [Algorithms](guide/algorithms.md): choosing one, stopping rules and seeds.
 - [Results and plots](guide/results.md): what a run returns.
-- [Differences from YPEA for MATLAB](differences-from-matlab.md), if you know the MATLAB toolbox.
+- [Changes from the original toolbox](changes.md), if you used it.

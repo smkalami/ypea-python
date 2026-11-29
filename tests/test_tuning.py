@@ -18,7 +18,7 @@ PLAIN = (bool, int, float, str)
 
 def test_every_algorithm_has_a_space():
     assert set(SPACES) == set(CLASSES)
-    with pytest.raises(KeyError, match="no built in space"):
+    with pytest.raises(KeyError, match="no built-in space"):
         space(type("Mine", (ypea.DE,), {}))
 
 

@@ -12,7 +12,7 @@ Rules common to the three classes:
   the parent on ties). It counts as a success (its F and CR are stored, and the parent goes
   to the archive) only when it is strictly better.
 * A trial component outside [0, 1] is set to the midpoint between the parent's component
-  and the violated bound, as in the papers.
+  and the violated bound.
 * The pbest vector is drawn from the best ``max(2, round(p N))`` members (at most N), with
   halves rounded up, as in the reference code of SHADE and L-SHADE.
 * Rows cut by the evaluation budget (infinite violation) never count as successes and never
@@ -152,12 +152,10 @@ class JADE(_AdaptiveDE):
 
     Parameters
     ----------
-    pop_size : population size N (default 100, as in the paper for 30 dimensions).
+    pop_size : population size N (default 100).
     p_best_rate : p, the fraction of the best members that pbest is drawn from (default 0.05).
     c : learning rate of mu_CR and mu_F (default 0.1).
     archive : keep the external archive of replaced parents, at most N members (default True).
-
-    See the module docstring for the rules shared with SHADE and L-SHADE.
 
     Reference: J. Zhang and A. C. Sanderson, "JADE: Adaptive differential evolution with
     optional external archive", IEEE Transactions on Evolutionary Computation 13(5),
@@ -234,11 +232,7 @@ class _HistoryDE(_AdaptiveDE):
 
 
 class SHADE(_HistoryDE):
-    """Success History based Adaptive DE, version 1.0 (Tanabe and Fukunaga, 2013).
-
-    This is the 2013 algorithm: arithmetic mean for CR and no terminal value. The L-SHADE
-    paper (2014) calls L-SHADE without population reduction "SHADE 1.1". It differs from
-    this class in the CR update (weighted Lehmer mean with a terminal value).
+    """Success History based Adaptive DE (Tanabe and Fukunaga, 2013).
 
     Strategy DE/current-to-pbest/1/bin with an archive. Each trial vector i picks a random
     memory slot r and draws CR_i ~ N(M_CR[r], 0.1) clipped to [0, 1] and
@@ -250,12 +244,10 @@ class SHADE(_HistoryDE):
 
     Parameters
     ----------
-    pop_size : population size N (default 100, as in the paper).
-    memory_size : H, the number of memory slots (default 100, as in the paper).
+    pop_size : population size N (default 100).
+    memory_size : H, the number of memory slots (default 100).
     archive_rate : the archive holds at most round(archive_rate * N) members (default 1).
     p_best_max : upper limit of p_i (default 0.2).
-
-    See the module docstring for the rules shared with JADE and L-SHADE.
 
     Reference: R. Tanabe and A. Fukunaga, "Success-history based parameter adaptation for
     differential evolution", IEEE Congress on Evolutionary Computation (CEC 2013), 71 to 78.
@@ -284,18 +276,15 @@ class SHADE(_HistoryDE):
 class LSHADE(_HistoryDE):
     """SHADE with Linear Population Size Reduction (Tanabe and Fukunaga, 2014).
 
-    Works like SHADE with three changes from the paper. The pbest rate p is fixed. CR is
-    updated with the weighted Lehmer mean, and a slot gets the terminal value (shown as NaN
-    in ``m_cr``) when it already has it or when all successful CR values are 0. Trial
-    vectors from a terminal slot use CR = 0. If the weighted Lehmer mean of CR is undefined
-    (every success with CR > 0 has weight 0), the slot keeps its values and k still
-    advances. After each iteration the population size
-    becomes round(N_init + (N_min - N_init) * progress), and the worst members are removed.
+    Works like SHADE with three changes. The pbest rate p is fixed. CR is updated with the
+    weighted Lehmer mean, and a slot gets the terminal value (NaN in ``m_cr``) when it
+    already has it or when all successful CR values are 0. Trial vectors from a terminal
+    slot use CR = 0. After each iteration the population shrinks to
+    round(N_init + (N_min - N_init) * progress), and the worst members are removed.
 
-    The progress is ``nfe / max_nfe`` when ``max_nfe`` is set, as in the paper. Without
-    ``max_nfe`` it is the fraction of the planned iterations used (``max_iter``, or 100 when
-    the run is limited only by ``max_time`` or not at all), so the population still reaches
-    N_min at the end of the run. When ``max_iter`` ends the run before ``max_nfe``, the
+    The progress is ``nfe / max_nfe`` when ``max_nfe`` is set. Otherwise
+    it is the share of the planned iterations used, so the population still reaches N_min
+    at the end of the run. Set ``max_nfe``: when ``max_iter`` ends the run first, the
     population stops shrinking early.
 
     Parameters
@@ -307,8 +296,6 @@ class LSHADE(_HistoryDE):
     archive_rate : the archive holds at most round(archive_rate * N) members, where N is
         the current population size (default 2.6).
     p_best_rate : p, the fraction of the best members that pbest is drawn from (default 0.11).
-
-    See the module docstring for the rules shared with JADE and SHADE.
 
     Reference: R. Tanabe and A. Fukunaga, "Improving the search performance of SHADE using
     linear population size reduction", IEEE Congress on Evolutionary Computation

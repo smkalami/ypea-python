@@ -5,7 +5,7 @@
 * ``friedman``: Friedman average ranks over problems, the Friedman statistic with the tie
   correction, and the Iman and Davenport statistic. Ranks need only NumPy, p values SciPy.
 * ``posthoc``: the z test of each algorithm against a control (Derrac et al. 2011, eq. 12)
-  with Holm adjusted p values. NumPy only.
+  with Holm-adjusted p values. NumPy only.
 
 Derrac, J., Garcia, S., Molina, D. and Herrera, F. (2011). A practical tutorial on the use
 of nonparametric statistical tests as a methodology for comparing evolutionary and swarm
@@ -91,7 +91,7 @@ def posthoc(ranks, n, control) -> dict:
     """Each algorithm against the control (an index into ``ranks``) after a Friedman test.
 
     ``z = (R_i - R_control) / sqrt(k (k + 1) / (6 n))`` (Derrac et al. 2011, eq. 12), with
-    two sided normal p values and Holm adjusted p values,
+    two-sided normal p values and Holm-adjusted p values,
     ``APV_i = min(1, max over j <= i of (k - j) p_j)`` for the sorted p values.
     Returns dicts from algorithm index to z, p and Holm APV (the control is left out).
     """

@@ -1,4 +1,4 @@
-"""Ready made callbacks for ``Algorithm.solve``."""
+"""Ready-made callbacks for ``Algorithm.solve``."""
 
 from __future__ import annotations
 

@@ -5,7 +5,7 @@ Ship goods from m sources with ``supply[i]`` to n destinations with ``demand[j]`
 destination receives at least its demand.
 
 The variable is ``FixedSum("x", (m, n), target=supply, axis=1)``: the decoded shipments x[i, j]
-are non negative and each row sums to the supply, so the supply constraints always hold. The
+are nonnegative and each row sums to the supply, so the supply constraints always hold. The
 demand constraints ``demand[j] - sum_i x[i, j] <= 0`` are the problem's constraints. When the
 total supply equals the total demand, these hold only with equality, which a metaheuristic
 reaches only approximately, so give some spare supply for search runs. The problem is vectorized.
@@ -49,7 +49,7 @@ def transportation(cost, supply, demand, *, name="transportation", optimum=None,
     if cost.ndim != 2 or cost.shape != (len(supply), len(demand)):
         raise ValueError("cost must have shape (len(supply), len(demand))")
     if np.any(supply < 0) or np.any(demand < 0):
-        raise ValueError("supply and demand must be non negative")
+        raise ValueError("supply and demand must be nonnegative")
     if supply.sum() < demand.sum() * (1 - 1e-12):
         raise ValueError("the total supply is below the total demand, so no solution is feasible")
     return Problem(FixedSum("x", cost.shape, target=supply, axis=1), ShippingCost(cost, demand),

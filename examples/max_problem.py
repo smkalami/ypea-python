@@ -1,4 +1,4 @@
-"""A maximization problem with three variables, from doc_ypea_problem.m of YPEA for MATLAB.
+"""A maximization problem with three variables.
 
 Find x in [-2, 5], y in [-1, 1] and z in [3, 10] that maximize
 

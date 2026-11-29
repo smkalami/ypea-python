@@ -9,7 +9,7 @@ the constructor settings that are left out on purpose, each with the reason.
 
     from ypea.tuning import Space, categorical, integer, real, space
 
-    space(ypea.DE)                       # the built in space of DE
+    space(ypea.DE)                       # the built-in space of DE
     my = Space({"crossover_prob": real(0.5, 1.0), "pop_size": integer(20, 100)})
 
 ``pop_size`` is tuned like any other setting, except for algorithms that choose it from
@@ -288,7 +288,7 @@ SPACES = {
         "c1": real(0.5, 2.5, valid=_POS),
         "c2": real(0.5, 2.5, valid=_POS),
     }, integer(10, 100, valid=(1, None)),
-        wdamp="used only when w_final is None (the YPEA for MATLAB damping)"),
+        wdamp="used only when w_final is None (geometric damping of w)"),
     alg.RandomSearch: _space({}, integer(10, 200, valid=(1, None)),
                              max_archive="the size of the front is chosen by the user"),
     alg.SA: _space({
@@ -341,15 +341,15 @@ SPACES = {
 
 
 def space(algorithm_class) -> Space:
-    """The built in parameter space of an algorithm class."""
+    """The built-in parameter space of an algorithm class."""
     try:
         return SPACES[algorithm_class]
     except KeyError:
-        raise KeyError(f"no built in space for {algorithm_class.__name__}, pass space=Space({{...}})") from None
+        raise KeyError(f"no built-in space for {algorithm_class.__name__}, pass space=Space({{...}})") from None
 
 
 def as_space(algorithm_class, given) -> Space:
-    """``given`` as a Space: None gives the built in one, a dict of Params is wrapped."""
+    """``given`` as a Space: None gives the built-in one, a dict of Params is wrapped."""
     if given is None:
         return space(algorithm_class)
     if isinstance(given, Space):

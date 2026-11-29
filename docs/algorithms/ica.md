@@ -2,11 +2,7 @@
 
 ::: ypea.algorithms.ica.ICA
 
-The common settings (`max_iter`, `pop_size`, `max_nfe`, `target`, `max_time` and `display`) are described in [Algorithms](../guide/algorithms.md#common-settings).
-
 ## Example
-
-Minimize the sphere function in 20 dimensions with the settings of the YPEA for MATLAB example (`examples/sphere_all.py` runs every algorithm):
 
 ```python
 import ypea
@@ -14,16 +10,21 @@ import ypea
 problem = ypea.Problem(ypea.Real("x", shape=20, lb=-10, ub=10),
                        lambda sol: ypea.benchmarks.sphere(sol.x), vectorized=True, name="sphere")
 
-alg = ypea.ICA(max_iter=1000, pop_size=100, empire_count=10, selection_pressure=1,
-               assimilation_coeff=1.5, revolution_prob=0.05, revolution_rate=0.1,
-               revolution_step_size=0.1, revolution_step_size_damp=0.99, zeta=0.2)
+alg = ypea.ICA(max_nfe=20_000)
 result = alg.solve(problem, seed=1)
 print(result.summary())
 ```
 
-## How it searches
+```text
+ICA on sphere
+  best objective value: 4.39167e-08
+  feasible: True (violation 0)
+  evaluations: 20000, iterations: 199, time: 0.0376 s, stopped by: max_nfe
+```
+
+## Search on Rastrigin
 
 <figure markdown="span">
   ![ICA solutions on Rastrigin at four iterations, and its convergence](../assets/figures/algorithm-ica.png)
-  <figcaption>The current solutions of ICA with default settings on the Rastrigin function in two dimensions (seed 1), after 1, 5, 20 and 50 iterations. The cross marks the global minimum. The right panel shows the error of the best solution against the evaluations.</figcaption>
+  <figcaption>ICA with default settings on Rastrigin in two dimensions.</figcaption>
 </figure>

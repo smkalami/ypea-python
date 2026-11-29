@@ -1,4 +1,4 @@
-"""Turn a multi-objective problem into a single objective one."""
+"""Turn a multi-objective problem into a single-objective one."""
 
 from __future__ import annotations
 
@@ -29,14 +29,14 @@ class _Scalarized:
 
 
 def scalarize(problem, weights, method="weighted_sum", ideal=None) -> Problem:
-    """A single objective problem from a multi-objective one, to minimize.
+    """A single-objective problem from a multi-objective one, to minimize.
 
     Parameters
     ----------
     problem : Problem
         A problem with several objectives.
     weights : list of float
-        One non negative weight per objective, not all zero.
+        One nonnegative weight per objective, not all zero.
     method : "weighted_sum" or "tchebycheff"
         ``"weighted_sum"`` minimizes ``sum(w_i * s_i * f_i)``, with ``s_i = 1`` for an
         objective to minimize and -1 for one to maximize. It finds only points on the
@@ -58,7 +58,7 @@ def scalarize(problem, weights, method="weighted_sum", ideal=None) -> Problem:
         raise ValueError("the problem has no objective to scalarize")
     w = np.asarray(weights, dtype=float)
     if w.shape != (problem.n_obj,) or not np.all(np.isfinite(w)) or np.any(w < 0) or not np.any(w > 0):
-        raise ValueError(f"weights must be {problem.n_obj} non negative numbers, not all zero")
+        raise ValueError(f"weights must be {problem.n_obj} nonnegative numbers, not all zero")
     if method not in ("weighted_sum", "tchebycheff"):
         raise ValueError("method must be 'weighted_sum' or 'tchebycheff'")
     z = None

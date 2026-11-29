@@ -12,8 +12,8 @@
     report.plot_convergence(problems[0].name)
     report.save_html()
 
-Statistical tests need SciPy (``pip install ypea[stats]``) and figures need matplotlib
-(``pip install ypea[plot]``).
+Statistical tests need SciPy (``pip install "ypea[stats]"``) and figures need matplotlib
+(``pip install "ypea[plot]"``).
 """
 
 from .report import Report

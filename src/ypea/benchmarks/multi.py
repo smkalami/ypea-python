@@ -238,7 +238,7 @@ def _mean_after(y):
 
 
 def _mean_before(y, start):
-    """Mean of y_1..y_{i-1} for i = start + 1..n (0 based start >= 1)."""
+    """Mean of y_1..y_{i-1} for i = start + 1..n (zero-based start >= 1)."""
     before = np.cumsum(y, axis=-1)[..., start - 1:-1]
     return before / np.arange(start, y.shape[-1])
 

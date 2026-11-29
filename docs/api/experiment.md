@@ -1,6 +1,6 @@
 # Experiments
 
-See the user guide page [Experiments and statistics](../guide/experiments.md) for an overview.
+Guide: [Experiments and statistics](../guide/experiments.md).
 
 ::: ypea.experiment.runner.Experiment
     options:

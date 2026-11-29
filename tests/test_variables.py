@@ -50,7 +50,7 @@ def test_edge_codes_decode_to_valid_values(var, edge):
 
 
 def test_integer_code_one_is_upper_bound():
-    # MATLAB decoded a code of exactly 1 to ub + 1
+    # a code of exactly 1 must decode to ub, not ub + 1
     v = ypea.Integer("x", shape=3, lb=0, ub=4)
     assert v.decode(np.ones((1, 3)))[0].tolist() == [4, 4, 4]
     counts = np.bincount(v.decode(np.linspace(0, 1, 5001)[:, None].repeat(3, 1))[:, 0])
@@ -61,7 +61,7 @@ def test_fixed_sum_targets_and_zero_codes():
     v = ypea.FixedSum("t", shape=(3, 4), target=[1, 2, 3], axis=1)
     x = v.decode(np.random.default_rng(1).random((5, 12)))
     assert np.allclose(x.sum(axis=2), [1, 2, 3])
-    z = v.decode(np.zeros((1, 12)))[0]  # MATLAB gave NaN here
+    z = v.decode(np.zeros((1, 12)))[0]  # all zero codes share the target equally, never NaN
     assert np.allclose(z, np.array([1, 2, 3])[:, None] / 4)
     c = ypea.FixedSum("c", shape=(3, 4), target=[5, 6, 7, 8], axis=0)
     assert np.allclose(c.decode(np.random.default_rng(2).random((2, 12))).sum(axis=1), [5, 6, 7, 8])

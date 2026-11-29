@@ -12,7 +12,7 @@ class Population:
     """A set of solutions stored as arrays.
 
     ``X`` holds the codes in [0, 1] with shape (n, d), ``F`` the objective values with
-    shape (n, m) (m = 1 for now), and ``V`` the total constraint violation with shape (n,).
+    shape (n, m) (m = 1 with one objective), and ``V`` the total constraint violation with shape (n,).
     """
 
     __slots__ = ("X", "F", "V")
@@ -34,6 +34,7 @@ class Population:
         return Population(self.X[idx], self.F[idx], self.V[idx])
 
     def copy(self):
+        """An independent copy of the population."""
         return Population(self.X.copy(), self.F.copy(), self.V.copy())
 
     def replace(self, mask, other: Population):
@@ -52,6 +53,7 @@ class Population:
 
     @property
     def obj_value(self) -> np.ndarray:
+        """The objective value of each row (the first column of ``F``)."""
         return self.F[:, 0]
 
     def __repr__(self):
