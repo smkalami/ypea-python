@@ -27,7 +27,8 @@ class SA(Algorithm):
 
     Parameters
     ----------
-    max_sub_iter : sub iterations at a fixed temperature
+    max_sub_iter : sub iterations per iteration, all at the same temperature. Each sub
+        iteration makes ``move_count`` moves per solution.
     initial_temp, final_temp : the temperature falls geometrically from initial_temp
         to final_temp over the planned length of the run, and never below final_temp
     move_count : moves per solution in each sub iteration

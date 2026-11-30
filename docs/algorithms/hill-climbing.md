@@ -1,5 +1,7 @@
 # Hill Climbing (HC)
 
+The simplest local search: move to a better neighbor until there is none, then restart. Use it for a quick local search, alone, inside a [memetic run](memetic.md) or as the last stage of a [Sequence](sequence.md).
+
 ::: ypea.algorithms.local_search.HillClimbing
 
 `ypea.HC` is the same class.

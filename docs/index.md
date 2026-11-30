@@ -54,7 +54,7 @@ YPEA needs Python 3.12 or newer. The optional extras for plots and statistics ar
 
 ## A 30-second example
 
-Find 20 real numbers in [-10, 10] that minimize the sphere function:
+Find 20 real numbers in [-10, 10] that minimize the sphere function, the sum of their squares. Its best value is 0, at x = 0.
 
 ```python
 import ypea
@@ -76,9 +76,19 @@ print(result.best.solution.x[:3])
 [-5.93875260e-08  2.52175806e-06 -4.64273747e-07]
 ```
 
-Any other algorithm solves the same problem:
+`max_nfe=20_000` stops the run after 20 000 evaluations of the objective. The `seed` fixes the random numbers, so the same seed gives the same result. The best value found is almost 0, and the first three numbers of the best solution are almost 0 too.
+
+Any other algorithm solves the same problem. Here L-SHADE runs instead of GA, and `summary()` prints a short report of the run:
 
 ```python
+import ypea
+
+problem = ypea.Problem(
+    vars=ypea.Real("x", shape=20, lb=-10, ub=10),
+    objective=lambda sol: ypea.benchmarks.sphere(sol.x),
+    name="sphere",
+)
+
 result = ypea.LSHADE(max_nfe=20_000).solve(problem, seed=1)
 print(result.summary())
 ```
@@ -87,8 +97,10 @@ print(result.summary())
 L-SHADE on sphere
   best objective value: 4.58976e-08
   feasible: True (violation 0)
-  evaluations: 20000, iterations: 250, time: 0.118 s, stopped by: max_nfe
+  evaluations: 20000, iterations: 250, time: 0.278 s, stopped by: max_nfe
 ```
+
+The sphere has no constraints, so every solution is feasible with violation 0. The run used its whole budget of evaluations and stopped because of `max_nfe`.
 
 ## How it fits together
 
@@ -102,7 +114,7 @@ flowchart TB
     R --> X["Plots, experiments, statistics, tuning"]
 ```
 
-You describe the problem, the algorithm searches codes in [0, 1] without seeing your variable types, and the evaluator decodes the codes, calls your objective, counts the evaluations and keeps the best solution.
+You describe the problem. The algorithm never sees your variable types. It searches over codes, plain numbers in [0, 1] that stand for a solution. The evaluator decodes the codes into your variables, calls your objective, counts the evaluations and keeps the best solution.
 
 Next: [Getting started](getting-started.md), then the [user guide](guide/problems.md) or an [algorithm](algorithms/index.md).
 

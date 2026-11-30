@@ -24,12 +24,13 @@ class ICA(Algorithm):
     ----------
     pop_size : number of countries (imperialists and colonies)
     empire_count : number of empires (imperialists) at the start, at least 2 and less
-        than ``pop_size`` (default 10).
-        The number of colonies is ``pop_size - empire_count``.
+        than ``pop_size`` (default 10). The other ``pop_size - empire_count`` countries are
+        colonies.
     selection_pressure : pressure of the power-based probabilities (see below)
     assimilation_coeff : beta. Each colony component moves by beta * U(0, 1) times its
         distance to the imperialist (default 2).
-    revolution_prob : probability that a colony is revolved in an iteration
+    revolution_prob : probability that a colony makes a revolution (a random Gaussian move)
+        in an iteration
     revolution_rate : fraction of the code components changed by a revolution
     revolution_step_size : initial standard deviation of the revolution (code units)
     revolution_step_size_damp : the step size is multiplied by this after every iteration

@@ -1,6 +1,8 @@
 # Ask and tell
 
-Use ask and tell when `solve` cannot call the objective itself: a lab experiment, a cluster job, a simulator that runs on its own. The algorithm asks for a batch, you evaluate it, and you tell it the values.
+Normally `solve` calls your objective function itself. Ask and tell turns this around: the algorithm *asks* you for the values of a batch of solutions, you compute them any way you like, and you *tell* it the results. Use it when `solve` cannot call the objective: a lab experiment, a cluster job, or a simulator that runs on its own.
+
+The example below minimizes the sum of squares of 5 real variables with PSO. The problem has `objective=None`, and the loop evaluates each batch itself until the budget of 500 evaluations (`max_nfe`, the number of objective function evaluations) is used.
 
 ```python
 import numpy as np
@@ -21,6 +23,8 @@ print(result.nfe, result.stop_reason)
 ```text
 500 max_nfe
 ```
+
+The output shows the number of evaluations used and why the run stopped.
 
 Told the true values, a run gives exactly the `Result` of `solve` with the same seed, for every algorithm and also with `ypea.StudioRng`.
 
@@ -47,7 +51,12 @@ sequenceDiagram
 
 `tell(values)` takes what the objective would return, in the same order: `f`, `(f, g)` or `(f, g, h)` per solution (see [Objectives and constraints](objectives.md)), or the arrays of the whole batch for a vectorized problem. With several objectives, `f` is a list or array (shape (n, m) when vectorized).
 
+This example has a constraint and a vectorized objective, so each `ask()` gives one `Solution` whose `x` holds the whole batch, and `tell` takes the arrays of objective values and constraint values. The best solution lies on the line x + y = 2, with the value 0.5.
+
 ```python
+import ypea
+
+
 def design(sol):
     # minimize (x - 2)^2 + (y - 1)^2 subject to x + y <= 2
     x, y = sol.x[..., 0], sol.x[..., 1]
@@ -72,9 +81,12 @@ The batch size varies. Population methods usually ask for a whole population, an
 
 ## Stopping early
 
-`run.stop()` ends the run and returns its result, with the stop reason `"stopped"` or the one you give:
+`run.stop()` ends the run and returns its result, with the stop reason `"stopped"` or the one you give. Here GA is stopped after 5 batches, for example because the lab time ran out:
 
 ```python
+import numpy as np
+import ypea
+
 problem = ypea.Problem(ypea.Real("x", shape=5, lb=-10, ub=10), objective=None)
 run = ypea.GA(max_iter=100, pop_size=20).ask_tell(problem, seed=0)
 for _ in range(5):

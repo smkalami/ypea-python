@@ -1,5 +1,7 @@
 # Teaching-Learning-Based Optimization (TLBO)
 
+A population method for continuous problems that needs no tuning beyond the population size.
+
 ::: ypea.algorithms.tlbo.TLBO
 
 ## Example

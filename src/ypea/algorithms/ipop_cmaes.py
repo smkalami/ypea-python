@@ -32,8 +32,9 @@ class IPOPCMAES(CMAES):
         default 4 + floor(3 ln n), where n is the number of codes.
     sigma0 : initial step size of every run, in code units (the search space is [0, 1] per
         code). Default 0.5, half the width of the search space.
-    x0 : initial mean of the first run as a code vector in [0, 1]. None (default) draws it at
-        random. Later runs always start from a random mean.
+    x0 : one starting solution (any form ``x0`` accepts), used as the initial mean of the
+        first run. None (default) draws it at random. Later runs always start from a random
+        mean.
     incpopsize : factor that multiplies lambda at each restart. Default 2.
     max_restarts : maximum number of restarts. None (default) means no limit. When the limit
         is reached and a restart criterion holds, the run stops with the reason "max_restarts".

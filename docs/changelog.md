@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.2 (2026-11-30)
+
+- **Docs:** every code example now runs on its own when copied, and every printed output comes from a real run (the tuning, experiments and VNS pages showed outdated values). Examples say what they show, and terms are explained where they first appear.
+- **Fix:** the Ant System, Ant Colony System and MAX-MIN Ant System classes had no docstring, so `help()` and their docs pages showed no description or settings.
+- Clearer docstrings for GA, SA, ICA, BA, FA, CA, CMA-ES, IPOP-CMA-ES, L-SHADE, VNS and GRASP. No change in behavior or results.
+
 ## 0.10.1 (2026-11-30)
 
 - **Docs and project page:** a new README with a table of all 34 algorithms (full names, classes and families) and links to every main docs page, a Start here section on the docs home, and Documentation, Changelog and Issues links on PyPI. The algorithm count, the common settings lists and the advice on choosing an algorithm are updated for 0.10.

@@ -31,7 +31,7 @@ class FA(Algorithm):
     beta_base : attractiveness at distance zero
     alpha : initial randomization (mutation) coefficient
     alpha_damp : damping factor of alpha per iteration
-    delta : scale of the random step (code units)
+    delta : scale of the random step alpha * delta * U(-1, 1) (code units)
     m : exponent of the distance in the attractiveness
 
     With the default beta_base = 2 the mean attraction is 1, as with beta_0 = 1 in the paper.

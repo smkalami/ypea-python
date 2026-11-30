@@ -248,3 +248,9 @@ def test_heuristic_function_runs_on_several_problems(tmp_path):
     assert "test_aco.inverse_distance" in str(next(exp._tasks())["settings"]["params"]["heuristic"])
     with pytest.raises(ValueError, match="return None or a dict"):
         ypea.AntSystem(heuristic=lambda p: [1]).solve(probs[0], seed=0)
+
+
+def test_every_algorithm_has_a_docstring():
+    # the docs pages render the class docstrings, so an empty one leaves a page blank
+    from ypea.algorithms import __all__ as names
+    assert [n for n in names if not (getattr(ypea, n).__doc__ or "").strip()] == []

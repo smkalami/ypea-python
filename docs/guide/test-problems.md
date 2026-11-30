@@ -16,6 +16,8 @@ Six design problems in their most cited formulations, all but `gear_train` const
 | `three_bar_truss()` | 2 reals | 3 | 263.8958434 | Nowacki 1973, Ray and Saini 2001 |
 | `gear_train()` | 4 integers | none | 2.700857e-12 | Sandgren 1990 |
 
+The example solves the welded beam problem with L-SHADE and prints the best value, whether it meets all constraints, and the best-known value:
+
 ```python
 import ypea
 
@@ -44,7 +46,11 @@ Each docstring gives the formulas, the bounds and the variants found in the lite
 | `qap(flow, distance)` | `Permutation("p", n)` | quadratic assignment, with the cost of QAPLIB |
 | `nqueens(n=8)` | `Permutation("q", n)` | the number of queen pairs on a common diagonal (optimum 0) |
 
+The example places 12 queens with SA and its native permutation moves (see [Native operators](operators.md)). A value of 0 means no two queens attack each other, and `q[i]` is the row of the queen in column i:
+
 ```python
+import ypea
+
 problem = ypea.problems.nqueens(12)
 result = ypea.SA(max_nfe=20_000, initial_temp=1, final_temp=0.01, space="native").solve(problem, seed=1)
 print(result.best.obj_value, result.best.solution.q)
@@ -74,7 +80,11 @@ print(result.best.obj_value, result.best.solution.q)
 
 `cvrp_routes(problem, solution)` turns a CVRP solution into its list of routes, and `hub_allocation(hubs, alloc)` gives the hub of every node. `plot_routes(problem, solution)` draws the routes.
 
+The example solves the first OR-Library generalized assignment problem with GA in the native space. It prints the name, the best value, whether it is feasible, and the known optimum:
+
 ```python
+import ypea
+
 problem = ypea.problems.orlib_gap(1)
 result = ypea.GA(max_nfe=20_000, mutation_prob=0.5, space="native").solve(problem, seed=1)
 print(problem.name, result.best.obj_value, result.best.feasible, problem.optimum)

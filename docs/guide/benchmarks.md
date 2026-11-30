@@ -24,7 +24,7 @@
 
 The optimum is 0, except for Styblinski Tang (-39.166... d) and Michalewicz, computed for each dimension (-9.66015 for d = 10). `quartic_noisy` adds uniform noise to `quartic` and is not in the suite. Each docstring gives the formula and its source (Yao, Liu and Lin 1999, Jamil and Yang 2013, or the CEC reports).
 
-Use a function in your own objective:
+Call a function directly, for example inside your own objective. Here Rastrigin gets one point in 5 dimensions and Ackley a batch of three points:
 
 ```python
 import numpy as np
@@ -37,9 +37,11 @@ print(ypea.benchmarks.rastrigin(np.zeros(5)), ypea.benchmarks.ackley(np.ones((3,
 0.0 [3.62538494 3.62538494 3.62538494]
 ```
 
-Or get a ready-made `Problem`, whose results report the error:
+Or get a ready-made `Problem` with the bounds and the known optimum, here Rastrigin in 10 dimensions. Because the optimum is known, results also report the *error*, the distance of the best value from the optimum:
 
 ```python
+import ypea
+
 problem = ypea.benchmarks.problem("rastrigin", 10)
 print(problem.name, problem.optimum, problem.vars)
 ```
@@ -55,9 +57,11 @@ rastrigin_d10 0.0 [Real('x', shape=(10,))]
 
 ### Shift and rotation
 
-Many functions have their optimum at the origin, which some algorithms find too easily. `shift=True` moves the optimum to a random point in the central 80 percent of the bounds. `rotate=True` applies a random rotation around the optimum, so the variables are no longer separable. `seed` fixes both:
+Many functions have their optimum at the origin, which some algorithms find too easily. `shift=True` moves the optimum to a random point in the central 80 percent of the bounds. `rotate=True` applies a random rotation around the optimum, so the variables are no longer separable. `seed` fixes both. The example checks that the value at the moved optimum is still 0:
 
 ```python
+import ypea
+
 problem = ypea.benchmarks.problem("rastrigin", 10, shift=True, rotate=True, seed=3)
 print(problem.name)
 print(problem.objective(ypea.Solution(x=problem.info["x_opt"])))  # the value at the optimum
@@ -74,9 +78,11 @@ rastrigin_d10_shifted_rotated_s3
 
 ## CEC 2017
 
-The 30 functions of the CEC 2017 competition on bound-constrained optimization (Awad et al. 2016): unimodal (F1 to F3), simple multimodal (F4 to F10), hybrid (F11 to F20) and composition (F21 to F30). The range is [-100, 100], and function F has the optimum 100 F.
+The 30 functions of the CEC 2017 competition on bound-constrained optimization (Awad et al. 2016): unimodal (F1 to F3), simple multimodal (F4 to F10), hybrid (F11 to F20) and composition (F21 to F30). The range is [-100, 100], and function F has the optimum 100 F. `cec2017(10)` gives the whole suite in 10 dimensions:
 
 ```python
+import ypea
+
 problems = ypea.benchmarks.cec2017(10)
 print(len(problems), problems[0].name, problems[0].optimum)
 ```
@@ -84,6 +90,8 @@ print(len(problems), problems[0].name, problems[0].optimum)
 ```text
 29 cec2017_f1_d10 100.0
 ```
+
+The suite has 29 problems, not 30, because F2 is left out (see below).
 
 | Dimension | Functions |
 |---|---|
@@ -97,7 +105,11 @@ The official data covers only these. F2 was removed from the competition as nume
 
 The 12 functions of the CEC 2022 competition (Kumar et al. 2021), at dimensions 10 and 20, and all but F6 to F8 also at dimension 2. The range is [-100, 100], and the optima are 300, 400, 600, 800, 900, 1800, 2000, 2200, 2300, 2400, 2600 and 2700.
 
+The example prints the optima of the first four functions in 20 dimensions:
+
 ```python
+import ypea
+
 problems = ypea.benchmarks.cec2022(20)
 print([p.optimum for p in problems][:4])
 ```

@@ -1,8 +1,8 @@
 # Simulated Annealing (SA)
 
-::: ypea.algorithms.sa.SA
+A method that sometimes accepts worse solutions, less often as the temperature falls, so it can leave local optima. It works on continuous problems and, with `space="native"`, directly on permutations, selections and binary variables (see [Native operators](../guide/operators.md)).
 
-With `space="native"` the algorithm uses operators made for each variable type. See [Native operators](../guide/operators.md).
+::: ypea.algorithms.sa.SA
 
 ## Example
 

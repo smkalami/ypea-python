@@ -40,10 +40,10 @@ class CA(Algorithm):
         When x_j equals s_j (types 2 and 3) the step keeps its random sign.
 
         The four types are CAEP(Ns), CAEP(Sd), CAEP(Ns+Sd) and CAEP(Nsd) of Chung and
-        Reynolds (1998), Section 3.7, with every step multiplied by ``alpha``. So
-        ``alpha=1`` reproduces types 1 and 3, and type 4 with ``beta=0.2`` (the paper's
-        value). Type 2 uses the constant step 0.1 * alpha (the paper allows a constant or
-        a self-adapted step).
+        Reynolds (1998), Section 3.7, with every step multiplied by ``alpha``. With
+        ``alpha=1``, types 1 and 3, and type 4 with ``beta=0.2``, are the paper's operators.
+        Type 2 uses the constant step 0.1 * alpha (the paper allows a constant or a
+        self-adapted step).
     alpha : scale of every influence step (default 0.9)
     beta : scaling factor of the step inside the normative interval (type 4, default 0.2,
         the paper's value). Type 4 was chosen on benchmark tests. With very small

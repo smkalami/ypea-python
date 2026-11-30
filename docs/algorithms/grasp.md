@@ -1,5 +1,7 @@
 # GRASP
 
+For discrete problems with a good greedy rule (a heuristic). It builds many greedy solutions with some randomness and improves each one with a local search.
+
 ::: ypea.algorithms.grasp.GRASP
 
 The heuristic and the construction tables are described in

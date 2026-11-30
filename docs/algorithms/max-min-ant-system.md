@@ -1,5 +1,7 @@
 # MAX-MIN Ant System (MMAS)
 
+An ant colony algorithm for discrete problems such as tours, and a strong choice among them when you have a heuristic. Pheromone stays between bounds and is reset when the search stalls, which keeps the ants exploring.
+
 ::: ypea.algorithms.aco.MaxMinAntSystem
 
 `ypea.MMAS` is the same class. The settings shared by the three ant colony classes, and how each variable type is built, are on [Ant colony optimization](ant-colony.md).

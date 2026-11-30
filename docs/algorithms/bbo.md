@@ -1,5 +1,7 @@
 # Biogeography-based Optimization (BBO)
 
+An evolutionary method for continuous problems, close in spirit to a genetic algorithm.
+
 ::: ypea.algorithms.bbo.BBO
 
 ## Example

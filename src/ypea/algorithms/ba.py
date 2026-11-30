@@ -36,7 +36,7 @@ class BA(Algorithm):
 
     Parameters
     ----------
-    pop_size : number of scout bees (``scout_bee_count``), which is also the number of sites
+    pop_size : number of scout bees, which is also the number of sites
     type : "standard" (or "std") or "probabilistic" (or "prob")
     selected_site_ratio : selected sites as a fraction of the scout bees (standard mode)
     selected_site_bee_ratio : bees per selected site as a fraction of the scout bees (standard mode)
@@ -54,8 +54,8 @@ class BA(Algorithm):
     Each site gets at least one bee, so small populations still search their sites.
 
     The papers have no probabilistic mode and no rule for shrinking r. Their fewer
-    selected sites and smaller patch did better at d = 10 but worse at d = 30 on benchmark
-    tests, so the defaults stay.
+    selected sites and smaller patch are an alternative, and the defaults were chosen on
+    benchmark tests.
 
     References: Pham, Ghanbarzadeh, Koc, Otri, Rahim and Zaidi (2005), Bee Algorithm: a
     novel approach to function optimisation, Technical Note MEC 0501, Manufacturing

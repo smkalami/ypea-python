@@ -1,5 +1,7 @@
 # Ant Colony Optimization for Continuous Domains (ACOR)
 
+Ant colony optimization for continuous problems. For discrete problems use the classic [ant colony algorithms](ant-colony.md).
+
 ::: ypea.algorithms.acor.ACOR
 
 ## Example

@@ -2,7 +2,7 @@
 
 ## The problem
 
-`ypea.Problem` describes the problem and nothing about the algorithm:
+`ypea.Problem` holds everything about the problem and nothing about the algorithm: the decision variables, the objective function, and whether to minimize or maximize. This one is the sphere function, the sum of squares of 20 real numbers:
 
 ```python
 import numpy as np
@@ -20,11 +20,14 @@ problem = ypea.Problem(
 | Argument | Meaning |
 |---|---|
 | `vars` | a `Variable` or a list of them, with unique names |
-| `objective` | a function of a decoded `Solution` that returns `f` or `(f, g)` (see [Objectives and constraints](objectives.md)) |
-| `sense` | `"min"` (default) or `"max"` |
-| `vectorized` | `True` if the objective takes the whole population at once |
-| `constraints` | `"feasibility"` (default) or `"penalty"` |
+| `objective` | a function of a decoded `Solution` that returns `f`, `(f, g)` or `(f, g, h)` (see [Objectives and constraints](objectives.md)) |
+| `sense` | `"min"` (default) or `"max"`, or a list with one per objective |
+| `n_obj` | the number of objectives (default: one per `sense`, see [Multiple objectives](multi-objective.md)) |
+| `vectorized` | `True` if the objective takes the whole population at once (see [Vectorized objectives](objectives.md#vectorized-objectives)) |
+| `constraints` | `"feasibility"` (default) or `"penalty"`, how [constrained solutions compare](objectives.md#comparing-solutions-with-constraints) |
 | `penalty` | the penalty coefficient, 1e6 by default |
+| `constraint_scaling` | `True` (default), `False` or a list of scales for the constraint violations |
+| `equality_atol`, `equality_rtol`, `equality_scale` | the tolerance of [equality constraints](objectives.md#equality-constraints) |
 | `name` | a name for results and reports (default: the name of the objective function) |
 | `optimum` | the known optimal value, if any. `Result.error` is then `abs(f - optimum)`. |
 | `info` | a dict of free metadata, for example the optimal solution or the source of an instance |
@@ -52,17 +55,19 @@ Every variable is stored as a block of numbers in [0, 1], called codes or random
 
 `examples/variables.py` prints random samples of every type.
 
-`decode` works on batches: codes of shape (n, code_size) give values of shape (n, *shape). Indices start at 0. The examples below decode the same five codes with each type:
+`decode` turns codes into values. It works on batches: an array of codes with shape (n, code_size), one row per solution, gives values with shape (n, *shape). Decoded indices start at 0.
 
-```python
-codes = np.array([[0.7, 0.1, 0.4, 0.9, 0.2]])
-```
+The examples below decode the same row of five codes, `[0.7, 0.1, 0.4, 0.9, 0.2]`, with each type. It stands for one solution as the algorithms see it. The outputs have an extra outer pair of brackets because the batch holds one solution.
 
 ### Real
 
 `Real(name, shape=None, lb=0.0, ub=1.0)`: continuous values in [lb, ub]. The bounds may be arrays, and the shape follows them when not given.
 
 ```python
+import numpy as np
+import ypea
+
+codes = np.array([[0.7, 0.1, 0.4, 0.9, 0.2]])  # one solution, five codes
 print(ypea.Real("x", shape=5, lb=-10, ub=10).decode(codes))
 ```
 
@@ -70,11 +75,17 @@ print(ypea.Real("x", shape=5, lb=-10, ub=10).decode(codes))
 [[ 4. -8. -2.  8. -6.]]
 ```
 
+Each code maps linearly onto the range: 0.7 gives -10 + 0.7 * 20 = 4.
+
 ### Integer and Binary
 
 `Integer(name, shape=None, lb=0, ub=1)`: integers in [lb, ub], both included, each equally likely for uniform codes. `Binary(name, shape=None)` is an integer in [0, 1].
 
 ```python
+import numpy as np
+import ypea
+
+codes = np.array([[0.7, 0.1, 0.4, 0.9, 0.2]])  # one solution, five codes
 print(ypea.Integer("n", shape=5, lb=1, ub=6).decode(codes))
 print(ypea.Binary("b", shape=5).decode(codes))
 ```
@@ -84,11 +95,17 @@ print(ypea.Binary("b", shape=5).decode(codes))
 [[1 0 0 1 0]]
 ```
 
+For `Binary`, a code of 0.5 or more gives 1.
+
 ### Permutation
 
 `Permutation(name, n, count=None)`: an ordering of 0 to n - 1, from sorting the codes. With `count`, the value is a (count, n) array with one permutation per row.
 
 ```python
+import numpy as np
+import ypea
+
+codes = np.array([[0.7, 0.1, 0.4, 0.9, 0.2]])  # one solution, five codes
 print(ypea.Permutation("p", n=5).decode(codes))
 ```
 
@@ -96,13 +113,17 @@ print(ypea.Permutation("p", n=5).decode(codes))
 [[1 4 2 0 3]]
 ```
 
-The smallest code (0.1) belongs to item 1, so 1 comes first.
+Each item owns the code at its position: item 0 has 0.7, item 1 has 0.1, and so on. Sorted from smallest to largest, the codes 0.1, 0.2, 0.4, 0.7 and 0.9 belong to items 1, 4, 2, 0 and 3, and that is the permutation.
 
 ### Selection and BinarySelection
 
 `Selection(name, n, k, count=None)`: an ordered selection of k distinct items out of n, the first k of the permutation. `BinarySelection(name, n, k, count=None)` gives the same choice as a 0/1 mask with exactly k ones.
 
 ```python
+import numpy as np
+import ypea
+
+codes = np.array([[0.7, 0.1, 0.4, 0.9, 0.2]])  # one solution, five codes
 print(ypea.Selection("s", n=5, k=2).decode(codes))
 print(ypea.BinarySelection("m", n=5, k=2).decode(codes))
 ```
@@ -114,9 +135,13 @@ print(ypea.BinarySelection("m", n=5, k=2).decode(codes))
 
 ### Partition and BinaryPartition
 
-`Partition(name, n, k, count=None)`: splits the items 0 to n - 1 into k groups, some possibly empty. Its n + k - 1 keys (n items and k - 1 separators) are sorted together. The value is a list of k index arrays, so a problem with a partition cannot be vectorized. `BinaryPartition(name, n, k, count=None)` gives the same split as a (k, n) 0/1 matrix, which can.
+`Partition(name, n, k, count=None)`: splits the items 0 to n - 1 into k groups, some possibly empty. Its n + k - 1 codes (one per item and k - 1 separators) are sorted together. The value is a list of k index arrays, so a problem with a partition cannot be vectorized. `BinaryPartition(name, n, k, count=None)` gives the same split as a (k, n) 0/1 matrix, which can.
 
 ```python
+import numpy as np
+import ypea
+
+codes = np.array([[0.7, 0.1, 0.4, 0.9, 0.2]])  # one solution, five codes
 print(ypea.Partition("g", n=4, k=2).decode(codes))
 print(ypea.BinaryPartition("g", n=4, k=2).decode(codes))
 ```
@@ -127,13 +152,17 @@ print(ypea.BinaryPartition("g", n=4, k=2).decode(codes))
   [1 0 1 1]]]
 ```
 
-Key 4 is the separator. Sorted, the keys are 1, 4, 2, 0, 3, so item 1 is in the first group and items 2, 0 and 3 are in the second.
+Here the first four codes belong to items 0 to 3, and the fifth (0.2) is the separator. Sorted, the order is item 1, the separator, then items 2, 0 and 3. So item 1 forms the first group and items 2, 0 and 3 the second.
 
 ### FixedSum
 
-`FixedSum(name, shape, target=1.0, axis=None)`: nonnegative reals with a fixed sum. With `axis=None` all elements sum to `target`. With a 2D shape, `axis=1` fixes the sum of each row and `axis=0` of each column, and `target` may give one value per row or column.
+`FixedSum(name, shape, target=1.0, axis=None)`: nonnegative reals with a fixed sum. With `axis=None` all elements sum to `target`. With a 2D shape, `axis=1` fixes the sum of each row and `axis=0` of each column, and `target` may give one value per row or column. The second example draws a random value with `sample` (see [Random samples](#random-samples)): each row of the 2 by 3 array sums to its target.
 
 ```python
+import numpy as np
+import ypea
+
+codes = np.array([[0.7, 0.1, 0.4, 0.9, 0.2]])  # one solution, five codes
 print(ypea.FixedSum("w", shape=5, target=1).decode(codes).round(3))
 x = ypea.FixedSum("x", shape=(2, 3), target=[5, 10], axis=1).sample(np.random.default_rng(1))
 print(x.round(2), x.sum(axis=1))
@@ -147,9 +176,12 @@ print(x.round(2), x.sum(axis=1))
 
 ## Random samples
 
-`var.sample(rng)` decodes random codes, which is handy for testing an objective:
+`var.sample(rng)` decodes random codes into a value, which is handy for testing an objective. `rng` is a NumPy random generator, and `n` asks for several samples, one per row:
 
 ```python
+import numpy as np
+import ypea
+
 var = ypea.Permutation("tour", n=8)
 print(var.sample(np.random.default_rng(1)))
 print(var.sample(np.random.default_rng(1), n=2))
@@ -166,6 +198,9 @@ print(var.sample(np.random.default_rng(1), n=2))
 A problem can mix variables of any type. The decoded solution has one attribute per variable (`sol["name"]` also works), and scalar variables decode to scalars:
 
 ```python
+import ypea
+
+
 def f(sol):
     x, y, z = sol.x, sol.y, sol.z
     return x * y - z**3 - 2 * x - 5 * y + 3 * (x + y) * z**2
@@ -184,13 +219,15 @@ print(result.best.obj_value, result.best.solution)
 790.0 Solution(x=np.float64(5.0), y=np.float64(1.0), z=np.float64(10.0))
 ```
 
-The full script is `examples/max_problem.py`.
+The best value, 790, lies at the upper bounds of all three variables. NumPy prints the scalars as `np.float64(...)`, but they act as plain numbers. The full script is `examples/max_problem.py`.
 
 ## Decoding and encoding solutions
 
 `problem.encode` turns a known solution into codes, for example to check it against the result of a run, and `problem.decode_one` turns codes back:
 
 ```python
+import ypea
+
 problem = ypea.Problem(
     [ypea.Permutation("tour", n=4), ypea.Integer("k", lb=0, ub=9)],
     lambda sol: 0.0,
@@ -204,6 +241,8 @@ print(problem.decode_one(code))
 [0.375 0.875 0.125 0.625 0.75 ]
 Solution(tour=array([2, 0, 3, 1]), k=np.int64(7))
 ```
+
+The first four codes hold the tour and the last one holds `k`. Decoding them gives back the same solution.
 
 `problem.decode(X)` decodes a batch of codes into a list of solutions, or into one batch solution when the problem is vectorized.
 

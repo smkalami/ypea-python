@@ -1,5 +1,7 @@
 # Imperialist Competitive Algorithm (ICA)
 
+A population method for continuous problems.
+
 ::: ypea.algorithms.ica.ICA
 
 ## Example

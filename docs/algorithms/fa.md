@@ -1,5 +1,7 @@
 # Firefly Algorithm (FA)
 
+A swarm method for continuous problems, designed for functions with many local optima.
+
 ::: ypea.algorithms.fa.FA
 
 ## Example

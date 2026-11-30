@@ -1,5 +1,7 @@
 # Adaptive Differential Evolution with Optional External Archive (JADE)
 
+Differential evolution that adapts its scale factor F and crossover rate CR during the run, so it needs little tuning. A strong choice for continuous problems.
+
 ::: ypea.algorithms.adaptive_de.JADE
 
 ## Rules shared with SHADE and L-SHADE

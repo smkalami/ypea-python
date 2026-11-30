@@ -1,5 +1,7 @@
 # Invasive Weed Optimization (IWO)
 
+A population method for continuous problems that moves from global to local search over the run.
+
 ::: ypea.algorithms.iwo.IWO
 
 ## Example

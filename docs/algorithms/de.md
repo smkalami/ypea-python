@@ -1,5 +1,7 @@
 # Differential Evolution (DE)
 
+A simple and reliable method for continuous problems, and a good first try.
+
 ::: ypea.algorithms.de.DE
 
 ## Example

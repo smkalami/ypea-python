@@ -7,8 +7,6 @@ import numpy as np
 from ..algorithm import Algorithm, check, is_int, is_real
 from ..construction import Construction
 
-_REFERENCE = """M. Dorigo and T. Stützle, "Ant Colony Optimization", MIT Press, 2004, Chapter 3."""
-
 
 class AntColony(Algorithm):
     """Base class of the classic ant colony algorithms.
@@ -187,7 +185,8 @@ class AntSystem(AntColony):
 
     References: M. Dorigo, V. Maniezzo and A. Colorni, "Ant System: optimization by a colony
     of cooperating agents", IEEE Transactions on Systems, Man, and Cybernetics B 26(1), 1996,
-    29 to 41. """ + _REFERENCE
+    29 to 41. M. Dorigo and T. Stützle, "Ant Colony Optimization", MIT Press, 2004, Chapter 3.
+    """
 
     name = "Ant System"
     short_name = "AS"
@@ -253,7 +252,8 @@ class AntColonySystem(AntColony):
 
     References: M. Dorigo and L. M. Gambardella, "Ant colony system: a cooperative learning
     approach to the traveling salesman problem", IEEE Transactions on Evolutionary
-    Computation 1(1), 1997, 53 to 66. """ + _REFERENCE
+    Computation 1(1), 1997, 53 to 66. M. Dorigo and T. Stützle, "Ant Colony Optimization", MIT Press, 2004, Chapter 3.
+    """
 
     name = "Ant Colony System"
     short_name = "ACS"
@@ -310,7 +310,8 @@ class MaxMinAntSystem(AntColony):
         250), or None
 
     References: T. Stützle and H. H. Hoos, "MAX-MIN Ant System", Future Generation Computer
-    Systems 16(8), 2000, 889 to 914. """ + _REFERENCE
+    Systems 16(8), 2000, 889 to 914. M. Dorigo and T. Stützle, "Ant Colony Optimization", MIT Press, 2004, Chapter 3.
+    """
 
     name = "MAX-MIN Ant System"
     short_name = "MMAS"

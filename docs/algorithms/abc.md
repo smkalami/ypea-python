@@ -1,5 +1,7 @@
 # Artificial Bee Colony (ABC)
 
+A swarm method for continuous problems, with few settings to tune.
+
 ::: ypea.algorithms.bee_colony.ABC
 
 ## Example

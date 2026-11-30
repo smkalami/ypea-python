@@ -1,5 +1,7 @@
 # Strength Pareto Evolutionary Algorithm 2 (SPEA2)
 
+An evolutionary method for problems with several objectives.
+
 ::: ypea.algorithms.spea2.SPEA2
 
 ## Example

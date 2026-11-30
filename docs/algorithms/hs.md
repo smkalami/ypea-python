@@ -1,5 +1,7 @@
 # Harmony Search (HS)
 
+A simple method for continuous problems that keeps a small memory of good solutions.
+
 ::: ypea.algorithms.hs.HS
 
 ## Example

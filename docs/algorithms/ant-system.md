@@ -1,5 +1,7 @@
 # Ant System (AS)
 
+The first ant colony algorithm, for discrete problems such as tours. It is mainly a baseline: ACS and MMAS usually do better.
+
 ::: ypea.algorithms.aco.AntSystem
 
 `ypea.AS` is the same class. `elitist=` gives Elitist AS and `rank=` gives rank-based AS. The settings shared by the three ant colony classes, and how each variable type is built, are on [Ant colony optimization](ant-colony.md).

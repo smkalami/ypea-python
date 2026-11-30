@@ -1,8 +1,8 @@
 # Genetic Algorithm (GA)
 
-::: ypea.algorithms.ga.GA
+The classic evolutionary method, with crossover and mutation on a population. It works on continuous problems and, with `space="native"`, directly on permutations, selections and binary variables (see [Native operators](../guide/operators.md)).
 
-With `space="native"` the algorithm uses operators made for each variable type. See [Native operators](../guide/operators.md).
+::: ypea.algorithms.ga.GA
 
 ## Long runs and combinatorial problems
 

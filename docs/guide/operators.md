@@ -1,8 +1,8 @@
 # Native operators
 
-Every algorithm works on the [0, 1] codes of the variables by default. That covers every type, but some types do better with operators made for them: a crossover of two tours should give a tour that keeps parts of both parents.
+By default every algorithm searches the *codes* of the variables: each variable is stored as numbers in [0, 1], and `decode` turns them into a tour, a mask, integers and so on (see [How variables work](problems.md#how-variables-work)). That works for every type, but some types do better with *native operators*, which change the decoded values directly and follow the rules of the type. A crossover of two tours, for example, should give a tour that keeps parts of both parents.
 
-GA, SA, NSGA-II, NSGA-III, SPEA2 and MOEA/D take `space="native"`. They then decode each variable, apply its native operators, and encode the children back:
+GA, SA, NSGA-II, NSGA-III, SPEA2 and MOEA/D take `space="native"`. They then decode each variable, apply its native operators, and encode the children back. This example solves a random 40 city traveling salesman problem (TSP) with GA in both spaces and prints the length of the best tour (shorter is better):
 
 ```python
 import ypea
@@ -77,7 +77,10 @@ GA takes `crossover=` and `mutation=`, and SA takes `mutation=`, to replace the 
 | `NativeCrossover(fn, types)` | native | `fn(x1, x2, rng)` on the decoded values of the variables of the listed types |
 | `NativeMutation(fn, types)` | native | `fn(x, rng)` on the decoded values of the variables of the listed types |
 
+This example runs GA on the 10 dimensional sphere function with simulated binary crossover (SBX) and polynomial mutation instead of its defaults, and prints the best value (the optimum is 0):
+
 ```python
+import ypea
 from ypea.operators import SBX, PolynomialMutation
 
 sphere = ypea.benchmarks.problem("sphere", 10)
@@ -99,11 +102,13 @@ To write your own code operator, subclass `ypea.operators.Crossover` or `Mutatio
 
 `operators` maps a variable name to an object with `crossover(x1, x2, rng)` and `mutate(x, rng)` methods, or to a tuple `(crossover, mutate)`. Both get decoded batches of shape (n, *shape). A crossover returns two child batches and a mutation one batch. A missing method or a None entry keeps the default.
 
-The operator classes take lists of operators, so a subset is one line:
+The operator classes take lists of operators, so a subset is one line. Here GA solves the 40 city TSP from the first example with order crossover and inversion only:
 
 ```python
+import ypea
 from ypea.operators import PermutationOperators, inversion, order_crossover
 
+problem = ypea.problems.random_tsp(40, seed=3)
 ops = PermutationOperators(problem.vars[0], crossovers=[order_crossover], mutations=[inversion])
 result = ypea.GA(max_nfe=20_000, mutation_prob=0.5, space="native", operators={"tour": ops}).solve(problem, seed=1)
 print(f"{result.best.obj_value:.2f}")
@@ -113,10 +118,15 @@ print(f"{result.best.obj_value:.2f}")
 531.09
 ```
 
-A mutation written from scratch, for SA:
+The best tour is a little shorter than the 545.90 of GA with all the default operators.
+
+A mutation written from scratch, for SA on the same TSP. The tuple is (crossover, mutation). SA does not use a crossover, so the first item is None:
 
 ```python
 import numpy as np
+import ypea
+
+problem = ypea.problems.random_tsp(40, seed=3)
 
 
 def reverse_segment(x, rng):
@@ -136,6 +146,8 @@ print(f"{sa.solve(problem, seed=1).best.obj_value:.2f}")
 ```text
 535.73
 ```
+
+The output is the length of the best tour.
 
 Draw random numbers only from `rng`, so runs stay reproducible. To stay compatible with `ypea.StudioRng`, use only its methods: `random`, `uniform`, `integers`, `standard_normal`, `standard_cauchy`, `geometric`, `choice` and `permutation`.
 

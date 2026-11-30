@@ -1,5 +1,7 @@
 # Cultural Algorithm (CA)
 
+An evolutionary method for continuous problems.
+
 ::: ypea.algorithms.ca.CA
 
 ## Example

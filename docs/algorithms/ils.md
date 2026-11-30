@@ -1,5 +1,7 @@
 # Iterated Local Search (ILS)
 
+A local search for combinatorial problems such as tours and assignments. It leaves a local optimum by perturbing it and searching again from there.
+
 ::: ypea.algorithms.ils.ILS
 
 The moves of each variable type are listed in [Neighborhoods](../api/neighborhoods.md).

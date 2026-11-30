@@ -1,5 +1,7 @@
 # Bees Algorithm (BA)
 
+A population method for continuous problems that balances local search near the best solutions with global random search.
+
 ::: ypea.algorithms.ba.BA
 
 [Differences](../changes.md#ba) explains the origin of the probabilistic mode.

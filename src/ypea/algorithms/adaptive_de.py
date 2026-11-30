@@ -289,7 +289,7 @@ class LSHADE(_HistoryDE):
 
     Parameters
     ----------
-    pop_size : initial population size N_init. None (default) gives 18 D, where D is the
+    pop_size : initial population size N_init. None (default) gives 18 n, where n is the
         number of codes.
     min_pop_size : final population size N_min (default 4).
     memory_size : H, the number of memory slots (default 6).

@@ -2,13 +2,9 @@
 
 ## The result of a run
 
-`solve` returns a `ypea.Result`:
+`solve` returns a `ypea.Result` with the best solution, the progress of the run and its settings. `summary()` gives a short report. The examples on this page minimize the Rastrigin benchmark function in 10 dimensions (best value 0) with L-SHADE and a budget of 20 000 evaluations (calls of the objective function):
 
 ```python
-import json
-
-import numpy as np
-
 import ypea
 
 problem = ypea.benchmarks.problem("rastrigin", 10)
@@ -41,9 +37,13 @@ L-SHADE on rastrigin_d10
 | `constraint_scale` | the scale of each constraint, or None |
 | `extra` | information from the algorithm, for example the restarts of IPOP-CMA-ES |
 
-The best solution:
+The best solution is an `Individual`. It holds the objective value, the total constraint violation (0 when every constraint holds), the decoded solution with your variables, and its codes. Codes are the internal form of a solution: the algorithms search over numbers in [0, 1], and the problem decodes them into your variables.
 
 ```python
+import ypea
+
+problem = ypea.benchmarks.problem("rastrigin", 10)
+result = ypea.LSHADE(max_nfe=20_000).solve(problem, seed=1)
 best = result.best
 print(best.obj_value, best.violation, best.feasible)
 print(best.solution.x.round(3))  # the decoded solution
@@ -56,13 +56,19 @@ print(best.position.shape)       # its codes in [0, 1]
 (10,)
 ```
 
+The values print as 0 and -0 because they are rounded to three decimals.
+
 With the default feasibility rules, `best_feasible` is `best` once any feasible solution exists. With `constraints="penalty"`, `best` may be infeasible, and `best_feasible` is the best solution that satisfies every constraint. `summary()` shows the best feasible value when `best` is infeasible.
 
 ## All evaluations
 
-`solve(problem, keep_evaluations=True)`, or `ask_tell` with the same argument, keeps every evaluated solution in `result.evaluations`. It is off by default to save memory.
+`solve(problem, keep_evaluations=True)`, or `ask_tell` with the same argument, keeps every evaluated solution in `result.evaluations`. It is off by default to save memory. Use it to study where the algorithm searched or to reuse the evaluated points. This example keeps all 20 000 evaluations, then finds the first feasible solution with a value below 1:
 
 ```python
+import numpy as np
+import ypea
+
+problem = ypea.benchmarks.problem("rastrigin", 10)
 result = ypea.LSHADE(max_nfe=20_000).solve(problem, seed=1, keep_evaluations=True)
 ev = result.evaluations
 print(len(ev), ev.nfe[:3], ev.obj_values.shape, ev.positions.shape)
@@ -75,6 +81,8 @@ print(first.nfe, first.obj_values.round(3))
 20000 [1 2 3] (20000,) (20000, 10)
 [18476] [0.947]
 ```
+
+The first line shows the number of rows, the first evaluation numbers and the shapes of the values and codes. The second shows that evaluation 18 476 was the first with a value below 1.
 
 | Field | Shape | Meaning |
 |---|---|---|
@@ -94,9 +102,13 @@ print(first.nfe, first.obj_values.round(3))
 | `trace_nfe`, `trace_obj_value`, `trace_violation` | improvement, with the exact evaluation count that found it |
 | `trace_feasible_nfe`, `trace_feasible_obj_value` | improvement of the best feasible solution |
 
-`history.at_nfe(points)` gives the best value found within each budget:
+`history.at_nfe(points)` gives the best value found within each budget, which is useful to compare runs at the same cost:
 
 ```python
+import ypea
+
+problem = ypea.benchmarks.problem("rastrigin", 10)
+result = ypea.LSHADE(max_nfe=20_000).solve(problem, seed=1)
 print(result.history.at_nfe([100, 1_000, 10_000, 20_000]).round(3))
 ```
 
@@ -106,18 +118,27 @@ print(result.history.at_nfe([100, 1_000, 10_000, 20_000]).round(3))
 
 ## Saving a result
 
-`result.to_dict()` returns plain data ready for JSON. Values JSON cannot hold, such as inf, become strings:
+`result.to_dict()` returns plain data ready for JSON. Values JSON cannot hold, such as inf, become strings. This example saves a result to `result.json`:
 
 ```python
+import json
+
+import ypea
+
+problem = ypea.benchmarks.problem("rastrigin", 10)
+result = ypea.LSHADE(max_nfe=20_000).solve(problem, seed=1)
 with open("result.json", "w") as f:
     json.dump(result.to_dict(), f)
 ```
 
 ## Plots
 
-`ypea.plot` needs matplotlib (`pip install "ypea[plot]"`). `ypea.plot.convergence` draws the best value of one or more results against the evaluations:
+`ypea.plot` needs matplotlib (`pip install "ypea[plot]"`). `ypea.plot.convergence` draws the best value of one or more results against the evaluations. This example compares DE and PSO on the Rastrigin function and saves the plot to `convergence.png`:
 
 ```python
+import ypea
+
+problem = ypea.benchmarks.problem("rastrigin", 10)
 results = [alg.solve(problem, seed=1) for alg in (ypea.DE(max_nfe=20_000), ypea.PSO(max_nfe=20_000))]
 ax = ypea.plot.convergence(*results, error=True)
 ax.set_title("Rastrigin, 10 dimensions")

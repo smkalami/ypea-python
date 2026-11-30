@@ -1,5 +1,7 @@
 # Multiobjective Evolutionary Algorithm Based on Decomposition (MOEA/D)
 
+A decomposition method for problems with several objectives.
+
 ::: ypea.algorithms.moead.MOEAD
 
 ## Example

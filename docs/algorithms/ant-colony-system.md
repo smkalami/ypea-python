@@ -1,5 +1,7 @@
 # Ant Colony System (ACS)
 
+An ant colony algorithm for discrete problems such as tours. Ants often take the best choice, and only the best solution adds pheromone, so it converges quickly.
+
 ::: ypea.algorithms.aco.AntColonySystem
 
 `ypea.ACS` is the same class. The settings shared by the three ant colony classes, and how each variable type is built, are on [Ant colony optimization](ant-colony.md).

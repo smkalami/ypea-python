@@ -1,5 +1,7 @@
 # Algorithms
 
+Every algorithm is a class with the same interface: you set it up once with its settings, then call `solve(problem, seed)` to get a [`Result`](results.md).
+
 ## Choosing an algorithm
 
 All 34 algorithms, with their settings, defaults and papers, are listed in [Algorithms](../algorithms/index.md). No algorithm wins everywhere, so compare a few on your problem with an [experiment](experiments.md). Good starting points:
@@ -14,6 +16,8 @@ All 34 algorithms, with their settings, defaults and papers, are listed in [Algo
 - **A baseline:** every method should beat Random Search on the same budget.
 
 ## How a run works
+
+A run creates a first set of solutions, then repeats one iteration (a step that creates and evaluates new solutions) until a stopping rule is met. [Callbacks](callbacks.md) run after every iteration.
 
 ```mermaid
 flowchart TB
@@ -42,7 +46,7 @@ Every algorithm accepts these, next to its own settings:
 | `local_search_prob` | 0.1 | the share of new solutions improved by `local_search` |
 | `local_search_nfe` | 100 | the most evaluations of one local search run |
 
-Settings are plain attributes. They are checked when the algorithm is made and again when `solve` starts:
+Settings are plain attributes that you can read and change. They are checked when the algorithm is made and again when `solve` starts. Printing an algorithm shows all its settings, its own first and then the common ones:
 
 ```python
 import ypea
@@ -72,8 +76,11 @@ With none of `max_iter`, `max_nfe` and `max_time` given, a run stops after 100 i
 
 `result.stop_reason` names the rule: `"max_nfe"`, `"max_iter"`, `"target"`, `"max_time"` or `"callback"`. It can also be `"no_evaluations"` (an iteration created no new solutions, for example GA with a population of 1) or `"max_restarts"` (IPOP-CMA-ES).
 
+This example minimizes the sum of squares of 10 variables (the sphere function, best value 0) with a budget of 50 000 evaluations and a target of 1e-6. PSO reaches the target first, so the run stops early:
+
 ```python
 import numpy as np
+import ypea
 
 problem = ypea.Problem(ypea.Real("x", shape=10, lb=-5, ub=5), lambda sol: np.sum(sol.x**2))
 result = ypea.PSO(max_nfe=50_000, target=1e-6).solve(problem, seed=1)
@@ -84,6 +91,8 @@ print(result.stop_reason, result.nfe, result.best.obj_value)
 target 32400 8.719740113894366e-07
 ```
 
+The output shows the stop reason, the evaluations used and the best value found.
+
 ## Reproducibility and seeds
 
 `solve(problem, seed=...)` takes an integer, a NumPy `Generator` or `SeedSequence`, a `ypea.StudioRng`, or None (the default) for a fresh random run. Every random number comes from the run's own generator, and each run starts from a clean state, so the same object and seed always give the same result.
@@ -92,9 +101,13 @@ Algorithms pickle with their settings only, so they are cheap to send to worker 
 
 ## The Studio generator
 
-`ypea.StudioRng` is the random generator of YPEA Studio, the companion app. With it, a run in Python draws exactly the same numbers as the app with the same seed:
+`ypea.StudioRng` is the random generator of YPEA Studio, the companion app. With it, a run in Python draws exactly the same numbers as the app with the same seed, so you can repeat a Studio run in Python and get the same result:
 
 ```python
+import numpy as np
+import ypea
+
+problem = ypea.Problem(ypea.Real("x", shape=10, lb=-5, ub=5), lambda sol: np.sum(sol.x**2))
 result = ypea.DE(max_nfe=5_000).solve(problem, seed=ypea.StudioRng(123))
 print(result.best.obj_value)
 ```

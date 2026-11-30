@@ -1,5 +1,7 @@
 # Multi-Objective Particle Swarm Optimization (MOPSO)
 
+Particle swarm optimization for problems with several objectives.
+
 ::: ypea.algorithms.mopso.MOPSO
 
 ## Example

@@ -1,5 +1,7 @@
 # CMA-ES with Restarts and Increasing Population Size (IPOP-CMA-ES)
 
+CMA-ES that restarts with a larger population whenever it stalls. Use it for continuous problems with many local optima and a large budget.
+
 ::: ypea.algorithms.ipop_cmaes.IPOPCMAES
 
 ## Example

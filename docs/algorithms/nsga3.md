@@ -1,5 +1,7 @@
 # NSGA-III
 
+For problems with three or more objectives. Reference points keep the front well spread.
+
 ::: ypea.algorithms.nsga.NSGAIII
 
 ## Reference points and population size

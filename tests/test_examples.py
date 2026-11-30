@@ -1,4 +1,4 @@
-"""The scripts in examples/ run, and every Python code block of the documentation runs."""
+"""The scripts in examples/ run, and every Python code block of the documentation runs on its own."""
 
 import re
 import runpy
@@ -67,6 +67,5 @@ def test_docs_code_blocks(page, agg):
         pytest.skip("no Python code")
     if "matplotlib" in "".join(blocks) or "plot" in "".join(blocks):
         pytest.importorskip("matplotlib")
-    namespace = {"__name__": "__main__"}
-    for i, code in enumerate(blocks):
-        exec(compile(code, f"{page.name}, block {i + 1}", "exec"), namespace)
+    for i, code in enumerate(blocks):  # each block alone, as a reader who copies one block runs it
+        exec(compile(code, f"{page.name}, block {i + 1}", "exec"), {"__name__": "__main__"})

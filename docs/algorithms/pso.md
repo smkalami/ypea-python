@@ -1,5 +1,7 @@
 # Particle Swarm Optimization (PSO)
 
+A swarm method for continuous problems and a simple first try.
+
 ::: ypea.algorithms.pso.PSO
 
 `pso.use_constriction_coeffs(phi1=2.05, phi2=2.05)` sets `w`, `c1` and `c2` to the constriction coefficients of Clerc and Kennedy (2002).

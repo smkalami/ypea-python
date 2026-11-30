@@ -1,5 +1,7 @@
 # NSGA-II
 
+The standard method for problems with two or three objectives.
+
 ::: ypea.algorithms.nsga.NSGAII
 
 ## Example

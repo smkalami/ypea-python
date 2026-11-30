@@ -1,5 +1,7 @@
 # Success History based Adaptive Differential Evolution with Linear Population Size Reduction (L-SHADE)
 
+SHADE with a population that shrinks over the run. One of the strongest methods here for continuous problems with a large budget (10 000 evaluations per dimension or more).
+
 ::: ypea.algorithms.adaptive_de.LSHADE
 
 The rules it shares with JADE and SHADE are on the [JADE](jade.md#rules-shared-with-shade-and-l-shade) page.

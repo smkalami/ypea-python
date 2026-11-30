@@ -26,7 +26,8 @@ class CMAES(Algorithm):
         4 + floor(3 ln n), where n is the number of codes.
     mu : number of parents. None (default) gives pop_size // 2.
     sigma0 : initial step size, in code units (the search space is [0, 1] per code).
-    x0 : initial mean as a code vector in [0, 1]. None (default) draws it at random.
+    x0 : one starting solution (any form ``x0`` accepts), used as the initial mean. None
+        (default) draws it at random.
 
     Samples that leave [0, 1] are reflected back at the bounds, and the reflected points are
     used both for evaluation and for the update. The default population size, weights and

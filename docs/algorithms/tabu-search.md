@@ -1,5 +1,7 @@
 # Tabu Search (TS)
 
+A local search for combinatorial problems such as tours and assignments. It also accepts worse moves and forbids undoing recent ones, so it can leave local optima.
+
 ::: ypea.algorithms.tabu.TabuSearch
 
 `ypea.TS` is the same class.

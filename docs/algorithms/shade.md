@@ -1,5 +1,7 @@
 # Success History based Adaptive Differential Evolution (SHADE)
 
+Differential evolution that adapts its scale factor F and crossover rate CR from a memory of recent successes. A strong choice for continuous problems with a large budget.
+
 ::: ypea.algorithms.adaptive_de.SHADE
 
 The rules it shares with JADE and L-SHADE are on the [JADE](jade.md#rules-shared-with-shade-and-l-shade) page.

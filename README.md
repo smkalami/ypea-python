@@ -151,7 +151,7 @@ algorithm checked against its paper. Coming from the original? Read the
 
 If YPEA helps your research, please cite it (see `CITATION.cff`):
 
-Mostapha Kalami Heris, YPEA: Yarpiz Evolutionary Algorithms for Python, version 0.10.1, 2026. https://github.com/smkalami/ypea-python
+Mostapha Kalami Heris, YPEA: Yarpiz Evolutionary Algorithms for Python, version 0.10.2, 2026. https://github.com/smkalami/ypea-python
 
 [Citing](https://smkalami.github.io/ypea-python/citing/) also gives the citation of the original
 toolbox.

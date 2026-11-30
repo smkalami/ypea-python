@@ -10,10 +10,11 @@ class VNS(LocalSearch):
     """Variable neighborhood search (Mladenović and Hansen 1997, Hansen and Mladenović 2003).
 
     Each iteration shakes the current solution with k random moves of the basic move kind
-    (the first kind of each variable), improves the result with a local search, and keeps
-    it if it is better. Then k goes back to 1, otherwise k grows by 1, and after ``k_max``
-    it starts again at 1. With ``shaking="distinct"`` the k moves change different elements
-    (items, positions or components), so the shaken solution is k moves away.
+    (the first kind of each variable) and improves the result with a local search. If the
+    result is better, it becomes the current solution and k goes back to 1. Otherwise k
+    grows by 1, and after ``k_max`` it starts again at 1. With ``shaking="distinct"`` the k
+    moves change different elements (items, positions or components), so the shaken
+    solution is k moves away.
 
     Variants:
 

@@ -26,10 +26,10 @@ class GRASP(LocalSearch):
     Parameters
     ----------
     heuristic : None, a dict of variable name to array, or a function of the problem that
-        returns one (as in ``AntSystem``)
+        returns one (as in the ant colony algorithms, see Ant colony optimization)
     alpha : None (default, a new alpha drawn uniformly in [0, 1] for each construction, as
         in later GRASP work) or a fixed value in [0, 1]
-    pheromone, tour, order : the construction tables, as in ``AntSystem`` (the name
+    pheromone, tour, order : the construction tables, as in the ant colony algorithms (the name
         "pheromone" is kept so both use the same tables)
     strategy : "first" (default) or "best" improvement in the local search
     batch, candidate_size, moves, step : as in ``HillClimbing``

@@ -31,7 +31,9 @@ class GA(Algorithm):
     mutation_step_size : standard deviation of the Gaussian mutation (in code units)
     mutation_step_size_damp : the step size is multiplied by this after every iteration
     selection : "roulettewheel" (rank-based), "tournament" or "random"
-    selection_pressure : pressure for roulette wheel selection
+    selection_pressure : roulette wheel probabilities are proportional to
+        exp(-selection_pressure * r), with the rank r from 0 (best) to 1 (worst). Larger values
+        favor the best solutions more.
     tournament_size : number of competitors in tournament selection
     space : "encoded" (the default) works on the [0, 1] codes. "native" decodes each
         variable, applies its native operators (``ypea.operators``), and encodes the
