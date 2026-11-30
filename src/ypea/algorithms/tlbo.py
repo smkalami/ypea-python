@@ -44,7 +44,7 @@ class TLBO(Algorithm):
         check(self.pop_size >= 2, "TLBO needs pop_size >= 2")
 
     def initialize(self):
-        self.pop = self.random_population()
+        self.pop = self.initial_population()
 
     def _accept(self, X):
         new = self.evaluate(X)

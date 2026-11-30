@@ -73,7 +73,7 @@ class HS(Algorithm):
         check(is_real(self.fret_width_damp, 0) and self.fret_width_damp > 0, "fret_width_damp must be positive")
 
     def initialize(self):
-        self.pop = self.sort(self.random_population())
+        self.pop = self.sort(self.initial_population())
         self.bandwidth = self.fret_width
 
     def iterate(self):

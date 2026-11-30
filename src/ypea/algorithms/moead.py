@@ -140,7 +140,7 @@ class MOEAD(Algorithm):
         else:
             self._crossover = self.crossover or SBX(prob=1.0)
             self._mutation = self.mutation or PolynomialMutation()
-        self.pop = self.random_population(n)
+        self.pop = self.initial_population(n)
         self.ideal = np.min(self._minimized(self.pop.F), axis=0)
 
     def _minimized(self, F):

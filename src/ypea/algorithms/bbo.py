@@ -58,7 +58,7 @@ class BBO(Algorithm):
 
     def initialize(self):
         n = self.pop_size
-        self.pop = self.sort(self.random_population())
+        self.pop = self.sort(self.initial_population())
         # halves round up
         self._keep = int(np.floor(self.keep_rate * n + 0.5))
         self.mu = np.linspace(1, 0, n)

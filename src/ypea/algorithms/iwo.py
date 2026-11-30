@@ -60,7 +60,7 @@ class IWO(Algorithm):
         check(self.fitness in FITNESS_MODES, f"fitness must be one of {FITNESS_MODES}")
 
     def initialize(self):
-        self.pop = self.random_population(self.initial_pop_size)
+        self.pop = self.initial_population(self.initial_pop_size)
 
     def seed_ratio(self):
         """For each weed, a number in [0, 1]: 0 for the worst weed, 1 for the best."""

@@ -87,7 +87,7 @@ class CA(Algorithm):
     def initialize(self):
         # halves round up, and at least two, or the normative intervals have zero width
         self._accept_count = min(max(2, int(self.accept_rate * self.pop_size + 0.5)), self.pop_size)
-        self.pop = self.sort(self.random_population())
+        self.pop = self.sort(self.initial_population())
         d = self.dim
         worst = self.problem.comparator.worst_value
         self.situational = self.pop[0]

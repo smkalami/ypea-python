@@ -7,6 +7,8 @@ from pathlib import Path
 
 import pytest
 
+pytestmark = pytest.mark.slow  # skipped while working: run before each publish and in CI
+
 ROOT = Path(__file__).resolve().parent.parent
 # experiments and tuning take minutes, so they run only with the slow tests (CI)
 SLOW = {"experiment_cec2017", "experiments.md", "tuning.md"}

@@ -110,11 +110,8 @@ class IPOPCMAES(CMAES):
         # grow by at least one, so a factor close to 1 still changes the run
         self.lam_current = max(self.lam_current + 1, int(round(self.lam_current * self.incpopsize)))
         self.restart_log.append((self.nfe, self.lam_current, reason))
-        x0, self.x0 = self.x0, None  # only the first run starts at x0
-        try:
-            self._start_run()
-        finally:
-            self.x0 = x0
+        self._x0 = None  # only the first run starts at x0
+        self._start_run()
 
     def result_extra(self):
         return {"restarts": self.restarts,

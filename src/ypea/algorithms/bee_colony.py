@@ -64,7 +64,7 @@ class ABC(Algorithm):
         check(self.fitness in FITNESS_MODES, f"fitness must be one of {FITNESS_MODES}")
 
     def initialize(self):
-        self.pop = self.random_population()
+        self.pop = self.initial_population()
         self.trials = np.zeros(self.pop_size, dtype=int)
         self._onlookers = self.pop_size if self.onlooker_count is None else self.onlooker_count
         # the paper's limit is SN * D (onlookers = SN). Without onlookers, use SN * D directly

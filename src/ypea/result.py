@@ -257,4 +257,6 @@ def _plain(obj):
         return obj if np.isfinite(obj) else str(obj)  # JSON has no inf or NaN
     if obj is None or isinstance(obj, (bool, int, str)):
         return obj
+    if callable(obj) and hasattr(obj, "__qualname__"):  # a function: its name, not its address
+        return f"{obj.__module__}.{obj.__qualname__}"
     return repr(obj)  # for example an operator object among the settings

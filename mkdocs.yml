@@ -91,6 +91,10 @@ nav:
       - Overview: algorithms/index.md
       - ABC: algorithms/abc.md
       - ACOR: algorithms/acor.md
+      - Ant colony optimization: algorithms/ant-colony.md
+      - AS: algorithms/ant-system.md
+      - ACS: algorithms/ant-colony-system.md
+      - MMAS: algorithms/max-min-ant-system.md
       - BA: algorithms/ba.md
       - BBO: algorithms/bbo.md
       - CA: algorithms/ca.md
@@ -98,8 +102,11 @@ nav:
       - DE: algorithms/de.md
       - FA: algorithms/fa.md
       - GA: algorithms/ga.md
+      - GRASP: algorithms/grasp.md
+      - HC: algorithms/hill-climbing.md
       - HS: algorithms/hs.md
       - ICA: algorithms/ica.md
+      - ILS: algorithms/ils.md
       - IPOP-CMA-ES: algorithms/ipop-cmaes.md
       - IWO: algorithms/iwo.md
       - JADE: algorithms/jade.md
@@ -110,8 +117,12 @@ nav:
       - PSO: algorithms/pso.md
       - Random Search: algorithms/random-search.md
       - SA: algorithms/sa.md
+      - Sequence: algorithms/sequence.md
+      - Memetic runs: algorithms/memetic.md
       - SHADE: algorithms/shade.md
       - TLBO: algorithms/tlbo.md
+      - TS: algorithms/tabu-search.md
+      - VNS: algorithms/vns.md
       - MOEA/D: algorithms/moead.md
       - MOPSO: algorithms/mopso.md
       - SPEA2: algorithms/spea2.md
@@ -123,6 +134,7 @@ nav:
       - Test problems: api/problems.md
       - Experiments: api/experiment.md
       - Operators: api/operators.md
+      - Neighborhoods: api/neighborhoods.md
       - Plots: api/plot.md
   - Changes from the original toolbox: changes.md
   - Changelog: changelog.md

@@ -75,7 +75,7 @@ class PSO(Algorithm):
         return self
 
     def initialize(self):
-        self.pop = self.random_population()
+        self.pop = self.initial_population()
         self.velocity = np.zeros_like(self.pop.X)
         self.pbest = self.pop.copy()
         self._w = self.w

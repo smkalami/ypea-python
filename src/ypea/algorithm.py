@@ -10,7 +10,7 @@ import numpy as np
 
 from .evaluation import Evaluator, StopRun
 from .population import Individual, Population
-from .problem import Problem
+from .problem import Problem, Solution
 from .random import StudioRng
 from .result import Evaluations, Front, History, Result
 
@@ -47,6 +47,18 @@ class Algorithm:
         Stop after this many seconds (checked between iterations).
     display : bool
         Print one line per iteration.
+    x0 : starting solutions, or None
+        One solution or a list of them: code arrays in [0, 1] (shape (d,) or (k, d)),
+        decoded solutions (a ``Solution`` or a dict of variable values), ``Individual``
+        objects, or a ``Result`` (its best solution, or its front with several
+        objectives). They become the first members of the initial population, and the
+        rest is random. Restarts stay random. None (default) starts at random.
+    local_search : an algorithm, or None (default)
+        Makes the run memetic: each newly evaluated solution is improved, with probability
+        ``local_search_prob`` (default 0.1), by a short run of this algorithm (for example
+        ``HillClimbing()``) of at most ``local_search_nfe`` evaluations (default 100),
+        started from it. A better solution replaces it (Lamarckian). The evaluations count
+        toward the budget. Not for the single-solution methods and Sequence.
 
     Inside ``initialize()`` and ``iterate()`` a subclass can use ``self.rng``,
     ``self.problem``, ``self.pop``, ``self.iter``, ``self.nfe``, ``self.best`` and the
@@ -66,14 +78,22 @@ class Algorithm:
     objectives = "single"
 
     def __init__(self, *, max_iter=None, pop_size=100, max_nfe=None, target=None,
-                 max_time=None, display=False):
+                 max_time=None, display=False, x0=None, local_search=None, local_search_prob=0.1,
+                 local_search_nfe=100):
         self.max_iter = max_iter
         self.pop_size = pop_size
         self.max_nfe = max_nfe
         self.target = target
         self.max_time = max_time
         self.display = display
+        self.x0 = x0
+        self.local_search = local_search
+        self.local_search_prob = local_search_prob
+        self.local_search_nfe = local_search_nfe
         self.validate()
+
+    #: False for algorithms that cannot take ``local_search`` (single-solution methods, Sequence)
+    memetic = True
 
     #: iterations used when no limit at all is given
     default_max_iter = 100
@@ -141,6 +161,11 @@ class Algorithm:
         check(self.max_time is None or is_real(self.max_time, 0), "max_time must be a positive number or None")
         check(getattr(self, "max_archive", None) is None or is_int(self.max_archive, 1),
               "max_archive must be a positive integer or None")
+        check(self.local_search is None or isinstance(self.local_search, Algorithm),
+              "local_search must be an algorithm, for example ypea.HillClimbing(), or None")
+        check(self.local_search is None or self.memetic, f"{self.short_name} does not take local_search")
+        check(is_real(self.local_search_prob, 0, 1), "local_search_prob must be in [0, 1]")
+        check(is_int(self.local_search_nfe, 1), "local_search_nfe must be a positive integer")
 
     # running
 
@@ -197,7 +222,42 @@ class Algorithm:
             raise ValueError(f"{self.short_name} solves multi-objective problems, and this problem has one objective")
         if m > 1 and self.target is not None:
             raise ValueError("target needs a single-objective problem")
+        self._start_codes(problem)
         self.check_problem(problem)
+        if self.local_search is not None:
+            self.local_search._check(problem)
+
+    def _start_codes(self, problem):
+        """``x0`` as codes of shape (k, d), or None."""
+        if self.x0 is None:
+            return None
+
+        def one(item):
+            if isinstance(item, Result):
+                return item.best.position if item.best is not None else item.front.positions
+            if isinstance(item, Individual):
+                return item.position
+            if isinstance(item, (dict, Solution)):
+                try:
+                    return problem.encode(item)
+                except (KeyError, AttributeError, ValueError, TypeError) as e:
+                    raise ValueError(f"x0: a solution does not fit the problem's variables ({e})") from e
+            return item
+
+        objects = (Result, Individual, dict, Solution)
+        x0 = self.x0
+        items = [x0] if isinstance(x0, objects) else list(x0) if isinstance(x0, (list, tuple)) and any(
+            isinstance(e, objects) for e in x0) else None
+        try:
+            X = (np.asarray(x0, dtype=float) if items is None
+                 else np.concatenate([np.asarray(one(e), dtype=float).reshape(-1, problem.code_size) for e in items]))
+        except ValueError as e:
+            raise ValueError(f"x0 must hold code vectors of length {problem.code_size} or solutions ({e})") from e
+        X = X.reshape(1, -1) if X.ndim == 1 else X
+        check(X.ndim == 2 and X.shape[1] == problem.code_size and len(X),
+              f"x0 must hold code vectors of length {problem.code_size}, got shape {np.shape(x0)}")
+        check(bool(np.all((X >= 0) & (X <= 1))), "x0 codes must lie in [0, 1]")
+        return X
 
     def check_problem(self, problem):
         """Check settings that depend on the problem before a run (override it, for
@@ -210,6 +270,7 @@ class Algorithm:
         self.rng = StudioRng(seed.seed) if isinstance(seed, StudioRng) else np.random.default_rng(seed)
         self.evaluator = evaluator
         evaluator.rng = self.rng
+        self._x0 = self._start_codes(problem)
         self.iter = 0
         self.pop = None
         self._hist = []
@@ -370,11 +431,27 @@ class Algorithm:
         return self.problem.comparator.sign * pop.F[:, 0]
 
     def evaluate(self, X) -> Population:
-        """Evaluate codes (clipped to [0, 1]). Always returns as many rows as ``X``."""
-        return self.evaluator(X)
+        """Evaluate codes (clipped to [0, 1]). Always returns as many rows as ``X``. With
+        ``local_search``, some rows come back improved."""
+        pop = self.evaluator(X)
+        if self.local_search is not None and self.local_search_prob > 0:
+            from .algorithms.sequence import improve  # the stage runner lives with Sequence
+
+            improve(self, pop)
+        return pop
 
     def random_population(self, n=None) -> Population:
         return self.evaluate(self.rng.random((self.pop_size if n is None else n, self.dim)))
+
+    def initial_population(self, n=None) -> Population:
+        """The first population: the ``x0`` rows, then random rows up to ``n`` (pop_size).
+        Without x0 it draws exactly what ``random_population`` draws."""
+        n = self.pop_size if n is None else n
+        if self._x0 is None:
+            return self.random_population(n)
+        k = len(self._x0)
+        check(k <= n, f"x0 has {k} solutions, more than the {n} of the initial population")
+        return self.evaluate(np.vstack([self._x0, self.rng.random((n - k, self.dim))]))
 
     def better(self, a: Population, b: Population) -> np.ndarray:
         """Element-wise: is a strictly better than b? Broadcasts a length 1 population."""

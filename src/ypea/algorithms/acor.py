@@ -52,7 +52,7 @@ class ACOR(Algorithm):
 
     def initialize(self):
         k = self.pop_size
-        self.pop = self.sort(self.random_population())
+        self.pop = self.sort(self.initial_population())
         qk = self.q * k
         w = np.exp(-0.5 * (np.arange(k) / qk) ** 2) / (qk * np.sqrt(2 * np.pi))
         self.weights = w / w.sum()

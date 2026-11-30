@@ -2,7 +2,7 @@
 
 Every algorithm is a class that takes its settings as keyword arguments and has a `solve(problem, seed=None)` method that returns a `Result`. Each page gives the method, every setting with its default, and the references.
 
-Every algorithm also takes the [common settings](../guide/algorithms.md#common-settings): `max_iter`, `pop_size`, `max_nfe`, `target`, `max_time` and `display`. `target` has no effect with several objectives. Stopping rules, seeds and advice on choosing an algorithm are in the guide page [Algorithms](../guide/algorithms.md).
+Every algorithm also takes the [common settings](../guide/algorithms.md#common-settings): `max_iter`, `pop_size`, `max_nfe`, `target`, `max_time`, `display` and `x0`. `target` has no effect with several objectives. Stopping rules, seeds and advice on choosing an algorithm are in the guide page [Algorithms](../guide/algorithms.md).
 
 The single-objective pages run the algorithm with its defaults and 20 000 evaluations on the sphere function in 20 dimensions, and show the printed summary. Their figure shows the current solutions on the Rastrigin function in two dimensions (seed 1) after 1, 5, 20 and 50 iterations, with a cross at the global minimum, and the error of the best solution against the evaluations on the right. On a multi-objective page, the example measures the IGD of the front, and the figure shows the front found on ZDT1 with 10 variables after 10 000 evaluations (seed 1), with the true front in gray.
 
@@ -47,6 +47,35 @@ Four modern baselines for benchmark studies and two reference methods.
 | [`IPOPCMAES`](ipop-cmaes.md) | CMA-ES with Restarts and Increasing Population Size | 4 + floor(3 ln n), doubled at each restart |
 | [`NelderMead`](nelder-mead.md) | Nelder-Mead Simplex | n + 1 vertices |
 | [`RandomSearch`](random-search.md) | Random Search | 100 |
+
+## Local search
+
+Single-solution methods that move one solution through its neighborhood. They suit combinatorial problems (tours, assignments, selections) best, so their pages solve a 50-city tour. With real variables they move one component at a time or add Gaussian noise. `pop_size` is 1.
+
+| Class | Algorithm | Default population |
+|---|---|---|
+| [`HillClimbing`](hill-climbing.md) (`HC`) | Hill Climbing with random restarts | 1 |
+| [`TabuSearch`](tabu-search.md) (`TS`) | Tabu Search | 1 |
+| [`VNS`](vns.md) | Variable Neighborhood Search | 1 |
+| [`ILS`](ils.md) | Iterated Local Search | 1 |
+| [`GRASP`](grasp.md) | Greedy Randomized Adaptive Search Procedure (discrete variables) | 1 |
+
+## Ant colony optimization
+
+Methods that build discrete solutions step by step from pheromone and a heuristic. See [Ant colony optimization](ant-colony.md) for the supported types. Their pages solve a 50-city tour.
+
+| Class | Algorithm | Default population |
+|---|---|---|
+| [`AntSystem`](ant-system.md) (`AS`) | Ant System, Elitist AS, rank-based AS | choices per ant |
+| [`AntColonySystem`](ant-colony-system.md) (`ACS`) | Ant Colony System | 10 |
+| [`MaxMinAntSystem`](max-min-ant-system.md) (`MMAS`) | MAX-MIN Ant System | choices per ant |
+
+## Hybrids
+
+| Class | What it does |
+|---|---|
+| [`Sequence`](sequence.md) | runs several algorithms one after another on one budget, each starting from the previous one's best solutions |
+| [`local_search=`](memetic.md) | a setting of every population algorithm: improves some new solutions with a short local search (memetic runs) |
 
 ## Multiple objectives
 

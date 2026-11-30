@@ -2,7 +2,7 @@
 
 Yarpiz Evolutionary Algorithms (YPEA) lets you define an optimization problem once and solve it with any of 26 metaheuristics. YPEA started some years ago as a [MATLAB toolbox](https://github.com/smkalami/ypea). This Python version replaces it, redesigned, with known defects fixed.
 
-**Status:** early development (0.9.1).
+**Status:** early development (0.10.0).
 
 ## Install
 
@@ -58,7 +58,7 @@ The [documentation](https://smkalami.github.io/ypea-python/) has a user guide, o
 
 For this Python version (see `CITATION.cff`):
 
-Mostapha Kalami Heris, YPEA: Yarpiz Evolutionary Algorithms for Python, version 0.9.1, 2026. https://github.com/smkalami/ypea-python
+Mostapha Kalami Heris, YPEA: Yarpiz Evolutionary Algorithms for Python, version 0.10.0, 2026. https://github.com/smkalami/ypea-python
 
 To cite the original toolbox, see [Citing](https://smkalami.github.io/ypea-python/citing/).
 

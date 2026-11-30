@@ -89,7 +89,7 @@ class SA(Algorithm):
         check_operator(self.mutation, "mutation", self.space, problem)
 
     def initialize(self):
-        self.pop = self.random_population()
+        self.pop = self.initial_population()
         self._temp = self.initial_temp
         # reach final_temp when the run ends, whichever limit binds first
         steps = self.planned_iterations(self.pop_size * self.move_count * self.max_sub_iter)

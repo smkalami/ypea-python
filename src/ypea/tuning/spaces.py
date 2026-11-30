@@ -25,7 +25,8 @@ from dataclasses import dataclass, field
 from .. import algorithms as alg
 
 #: settings of the base class that are not search parameters
-COMMON = ("max_iter", "pop_size", "max_nfe", "target", "max_time", "display")
+COMMON = ("max_iter", "pop_size", "max_nfe", "target", "max_time", "display", "x0", "local_search",
+          "local_search_prob", "local_search_nfe")
 
 
 @dataclass(frozen=True)
@@ -149,6 +150,14 @@ _MO_FIXED = {"crossover": "operator objects are chosen by the user, not sampled"
              "operators": "user supplied operator objects cannot be sampled"}
 
 
+_ONE = "one current solution"
+_ACO = {"alpha": real(0.5, 2.0, valid=(0, None)), "order": categorical("random", "fixed")}
+_ACO_FIXED = {"heuristic": "problem knowledge given by the user",
+              "pheromone": "successor or position follows the problem, a modeling choice",
+              "tour": "whether the permutation is a closed tour, a modeling choice",
+              "tau0": "None uses each method's start trail, a number is set by hand"}
+_MOVES = "the move kinds are a modeling choice, made by hand"
+
 SPACES = {
     alg.ABC: _space({
         "onlooker_count": integer(5, 100, log=True, valid=_POS),
@@ -189,8 +198,7 @@ SPACES = {
     }, integer(10, 100, valid=(1, None))),
     alg.CMAES: _space({
         "sigma0": real(0.05, 0.5, log=True, valid=_POS),
-    }, mu="None gives pop_size // 2, the standard choice of the tutorial",
-        x0="a starting point belongs to the problem, not to the algorithm"),
+    }, mu="None gives pop_size // 2, the standard choice of the tutorial"),
     alg.DE: _space({
         "base_vector": categorical("rand", "best", "current-to-best", "rand-to-best"),
         "diff_vectors_count": integer(1, 2, valid=(1, None)),
@@ -244,8 +252,7 @@ SPACES = {
     alg.IPOPCMAES: _space({
         "sigma0": real(0.1, 0.6, valid=_POS),
         "incpopsize": real(1.5, 4.0, valid=(1, None)),
-    }, x0="a starting point belongs to the problem, not to the algorithm",
-        max_restarts="None lets the evaluation budget end the run, as in the paper",
+    }, max_restarts="None lets the evaluation budget end the run, as in the paper",
         tol_fun="a restart tolerance of the paper, it decides when to restart, not how to search",
         tol_hist_fun="a restart tolerance of the paper, it decides when to restart, not how to search",
         tol_x="a restart tolerance of the paper, it decides when to restart, not how to search",
@@ -270,6 +277,73 @@ SPACES = {
         "archive_rate": real(0.5, 3.0, valid=_POS),
         "p_best_rate": real(0.05, 0.3, valid=_UNIT),
     }),
+    alg.HillClimbing: _space({
+        "strategy": categorical("first", "best"),
+        "batch": integer(1, 50, log=True, valid=_POS),
+        "candidate_size": integer(50, 2000, log=True, valid=_POS),
+        "real_moves": categorical("coordinate", "gaussian"),
+        "step": real(0.01, 0.5, log=True, valid=_UNIT),
+    }, pop_reason=_ONE, moves=_MOVES, step_min="a numerical tolerance, not a search setting",
+        restart="True uses the whole budget, False ends the run at the first local optimum"),
+    alg.TabuSearch: _space({
+        "tabu_rule": categorical("either", "both"),
+        "inversion_attribute": categorical("edges", "positions"),
+        "aspiration": categorical(True, False),
+        "candidate_size": integer(50, 2000, log=True, valid=_POS),
+        "real_moves": categorical("coordinate", "gaussian"),
+        "step": real(0.001, 0.5, log=True, valid=_UNIT),
+    }, pop_reason=_ONE, moves=_MOVES, tenure="an int, a (low, high) pair or 'sqrt', set by hand"),
+    alg.VNS: _space({
+        "variant": categorical("basic", "general", "reduced"),
+        "k_max": integer(2, 20, log=True, valid=_POS),
+        "shaking": categorical("distinct", "random"),
+        "strategy": categorical("first", "best"),
+        "batch": integer(1, 50, log=True, valid=_POS),
+        "candidate_size": integer(50, 2000, log=True, valid=_POS),
+        "real_moves": categorical("coordinate", "gaussian"),
+        "step": real(0.01, 0.5, log=True, valid=_UNIT),
+    }, pop_reason=_ONE, moves=_MOVES, step_min="a numerical tolerance, not a search setting"),
+    alg.ILS: _space({
+        "strength": integer(1, 20, log=True, valid=_POS),
+        "acceptance": categorical("restart", "better", "random_walk", "lsmc"),
+        "restart_after": integer(10, 1000, log=True, valid=_POS),
+        "temperature": real(1e-4, 0.1, log=True, valid=_POS),
+        "strategy": categorical("first", "best"),
+        "batch": integer(1, 50, log=True, valid=_POS),
+        "candidate_size": integer(50, 2000, log=True, valid=_POS),
+        "real_moves": categorical("coordinate", "gaussian"),
+        "step": real(0.01, 0.5, log=True, valid=_UNIT),
+    }, pop_reason=_ONE, moves=_MOVES, step_min="a numerical tolerance, not a search setting",
+        perturbation="double_bridge needs a permutation, a modeling choice"),
+    alg.GRASP: _space({
+        "alpha": real(0.0, 1.0, valid=_UNIT),
+        "strategy": categorical("first", "best"),
+        "batch": integer(1, 50, log=True, valid=_POS),
+        "candidate_size": integer(50, 2000, log=True, valid=_POS),
+        "order": categorical("random", "fixed"),
+    }, pop_reason=_ONE, moves=_MOVES, heuristic=_ACO_FIXED["heuristic"], pheromone=_ACO_FIXED["pheromone"],
+        tour=_ACO_FIXED["tour"], real_moves="discrete variables only", step="discrete variables only"),
+    alg.AntSystem: _space({
+        **_ACO,
+        "beta": real(0.0, 6.0, valid=(0, None)),
+        "rho": real(0.05, 0.9, log=True, valid=_UNIT),
+    }, **_ACO_FIXED, elitist="None, an int or 'n', a variant chosen by hand",
+        rank="None or an int, a variant chosen by hand", deposit_scale="scales the trails with tau0, set by hand"),
+    alg.AntColonySystem: _space({
+        **_ACO,
+        "beta": real(0.0, 6.0, valid=(0, None)),
+        "rho": real(0.01, 0.5, log=True, valid=_UNIT),
+        "xi": real(0.01, 0.5, log=True, valid=_UNIT),
+        "q0": real(0.0, 0.99, valid=_UNIT),
+    }, integer(5, 50, log=True, valid=_POS), **_ACO_FIXED),
+    alg.MaxMinAntSystem: _space({
+        **_ACO,
+        "beta": real(0.0, 6.0, valid=(0, None)),
+        "rho": real(0.01, 0.5, log=True, valid=_UNIT),
+        "p_best": real(0.005, 0.5, log=True, valid=_UNIT),
+        "schedule": categorical("iteration", "best", "mixed"),
+        "restart_after": integer(25, 1000, log=True, valid=_POS),
+    }, **_ACO_FIXED),
     alg.NelderMead: _space({
         "reflection": real(0.5, 1.5, valid=_POS),
         "expansion": real(1.6, 3.0, valid=(1, None)),

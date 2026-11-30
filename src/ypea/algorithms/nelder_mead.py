@@ -79,7 +79,11 @@ class NelderMead(Algorithm):
 
     def _start(self):
         # the only random draw of the method: rng.random(d) at the start and at each restart
-        x0 = self.rng.random(self.dim)
+        if self._x0 is not None:  # the first start only
+            check(len(self._x0) == 1, "x0 must be one solution: the first starting point")
+            x0, self._x0 = self._x0[0], None
+        else:
+            x0 = self.rng.random(self.dim)
         V = np.repeat(x0[None, :], self.dim + 1, axis=0)
         i = np.arange(self.dim)
         step = np.where(x0 + self.initial_step > 1, -self.initial_step, self.initial_step)

@@ -121,7 +121,7 @@ class ICA(Algorithm):
         return c[self.imperialists] + self.zeta * mean_col
 
     def initialize(self):
-        self.pop = self.sort(self.random_population())
+        self.pop = self.sort(self.initial_population())
         k = self.empire_count
         self.imperialists = np.arange(k)
         # the paper's deterministic split: colony counts proportional to power,

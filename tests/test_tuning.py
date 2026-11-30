@@ -6,12 +6,14 @@ from problems import neg_sphere_obj
 
 import ypea
 from ypea.algorithms import __all__ as ALGORITHMS
+from ypea.algorithms.aco import AntColony
 from ypea.benchmarks import problem
 from ypea.tuning import SPACES, Space, categorical, integer, real, space, sweep, tune
 from ypea.tuning.spaces import COMMON
 
 pytest.importorskip("scipy")
 
+ALGORITHMS = [n for n in ALGORITHMS if n != "Sequence"]  # a container: its stages are tuned, not it
 CLASSES = [getattr(ypea, n) for n in ALGORITHMS]
 PLAIN = (bool, int, float, str)
 
@@ -52,6 +54,8 @@ def test_sampled_settings_are_valid_and_run(cls):
     prob = problem("sphere", 3)
     if cls.objectives == "multi":
         prob = ypea.Problem(ypea.Real("x", shape=3, lb=0, ub=1), lambda sol: sol.x[:, :2], vectorized=True, n_obj=2)
+    if issubclass(cls, (AntColony, ypea.GRASP)):  # discrete solutions only
+        prob = ypea.problems.small_knapsack()
     for s in settings[:2]:
         assert cls(**s, max_nfe=200).solve(prob, seed=0).nfe <= 200
 

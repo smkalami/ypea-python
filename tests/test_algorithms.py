@@ -11,11 +11,12 @@ from problems import neg_sphere_obj
 
 import ypea
 
-CASES, POP_SIZE = {}, {}
+CASES, POP_SIZE, CONSTRAINED = {}, {}, {}
 for info in pkgutil.iter_modules(cases.__path__):
     mod = importlib.import_module(f"cases.{info.name}")
     CASES.update(mod.CASES)
     POP_SIZE.update(getattr(mod, "POP_SIZE", {}))
+    CONSTRAINED.update(getattr(mod, "CONSTRAINED", {}))
 NAMES = sorted(CASES)
 
 
@@ -68,4 +69,4 @@ def test_reproducible_and_picklable(name, sphere10):
 def test_constrained(name, constrained):
     r = make(name, max_iter=None, max_nfe=10_000).solve(constrained, seed=0)
     # optimum is 0.5. HS ends between 0.5 and 0.97 on this problem over seeds 0 to 9
-    assert r.best.feasible and r.best.obj_value < (0.7 if name == "HS" else 0.6)
+    assert r.best.feasible and r.best.obj_value < CONSTRAINED.get(name, 0.7 if name == "HS" else 0.6)

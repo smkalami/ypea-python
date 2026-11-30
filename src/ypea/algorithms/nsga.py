@@ -219,7 +219,7 @@ class NSGAII(Algorithm):
         else:
             self._cx, self._mut = self.crossover or cx, self.mutation or mut
         self._n = self.population_size()
-        self.pop = self.random_population(self._n)
+        self.pop = self.initial_population(self._n)
         self._rank, self._crowd = self._rank_and_crowd(self.pop)
 
     def iterate(self):

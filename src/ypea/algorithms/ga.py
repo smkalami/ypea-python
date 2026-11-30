@@ -105,7 +105,7 @@ class GA(Algorithm):
         check_operator(self.mutation, "mutation", self.space, problem)
 
     def initialize(self):
-        self.pop = self.sort(self.random_population())
+        self.pop = self.sort(self.initial_population())
         self._sigma = self.mutation_step_size
         self._native = None
         if self.space == "native":

@@ -43,8 +43,7 @@ class CMAES(Algorithm):
     def __init__(self, *, pop_size=None, mu=None, sigma0=0.3, x0=None, **kwargs):
         self.mu = mu
         self.sigma0 = sigma0
-        self.x0 = x0
-        super().__init__(pop_size=pop_size, **kwargs)
+        super().__init__(pop_size=pop_size, x0=x0, **kwargs)
 
     @property
     def lam(self) -> int:
@@ -76,12 +75,11 @@ class CMAES(Algorithm):
         self.damps = 1 + 2 * max(0.0, np.sqrt((me - 1) / (n + 1)) - 1) + self.cs
         self.chi_n = np.sqrt(n) * (1 - 1 / (4 * n) + 1 / (21 * n**2))
 
-        if self.x0 is None:
+        if self._x0 is None:
             self.mean = self.rng.random(n)
         else:
-            x0 = np.asarray(self.x0, float)
-            check(x0.shape == (n,), f"x0 must be a code vector of length {n}, got shape {x0.shape}")
-            self.mean = np.clip(x0, 0, 1)
+            check(len(self._x0) == 1, "x0 must be one solution: it is the initial mean")
+            self.mean = self._x0[0].copy()
         self.sigma = float(self.sigma0)
         self.C = np.eye(n)
         self.B = np.eye(n)

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.10.0 (2026-11-30)
+
+- **Local search:** `HillClimbing` (`HC`), `TabuSearch` (`TS`), `VNS`, `ILS` (iterated local search, with random or double bridge kicks and four acceptance rules) and `GRASP` (greedy randomized construction from a heuristic, then local search). They suit combinatorial problems, and all but GRASP also handle real variables. See [Hill Climbing](algorithms/hill-climbing.md), [Tabu Search](algorithms/tabu-search.md), [VNS](algorithms/vns.md), [ILS](algorithms/ils.md) and [GRASP](algorithms/grasp.md).
+- **Ant colony optimization:** `AntSystem` (`AS`, with Elitist and rank-based AS), `AntColonySystem` (`ACS`) and `MaxMinAntSystem` (`MMAS`) build permutations, selections, integers and partitions step by step, with an optional heuristic. See [Ant colony optimization](algorithms/ant-colony.md).
+- **Hybrids:** `Sequence` runs several algorithms one after another as one run, with one budget, one best solution and one Result. Each stage starts from the previous stage's best solutions, and `shares=` splits the budget. See [Sequence](algorithms/sequence.md).
+- **Memetic runs:** every population algorithm takes `local_search=` (an algorithm such as `HillClimbing()`), `local_search_prob` and `local_search_nfe`. Some new solutions are improved by a short local search and replaced (Lamarckian). See [Memetic runs](algorithms/memetic.md).
+- **Starting solutions:** every algorithm takes `x0`: code arrays, decoded solutions, `Individual` objects or a `Result`. They become the first members of the initial population, and restarts stay random. CMA-ES now rejects an `x0` outside [0, 1] instead of clipping it.
+- **Neighborhoods:** `ypea.neighborhoods` lists, samples and applies the local moves of every variable type, with the tabu attributes of each move. See [Neighborhoods](api/neighborhoods.md).
+- **Experiments:** a setting that is a function (for example an ACO heuristic) is stored by its name, so its stored runs are reused. `Algorithm.params()` now lists `x0` and the memetic settings, so experiment runs stored by earlier versions are not reused and run again.
+- Seeded results of the existing algorithms are unchanged.
+
 ## 0.9.1 (2026-11-29)
 
 - **Docs:** rewritten to be brief: each fact is stated once, algorithm pages show the defaults with real output, and stale outputs and figures are updated for the 0.9.0 defaults. The page on changes from the original toolbox moved to `changes.md`, and the shared rules of JADE, SHADE and L-SHADE moved to the JADE page.

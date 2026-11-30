@@ -61,7 +61,7 @@ class FA(Algorithm):
         check(is_real(self.m, 1), "m must be at least 1")
 
     def initialize(self):
-        self.pop = self.random_population()
+        self.pop = self.initial_population()
         self._alpha = self.alpha
 
     def iterate(self):

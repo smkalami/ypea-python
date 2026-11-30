@@ -120,7 +120,7 @@ class BA(Algorithm):
         return max(1, _round(self.recruited_bee_ratio * self.scout_bee_count))  # at least one bee
 
     def initialize(self):
-        self.pop = self.sort(self.random_population())
+        self.pop = self.sort(self.initial_population())
         self._r = self.dance_radius
 
     def iterate(self):

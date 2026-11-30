@@ -5,8 +5,8 @@ type: software
 authors:
   - family-names: "Kalami Heris"
     given-names: "Mostapha"
-version: 0.9.1
-date-released: 2026-11-29
+version: 0.10.0
+date-released: 2026-11-30
 license: MIT
 repository-code: "https://github.com/smkalami/ypea-python"
 keywords:

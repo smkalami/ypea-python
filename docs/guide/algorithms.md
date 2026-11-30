@@ -35,6 +35,7 @@ Every algorithm accepts these, next to its own settings:
 | `target` | None | stop when a feasible solution at least this good is found |
 | `max_time` | None | stop after this many seconds |
 | `display` | False | print the best value after every iteration |
+| `x0` | None | starting solutions: codes, decoded solutions, `Individual` objects or a `Result`. They become the first members of the initial population (the starting point of a single-solution method, the initial mean of CMA-ES), and the rest is random. Restarts stay random |
 
 Settings are plain attributes. They are checked when the algorithm is made and again when `solve` starts:
 
@@ -47,7 +48,7 @@ print(de)
 ```
 
 ```text
-DE(strategy='DE/rand/1/bin', base_vector='rand', diff_vectors_count=1, crossover_method='bin', crossover_prob=0.5, beta_min=0.5, beta_max=0.5, max_iter=None, pop_size=50, max_nfe=20000, target=None, max_time=None, display=False)
+DE(strategy='DE/rand/1/bin', base_vector='rand', diff_vectors_count=1, crossover_method='bin', crossover_prob=0.5, beta_min=0.5, beta_max=0.5, max_iter=None, pop_size=50, max_nfe=20000, target=None, max_time=None, display=False, x0=None)
 ```
 
 `de.params()` returns them as a dict. For more control over printing than `display`, use the `Print` [callback](callbacks.md).

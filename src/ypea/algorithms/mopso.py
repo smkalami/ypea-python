@@ -140,7 +140,7 @@ class MOPSO(Algorithm):
         check(is_real(self.mutation_rate, 0), "mutation_rate must be nonnegative")
 
     def initialize(self):
-        self.pop = self.random_population()
+        self.pop = self.initial_population()
         self.velocity = np.zeros_like(self.pop.X)
         self.pbest = self.pop.copy()
         self.repository = None

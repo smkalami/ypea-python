@@ -210,6 +210,20 @@ These paper values were tested and not adopted, because they did worse:
 
 The other defaults equal their paper value (CMA-ES, IPOP-CMA-ES, L-SHADE, FA `gamma`), use the standard published values (JADE, SHADE, Nelder-Mead), or keep the original value, because their papers give no general value or have not been checked yet.
 
+### Local search methods
+
+Hill climbing, tabu search, VNS, ILS, GRASP and the ant colony algorithms are new, and their defaults are the values of their sources, except tabu search's step. The evidence below comes from 130 problems: the 119 above plus 11 native problems (QAP, n-Queens, GAP, CVRP, hub location), with 15 runs each. Settings that act only on real or only on discrete variables were compared on those problems only.
+
+| Algorithm | Parameter | Default | Alternative | Evidence (alternative against default) |
+|---|---|---|---|---|
+| TabuSearch | `step` | 0.01 | 0.1 (our first choice, no source) | 0.01 was adopted: 59 wins, 20 ties, 29 losses against 0.1 on the 108 real-valued problems |
+| HillClimbing | `batch` | 10 | 1 | 20 wins, 107 ties, 3 losses, but several times slower when evaluations are cheap, so 1 is advised for expensive objectives only |
+| HillClimbing | `strategy` | "first" | "best" | worse: 10 wins, 73 ties, 47 losses |
+| HillClimbing | `real_moves` | "coordinate" | "gaussian" | even: 34 wins, 37 ties, 37 losses |
+| TabuSearch | `tenure` | (7, 20) | "sqrt", 7 | worse: 12 wins, 92 ties, 26 losses, and 7 wins, 85 ties, 38 losses |
+| TabuSearch | `real_moves` | "coordinate" | "gaussian" | worse: 36 wins, 17 ties, 55 losses |
+| TabuSearch | `candidate_size` | 1000 | 100 | even: 2 wins, 19 ties, 1 loss on the 22 discrete problems |
+
 ## Differences from the papers
 
 Details where ypea departs from an algorithm's paper or leaves an open point settled. The algorithm pages keep only the differences that change results a reader would compare with the paper.

@@ -101,7 +101,7 @@ class _AdaptiveDE(Algorithm):
     # algorithm
 
     def initialize(self):
-        self.pop = self.random_population(self._initial_size())
+        self.pop = self.initial_population(self._initial_size())
         self._archive = np.empty((0, self.dim))
         self._init_memory()
 

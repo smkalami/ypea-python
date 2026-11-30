@@ -128,7 +128,7 @@ class SPEA2(Algorithm):
         else:
             self._crossover = self.crossover or SBX()
             self._mutation = self.mutation or PolynomialMutation()
-        self.pop = self.random_population()
+        self.pop = self.initial_population()
         self.archive, self.fitness = self._select(self.pop)
 
     def _select(self, union):

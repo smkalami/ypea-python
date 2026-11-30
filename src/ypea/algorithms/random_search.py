@@ -27,7 +27,7 @@ class RandomSearch(Algorithm):
         super().__init__(**kwargs)
 
     def initialize(self):
-        self.pop = self.random_population()
+        self.pop = self.initial_population()
 
     def iterate(self):
         # exactly one draw per iteration, rng.random((pop_size, d))

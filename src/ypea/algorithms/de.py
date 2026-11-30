@@ -97,7 +97,7 @@ class DE(Algorithm):
         check(self.pop_size >= need, f"{self.strategy} needs pop_size >= {need}")
 
     def initialize(self):
-        self.pop = self.random_population()
+        self.pop = self.initial_population()
 
     def _beta(self, shape):
         return self.rng.uniform(self.beta_min, self.beta_max, shape)
