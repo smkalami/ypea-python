@@ -5,14 +5,16 @@ build-backend = "hatchling.build"
 [project]
 name = "ypea"
 dynamic = ["version"]
-description = "Yarpiz Evolutionary Algorithms: define an optimization problem once, solve it with any metaheuristic."
+description = "Yarpiz Evolutionary Algorithms: define an optimization problem once, solve it with any of 34 metaheuristics."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Mostapha Kalami Heris" }]
 requires-python = ">=3.12"
 dependencies = ["numpy>=2.0"]
-keywords = ["optimization", "metaheuristics", "evolutionary algorithms", "swarm intelligence"]
+keywords = ["optimization", "metaheuristics", "evolutionary algorithms", "swarm intelligence", "genetic algorithm",
+            "particle swarm optimization", "differential evolution", "CMA-ES", "multi-objective optimization",
+            "ant colony optimization", "tabu search", "benchmark"]
 classifiers = [
     "Programming Language :: Python :: 3",
     "Intended Audience :: Science/Research",
@@ -27,7 +29,10 @@ dev = ["pytest>=8", "ruff>=0.6", "scipy>=1.12"]
 docs = ["mkdocs-material", "mkdocstrings[python]"]
 
 [project.urls]
+Documentation = "https://smkalami.github.io/ypea-python/"
 Source = "https://github.com/smkalami/ypea-python"
+Changelog = "https://smkalami.github.io/ypea-python/changelog/"
+Issues = "https://github.com/smkalami/ypea-python/issues"
 "Original toolbox" = "https://github.com/smkalami/ypea"
 
 [tool.hatch.version]

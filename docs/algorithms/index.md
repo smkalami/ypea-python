@@ -2,7 +2,7 @@
 
 Every algorithm is a class that takes its settings as keyword arguments and has a `solve(problem, seed=None)` method that returns a `Result`. Each page gives the method, every setting with its default, and the references.
 
-Every algorithm also takes the [common settings](../guide/algorithms.md#common-settings): `max_iter`, `pop_size`, `max_nfe`, `target`, `max_time`, `display` and `x0`. `target` has no effect with several objectives. Stopping rules, seeds and advice on choosing an algorithm are in the guide page [Algorithms](../guide/algorithms.md).
+Every algorithm also takes the [common settings](../guide/algorithms.md#common-settings): `max_iter`, `pop_size`, `max_nfe`, `target`, `max_time`, `display`, `x0`, and for population methods `local_search` (see [Memetic runs](memetic.md)). `target` has no effect with several objectives. Stopping rules, seeds and advice on choosing an algorithm are in the guide page [Algorithms](../guide/algorithms.md).
 
 The single-objective pages run the algorithm with its defaults and 20 000 evaluations on the sphere function in 20 dimensions, and show the printed summary. Their figure shows the current solutions on the Rastrigin function in two dimensions (seed 1) after 1, 5, 20 and 50 iterations, with a cross at the global minimum, and the error of the best solution against the evaluations on the right. On a multi-objective page, the example measures the IGD of the front, and the figure shows the front found on ZDT1 with 10 variables after 10 000 evaluations (seed 1), with the true front in gray.
 

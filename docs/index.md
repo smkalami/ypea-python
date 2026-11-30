@@ -1,16 +1,48 @@
 # YPEA for Python
 
-Yarpiz Evolutionary Algorithms (YPEA) is a Python toolbox of metaheuristics. You define an optimization problem once, then solve it with any of 26 algorithms: evolutionary algorithms, swarm intelligence methods, CMA-ES, adaptive differential evolution, multi-objective algorithms, and two reference methods.
+**Define your optimization problem once. Solve it with any of 34 metaheuristics.**
 
-It replaces the [original YPEA toolbox](https://github.com/smkalami/ypea), redesigned, with known defects fixed and each algorithm checked against its paper.
+Yarpiz Evolutionary Algorithms (YPEA) puts genetic algorithms, particle swarms, CMA-ES, L-SHADE, NSGA-II, ant colonies, tabu search and more behind one problem definition and one result. Switching methods is one line, so you can find what works for your problem and compare methods fairly. It replaces the [original YPEA toolbox](https://github.com/smkalami/ypea), redesigned, with known defects fixed and each algorithm checked against its paper.
 
-- **One problem, every algorithm.** All variable types (real, integer, binary, permutation, selection, partition, fixed sum) are encoded in [0, 1], so every algorithm solves every problem.
-- **Built-in constraints.** The objective may return `(f, g)` with `g <= 0`. Deb's feasibility rules are the default, and a penalty method is the alternative.
-- **Reproducible.** The same seed gives the same result. The evaluation budget is never exceeded, and every improvement of the best solution is recorded with its evaluation count.
+## Start here
+
+<div class="grid cards" markdown>
+
+-   **[Getting started](getting-started.md)**
+
+    Install YPEA and solve your first problem in a few minutes.
+
+-   **[User guide](guide/problems.md)**
+
+    Variables, objectives, constraints, several objectives, results and plots.
+
+-   **[Algorithms](algorithms/index.md)**
+
+    All 34 methods, how to choose one, and a run with real output on each page.
+
+-   **[Experiments and statistics](guide/experiments.md)**
+
+    Compare algorithms on many problems with statistical tests and paper-ready tables.
+
+-   **[Benchmarks and test problems](guide/benchmarks.md)**
+
+    Classic functions, CEC 2017 and CEC 2022, TSP, knapsack, QAP, routing and more.
+
+-   **[API reference](api/core.md)**
+
+    Every class and function, with its parameters.
+
+</div>
+
+## Why YPEA
+
+- **Every algorithm solves every problem.** All variable types (real, integer, binary, permutation, selection, partition, fixed sum) are encoded in [0, 1], so all 34 algorithms solve every problem.
+- **Constraints built in.** The objective may return `(f, g)` with `g <= 0`. Deb's feasibility rules are the default, and a penalty method is the alternative.
+- **Results you can trust.** The same seed gives the same result. The evaluation budget is never exceeded, and every improvement of the best solution is recorded with its evaluation count.
 - **Fast when you need it.** Vectorized objectives get the whole population at once, and an executor evaluates solutions in parallel.
 - **Multiple objectives.** NSGA-II, NSGA-III, MOEA/D, MOPSO and SPEA2 keep every non-dominated solution a run finds in `Result.front`.
-- **Benchmarks and test problems.** 26 classic functions with optional shift and rotation, the CEC 2017 and CEC 2022 suites checked against the official C code, and engineering, combinatorial and allocation problems.
-- **Experiments.** Run many algorithms on many problems, resume interrupted studies, and get statistical tests, LaTeX and Markdown tables, figures and an HTML report.
+- **Local search and hybrids.** Hill climbing, tabu search, VNS, ILS and GRASP, ant colonies for discrete problems, algorithms run in sequence, and memetic runs.
+- **Research ready.** Run many algorithms on many problems, resume interrupted studies, and get statistical tests, LaTeX and Markdown tables, figures and an HTML report.
 
 ## Install
 
@@ -72,7 +104,7 @@ flowchart TB
 
 You describe the problem, the algorithm searches codes in [0, 1] without seeing your variable types, and the evaluator decodes the codes, calls your objective, counts the evaluations and keeps the best solution.
 
-Start with [Getting started](getting-started.md), then read the [user guide](guide/problems.md) or pick an [algorithm](algorithms/index.md).
+Next: [Getting started](getting-started.md), then the [user guide](guide/problems.md) or an [algorithm](algorithms/index.md).
 
 ## Citing
 

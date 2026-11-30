@@ -2,12 +2,14 @@
 
 ## Choosing an algorithm
 
-All 26 algorithms, with their settings, defaults and papers, are listed in [Algorithms](../algorithms/index.md). No algorithm wins everywhere, so compare a few on your problem with an [experiment](experiments.md). Good starting points:
+All 34 algorithms, with their settings, defaults and papers, are listed in [Algorithms](../algorithms/index.md). No algorithm wins everywhere, so compare a few on your problem with an [experiment](experiments.md). Good starting points:
 
 - **Continuous, 10 000 evaluations per dimension or more:** L-SHADE and IPOP-CMA-ES, with JADE and SHADE close behind.
 - **Smooth or badly scaled, or a small budget:** CMA-ES. Nelder-Mead for a fast local search on a few variables.
 - **A simple first try:** DE or PSO.
-- **Permutations, selections and binary problems:** GA or SA with `space="native"` (see [Native operators](operators.md)). Every other algorithm also works through the [0, 1] codes.
+- **Tours, assignments and other combinatorial problems:** a local search such as [Tabu Search](../algorithms/tabu-search.md), [ILS](../algorithms/ils.md) or [VNS](../algorithms/vns.md), or [MAX-MIN Ant System](../algorithms/max-min-ant-system.md) with a heuristic. They move through the problem's own moves (swaps, insertions, inversions), and on tours they do far better than population methods on codes.
+- **Permutations, selections and binary problems with a population method:** GA or SA with `space="native"` (see [Native operators](operators.md)). Every other algorithm also works through the [0, 1] codes.
+- **Global search, then refinement:** combine methods with [Sequence](../algorithms/sequence.md), or give a population method a local search with [`local_search=`](../algorithms/memetic.md).
 - **Several objectives:** NSGA-II for two or three, NSGA-III for three or more (see [Multiple objectives](multi-objective.md)).
 - **A baseline:** every method should beat Random Search on the same budget.
 
@@ -36,6 +38,9 @@ Every algorithm accepts these, next to its own settings:
 | `max_time` | None | stop after this many seconds |
 | `display` | False | print the best value after every iteration |
 | `x0` | None | starting solutions: codes, decoded solutions, `Individual` objects or a `Result`. They become the first members of the initial population (the starting point of a single-solution method, the initial mean of CMA-ES), and the rest is random. Restarts stay random |
+| `local_search` | None | an algorithm, for example `HillClimbing()`, that improves some new solutions ([memetic runs](../algorithms/memetic.md)). Population methods only |
+| `local_search_prob` | 0.1 | the share of new solutions improved by `local_search` |
+| `local_search_nfe` | 100 | the most evaluations of one local search run |
 
 Settings are plain attributes. They are checked when the algorithm is made and again when `solve` starts:
 
@@ -48,7 +53,7 @@ print(de)
 ```
 
 ```text
-DE(strategy='DE/rand/1/bin', base_vector='rand', diff_vectors_count=1, crossover_method='bin', crossover_prob=0.5, beta_min=0.5, beta_max=0.5, max_iter=None, pop_size=50, max_nfe=20000, target=None, max_time=None, display=False, x0=None)
+DE(strategy='DE/rand/1/bin', base_vector='rand', diff_vectors_count=1, crossover_method='bin', crossover_prob=0.5, beta_min=0.5, beta_max=0.5, max_iter=None, pop_size=50, max_nfe=20000, target=None, max_time=None, display=False, x0=None, local_search=None, local_search_prob=0.1, local_search_nfe=100)
 ```
 
 `de.params()` returns them as a dict. For more control over printing than `display`, use the `Print` [callback](callbacks.md).

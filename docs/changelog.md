@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.1 (2026-11-30)
+
+- **Docs and project page:** a new README with a table of all 34 algorithms (full names, classes and families) and links to every main docs page, a Start here section on the docs home, and Documentation, Changelog and Issues links on PyPI. The algorithm count, the common settings lists and the advice on choosing an algorithm are updated for 0.10.
+- No code changes.
+
 ## 0.10.0 (2026-11-30)
 
 - **Local search:** `HillClimbing` (`HC`), `TabuSearch` (`TS`), `VNS`, `ILS` (iterated local search, with random or double bridge kicks and four acceptance rules) and `GRASP` (greedy randomized construction from a heuristic, then local search). They suit combinatorial problems, and all but GRASP also handle real variables. See [Hill Climbing](algorithms/hill-climbing.md), [Tabu Search](algorithms/tabu-search.md), [VNS](algorithms/vns.md), [ILS](algorithms/ils.md) and [GRASP](algorithms/grasp.md).
