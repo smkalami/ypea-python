@@ -1,5 +1,6 @@
 """The scripts in examples/ run, and every Python code block of the documentation runs on its own."""
 
+import importlib.util
 import re
 import runpy
 import sys
@@ -48,6 +49,8 @@ def test_example(path, agg, tmp_path, monkeypatch, capsys):
     # sphere_all.py takes algorithm names (the algorithm pages of the docs run every algorithm),
     # the others an output folder
     args = ["PSO", "DE"] if path.stem == "sphere_all" else [str(tmp_path / "out")]
+    if path.parent.name == "applications" and importlib.util.find_spec("matplotlib") is None:
+        args = []  # the applications plot only when given an output folder
     monkeypatch.setattr(sys, "argv", [str(path), *args])
     try:
         runpy.run_path(str(path), run_name="__main__")
