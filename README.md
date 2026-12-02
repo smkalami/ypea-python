@@ -4,6 +4,7 @@
 [![Python](https://img.shields.io/pypi/pyversions/ypea)](https://pypi.org/project/ypea/)
 [![Docs](https://img.shields.io/badge/docs-online-blue)](https://smkalami.github.io/ypea-python/)
 [![CI](https://github.com/smkalami/ypea-python/actions/workflows/ci.yml/badge.svg)](https://github.com/smkalami/ypea-python/actions/workflows/ci.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24744973.svg)](https://doi.org/10.5281/zenodo.24744973)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 **Define your optimization problem once. Solve it with any of 34 metaheuristics.**
@@ -157,7 +158,7 @@ algorithm checked against its paper. Coming from the original? Read the
 
 If YPEA helps your research, please cite it (see `CITATION.cff`):
 
-Mostapha Kalami Heris, YPEA: Yarpiz Evolutionary Algorithms for Python, version 0.11.0, 2026. https://github.com/smkalami/ypea-python
+Mostapha Kalami Heris, YPEA: Yarpiz Evolutionary Algorithms for Python, version 0.11.0, 2026. https://doi.org/10.5281/zenodo.24744973
 
 [Citing](https://smkalami.github.io/ypea-python/citing/) also gives the citation of the original
 toolbox.
