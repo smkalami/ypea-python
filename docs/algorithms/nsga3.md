@@ -29,11 +29,20 @@ import ypea
 from ypea.benchmarks import dtlz2, pareto_front
 from ypea.indicators import igd
 
-problem = ypea.Problem(ypea.Real("x", shape=12), lambda sol: dtlz2(sol.x, m=3), n_obj=3,
-                       vectorized=True, name="dtlz2")
+problem = ypea.Problem(
+    ypea.Real("x", shape=12),
+    lambda sol: dtlz2(sol.x, m=3),
+    n_obj=3,
+    vectorized=True,
+    name="dtlz2",
+)
+
 alg = ypea.NSGAIII(max_nfe=5_000)
 result = alg.solve(problem, seed=1)
-print(len(result.front), igd(result.front.obj_values, pareto_front("dtlz2", 1000, m=3)))
+
+true_front = pareto_front("dtlz2", 1000, m=3)
+score = igd(result.front.obj_values, true_front)
+print(len(result.front), score)
 ```
 
 ```text

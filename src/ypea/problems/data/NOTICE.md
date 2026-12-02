@@ -35,3 +35,13 @@ DEALINGS IN THE SOFTWARE.
 TSPLIB and QAPLIB publish no license or redistribution terms, so their files are not
 included. Use `ypea.problems.read_tsplib` and `ypea.problems.read_qaplib` on files
 downloaded from the libraries.
+
+## port1.txt and portef1.txt
+
+Source: OR-Library, J. E. Beasley, portfolio optimisation, files `port1` and `portef1`
+(https://people.brunel.ac.uk/~mastjjb/jeb/orlib/portinfo.html), unchanged. MIT license, see
+the notice at the top of this file.
+
+T.-J. Chang, N. Meade, J. E. Beasley and Y. M. Sharaiha, "Heuristics for cardinality
+constrained portfolio optimisation", Computers and Operations Research 27, 2000, 1271 to 1302.
+

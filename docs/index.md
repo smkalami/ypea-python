@@ -20,6 +20,10 @@ Yarpiz Evolutionary Algorithms (YPEA) puts genetic algorithms, particle swarms, 
 
     All 34 methods, how to choose one, and a run with real output on each page.
 
+-   **[Applications](applications/index.md)**
+
+    Real problems solved step by step: scheduling, routing, power, control, finance and more.
+
 -   **[Experiments and statistics](guide/experiments.md)**
 
     Compare algorithms on many problems with statistical tests and paper-ready tables.

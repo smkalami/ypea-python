@@ -60,6 +60,21 @@ class Population:
         return f"Population(n={len(self)}, d={self.X.shape[1]})"
 
 
+class Best(Population):
+    """The best solution so far (``alg.best``): a population of one whose ``obj_value``
+    and ``violation`` are numbers, as in ``result.best``."""
+
+    __slots__ = ()
+
+    @property
+    def obj_value(self) -> float:
+        return float(self.F[0, 0])
+
+    @property
+    def violation(self) -> float:
+        return float(self.V[0])
+
+
 @dataclass
 class Individual:
     """One solution: its code, decoded solution, objective value and constraint violation."""

@@ -1,7 +1,8 @@
-"""Test problems: engineering design (constrained), combinatorial (TSP, knapsack, QAP,
+"""Test problems and data sets: engineering design (constrained), combinatorial (TSP, knapsack, QAP,
 n-Queens), allocation and assignment (CVRP, GAP, hub location, transportation), and readers
-for standard instance files."""
+for standard instance files, plus small real data sets."""
 
+from .datasets import port1
 from .engineering import gear_train, pressure_vessel, speed_reducer, spring, three_bar_truss, welded_beam
 from .gap import ORLIB_GAP_OPTIMA, gap, orlib_gap, read_orlib_gap
 from .hub import cab, hub_allocation, hub_location, read_orlib_cab
@@ -33,6 +34,7 @@ __all__ = [
     "mknap1",
     "nqueens",
     "plot_tour",
+    "port1",
     "qap",
     "random_tsp",
     "read_orlib_mknap",

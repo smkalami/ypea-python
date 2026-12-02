@@ -9,12 +9,18 @@ import numpy as np
 import ypea
 
 # objective=None: the solutions are evaluated outside the toolbox
-problem = ypea.Problem(ypea.Real("x", shape=5, lb=-10, ub=10), objective=None, name="outside")
+problem = ypea.Problem(
+    ypea.Real("x", shape=5, lb=-10, ub=10),
+    objective=None,
+    name="outside",
+)
 
 run = ypea.PSO(max_nfe=500).ask_tell(problem, seed=0)
 while not run.done:
     solutions = run.ask()  # decoded solutions, as the objective would get them
-    values = [np.sum(s.x**2) for s in solutions]  # evaluate them anywhere
+    values = []
+    for sol in solutions:
+        values.append(np.sum(sol.x**2))  # evaluate them anywhere
     run.tell(values)  # one value per solution, in the same order
 result = run.result()
 print(result.nfe, result.stop_reason)
@@ -63,12 +69,17 @@ def design(sol):
     return (x - 2) ** 2 + (y - 1) ** 2, x + y - 2
 
 
-problem = ypea.Problem(ypea.Real("x", shape=2, lb=-5, ub=5), objective=None, vectorized=True)
+problem = ypea.Problem(
+    ypea.Real("x", shape=2, lb=-5, ub=5),
+    objective=None,
+    vectorized=True,
+)
 run = ypea.DE(max_nfe=1000, pop_size=20).ask_tell(problem, seed=1)
 while not run.done:
     batch = run.ask()
     run.tell(design(batch))  # arrays for the whole batch
-print(round(run.result().best.obj_value, 3))
+result = run.result()
+print(round(result.best.obj_value, 3))
 ```
 
 ```text
@@ -90,7 +101,11 @@ import ypea
 problem = ypea.Problem(ypea.Real("x", shape=5, lb=-10, ub=10), objective=None)
 run = ypea.GA(max_iter=100, pop_size=20).ask_tell(problem, seed=0)
 for _ in range(5):
-    run.tell([np.sum(s.x**2) for s in run.ask()])
+    solutions = run.ask()
+    values = []
+    for sol in solutions:
+        values.append(np.sum(sol.x**2))
+    run.tell(values)
 result = run.stop("out of lab time")
 print(result.nfe, result.stop_reason)
 ```

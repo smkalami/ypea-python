@@ -30,9 +30,16 @@ print("items packed:", np.flatnonzero(result.best.solution.x))
 print("total weight:", w @ result.best.solution.x)
 
 # a penalty method instead: f - 100 * violation
-penalty = ypea.Problem(ypea.Binary("x", shape=len(v)), knapsack, sense="max",
-                       constraints="penalty", penalty=100, name="knapsack_penalty")
-print("with a penalty:", ga.solve(penalty, seed=1).best.obj_value)
+penalty = ypea.Problem(
+    ypea.Binary("x", shape=len(v)),
+    knapsack,
+    sense="max",
+    constraints="penalty",
+    penalty=100,
+    name="knapsack_penalty",
+)
+result = ga.solve(penalty, seed=1)
+print("with a penalty:", result.best.obj_value)
 
 # the same instance ships with YPEA, with its known optimum of 73
 ready = ypea.problems.small_knapsack()

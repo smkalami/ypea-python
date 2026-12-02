@@ -39,7 +39,7 @@ from .variables import (
     Variable,
 )
 
-__version__ = "0.10.2"
+__version__ = "0.11.0"
 
 __all__ = [
     "Algorithm", "AskTell", "Binary", "BinaryPartition", "BinarySelection", "Comparator", "Experiment", "FixedSum",

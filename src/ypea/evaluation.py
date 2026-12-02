@@ -5,7 +5,7 @@ from __future__ import annotations
 import numpy as np
 
 from .comparison import _equal
-from .population import Population
+from .population import Best, Population
 from .problem import Problem, _scalar, parse_batch, parse_result
 
 
@@ -89,7 +89,7 @@ class Evaluator:
         self.executor = executor
         self.max_archive = max_archive
         self.nfe = 0
-        self.best = None  # Population of length 1 (one objective)
+        self.best = None  # Best, a Population of length 1 (one objective)
         self.best_feasible = None  # Population of length 1 (one objective)
         self.archive = None  # Population (several objectives)
         self._archive_ids = np.zeros(0, dtype=int)  # trace index of each archive member
@@ -203,7 +203,7 @@ class Evaluator:
                 self.trace_f.append(float(F[last]))
                 self.trace_v.append(float(V[last]))
         self._best_keys = (bp, bs)
-        self.best = Population(X[last:last + 1].copy(), F[last:last + 1, None].copy(), V[last:last + 1].copy())
+        self.best = Best(X[last:last + 1].copy(), F[last:last + 1, None].copy(), V[last:last + 1].copy())
         if (self.target is not None and self.stop_reason is None
                 and self.cmp.reached(self.best.F, self.best.V, self.target)[0]):
             self.stop_reason = "target"
@@ -225,7 +225,7 @@ class Evaluator:
                 self.feasible_trace_f.append(float(F[last]))
         if last is not None:
             self._feasible_key = bf
-            self.best_feasible = Population(X[last:last + 1].copy(), F[last:last + 1, None].copy(),
+            self.best_feasible = Best(X[last:last + 1].copy(), F[last:last + 1, None].copy(),
                                             V[last:last + 1].copy())
 
     def _dominates(self, F1, V1, F2, V2):

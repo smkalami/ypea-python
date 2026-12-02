@@ -82,7 +82,10 @@ This example minimizes the sum of squares of 10 variables (the sphere function, 
 import numpy as np
 import ypea
 
-problem = ypea.Problem(ypea.Real("x", shape=10, lb=-5, ub=5), lambda sol: np.sum(sol.x**2))
+problem = ypea.Problem(
+    ypea.Real("x", shape=10, lb=-5, ub=5),
+    lambda sol: np.sum(sol.x**2),
+)
 result = ypea.PSO(max_nfe=50_000, target=1e-6).solve(problem, seed=1)
 print(result.stop_reason, result.nfe, result.best.obj_value)
 ```
@@ -107,8 +110,12 @@ Algorithms pickle with their settings only, so they are cheap to send to worker 
 import numpy as np
 import ypea
 
-problem = ypea.Problem(ypea.Real("x", shape=10, lb=-5, ub=5), lambda sol: np.sum(sol.x**2))
-result = ypea.DE(max_nfe=5_000).solve(problem, seed=ypea.StudioRng(123))
+problem = ypea.Problem(
+    ypea.Real("x", shape=10, lb=-5, ub=5),
+    lambda sol: np.sum(sol.x**2),
+)
+rng = ypea.StudioRng(123)
+result = ypea.DE(max_nfe=5_000).solve(problem, seed=rng)
 print(result.best.obj_value)
 ```
 

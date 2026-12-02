@@ -15,8 +15,9 @@ import numpy as np
 import ypea
 
 problem = ypea.problems.random_tsp(50, seed=2)
-d = problem.objective.distances
-heuristic = {"tour": 1 / (d + np.eye(len(d)))}  # the diagonal is never used
+distances = problem.objective.distances
+n = len(distances)
+heuristic = {"tour": 1 / (distances + np.eye(n))}  # the diagonal is never used
 
 alg = ypea.AntSystem(heuristic=heuristic, max_nfe=50_000)
 result = alg.solve(problem, seed=1)

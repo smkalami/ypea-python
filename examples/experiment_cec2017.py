@@ -17,12 +17,26 @@ from pathlib import Path
 import ypea
 from ypea.experiment import Experiment
 
-out = Path(sys.argv[1] if len(sys.argv) > 1 else "results/experiment_cec2017")
+if len(sys.argv) > 1:
+    out = Path(sys.argv[1])
+else:
+    out = Path("results/experiment_cec2017")
 
 problems = ypea.benchmarks.cec2017(10, functions=[1, 5, 11, 21])
-algorithms = {"DE": ypea.DE(), "PSO": ypea.PSO(), "L-SHADE": ypea.LSHADE()}
+algorithms = {
+    "DE": ypea.DE(),
+    "PSO": ypea.PSO(),
+    "L-SHADE": ypea.LSHADE(),
+}
 
-exp = Experiment(algorithms, problems, runs=3, max_nfe=3_000, seed=2026, output=out)
+exp = Experiment(
+    algorithms,
+    problems,
+    runs=3,
+    max_nfe=3_000,
+    seed=2026,
+    output=out,
+)
 exp.run()  # runs already in the output folder are skipped
 
 report = exp.report()  # or later: ypea.Report.load(out)
@@ -31,7 +45,11 @@ report.zero_below = 1e-8  # the CEC rule: errors below 1e-8 count as 0
 table = report.table(stat="mean", baseline="L-SHADE")
 print(table.to_markdown())
 table.to_csv(out / "table.csv")
-table.to_latex(out / "table.tex", caption="Mean error on CEC 2017, D = 10", label="tab:cec2017")
+table.to_latex(
+    out / "table.tex",
+    caption="Mean error on CEC 2017, D = 10",
+    label="tab:cec2017",
+)
 table.to_markdown(out / "table.md")
 
 try:

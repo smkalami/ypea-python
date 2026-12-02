@@ -30,7 +30,9 @@ Call a function directly, for example inside your own objective. Here Rastrigin 
 import numpy as np
 import ypea
 
-print(ypea.benchmarks.rastrigin(np.zeros(5)), ypea.benchmarks.ackley(np.ones((3, 5))))
+point = np.zeros(5)
+batch = np.ones((3, 5))
+print(ypea.benchmarks.rastrigin(point), ypea.benchmarks.ackley(batch))
 ```
 
 ```text
@@ -64,7 +66,8 @@ import ypea
 
 problem = ypea.benchmarks.problem("rastrigin", 10, shift=True, rotate=True, seed=3)
 print(problem.name)
-print(problem.objective(ypea.Solution(x=problem.info["x_opt"])))  # the value at the optimum
+optimum = ypea.Solution(x=problem.info["x_opt"])  # the moved optimum
+print(problem.objective(optimum))
 ```
 
 ```text
@@ -111,7 +114,10 @@ The example prints the optima of the first four functions in 20 dimensions:
 import ypea
 
 problems = ypea.benchmarks.cec2022(20)
-print([p.optimum for p in problems][:4])
+optima = []
+for p in problems[:4]:
+    optima.append(p.optimum)
+print(optima)
 ```
 
 ```text

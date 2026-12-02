@@ -87,6 +87,21 @@ nav:
       - Experiments and statistics: guide/experiments.md
       - Native operators: guide/operators.md
       - Tuning: tuning.md
+  - Applications:
+      - Overview: applications/index.md
+      - Job shop scheduling: applications/job-shop.md
+      - Project scheduling: applications/project-scheduling.md
+      - Graph coloring: applications/graph-coloring.md
+      - Economic dispatch: applications/economic-dispatch.md
+      - PID controller tuning: applications/pid-tuning.md
+      - Portfolio selection: applications/portfolio.md
+      - Antenna array design: applications/antenna-array.md
+      - Traveling salesman problem: applications/tsp.md
+      - Vehicle routing with time windows: applications/vrptw.md
+      - Inventory control: applications/inventory.md
+      - Supply chain network design: applications/supply-chain.md
+      - Water network design: applications/water-network.md
+      - System identification: applications/system-identification.md
   - Algorithms:
       - Overview: algorithms/index.md
       - ABC: algorithms/abc.md

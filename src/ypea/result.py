@@ -54,8 +54,13 @@ class History:
         return out
 
     def front_at(self, nfe) -> np.ndarray:
-        """Several objectives: a boolean mask of the trace entries that formed the front
-        after ``nfe`` evaluations. ``trace_obj_value[mask]`` are their objective values."""
+        """Several objectives: the objective values of the front after ``nfe`` evaluations,
+        shape (k, n_obj)."""
+        return self.trace_obj_value[self.front_mask(nfe)]
+
+    def front_mask(self, nfe) -> np.ndarray:
+        """Several objectives: a boolean mask of the trace entries that formed the front after
+        ``nfe`` evaluations, for example ``trace_violation[mask]``."""
         if self.trace_removed_nfe is None:
             raise ValueError("front_at needs a multi-objective run")
         gone = self.trace_removed_nfe

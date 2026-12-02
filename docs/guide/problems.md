@@ -163,8 +163,12 @@ import numpy as np
 import ypea
 
 codes = np.array([[0.7, 0.1, 0.4, 0.9, 0.2]])  # one solution, five codes
-print(ypea.FixedSum("w", shape=5, target=1).decode(codes).round(3))
-x = ypea.FixedSum("x", shape=(2, 3), target=[5, 10], axis=1).sample(np.random.default_rng(1))
+weights = ypea.FixedSum("w", shape=5, target=1)
+print(weights.decode(codes).round(3))
+
+rows = ypea.FixedSum("x", shape=(2, 3), target=[5, 10], axis=1)
+rng = np.random.default_rng(1)
+x = rows.sample(rng)
 print(x.round(2), x.sum(axis=1))
 ```
 
@@ -206,20 +210,22 @@ def f(sol):
     return x * y - z**3 - 2 * x - 5 * y + 3 * (x + y) * z**2
 
 
-problem = ypea.Problem(
-    [ypea.Real("x", lb=-2, ub=5), ypea.Real("y", lb=-1, ub=1), ypea.Real("z", lb=3, ub=10)],
-    f,
-    sense="max",
-)
+variables = [
+    ypea.Real("x", lb=-2, ub=5),
+    ypea.Real("y", lb=-1, ub=1),
+    ypea.Real("z", lb=3, ub=10),
+]
+
+problem = ypea.Problem(variables, f, sense="max")
 result = ypea.DE(max_iter=200, pop_size=20).solve(problem, seed=1)
 print(result.best.obj_value, result.best.solution)
 ```
 
 ```text
-790.0 Solution(x=np.float64(5.0), y=np.float64(1.0), z=np.float64(10.0))
+790.0 Solution(x=5.0, y=1.0, z=10.0)
 ```
 
-The best value, 790, lies at the upper bounds of all three variables. NumPy prints the scalars as `np.float64(...)`, but they act as plain numbers. The full script is `examples/max_problem.py`.
+The best value, 790, lies at the upper bounds of all three variables. The full script is `examples/max_problem.py`.
 
 ## Decoding and encoding solutions
 
@@ -228,10 +234,12 @@ The best value, 790, lies at the upper bounds of all three variables. NumPy prin
 ```python
 import ypea
 
-problem = ypea.Problem(
-    [ypea.Permutation("tour", n=4), ypea.Integer("k", lb=0, ub=9)],
-    lambda sol: 0.0,
-)
+variables = [
+    ypea.Permutation("tour", n=4),
+    ypea.Integer("k", lb=0, ub=9),
+]
+
+problem = ypea.Problem(variables, lambda sol: 0.0)
 code = problem.encode({"tour": [2, 0, 3, 1], "k": 7})
 print(code.round(3))
 print(problem.decode_one(code))
@@ -239,7 +247,7 @@ print(problem.decode_one(code))
 
 ```text
 [0.375 0.875 0.125 0.625 0.75 ]
-Solution(tour=array([2, 0, 3, 1]), k=np.int64(7))
+Solution(tour=array([2, 0, 3, 1]), k=7)
 ```
 
 The first four codes hold the tour and the last one holds `k`. Decoding them gives back the same solution.

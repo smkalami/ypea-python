@@ -12,7 +12,12 @@ import ypea
 
 problem = ypea.benchmarks.problem("rastrigin", 10)
 
-alg = ypea.Sequence([ypea.DE(), ypea.CMAES()], shares=[0.7, 0.3], max_nfe=50_000)
+stages = [
+    ypea.DE(),
+    ypea.CMAES(),
+]
+
+alg = ypea.Sequence(stages, shares=[0.7, 0.3], max_nfe=50_000)
 result = alg.solve(problem, seed=1)
 print(result.summary())
 for stage in result.extra["stages"]:

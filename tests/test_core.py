@@ -169,3 +169,16 @@ def test_result_to_dict_is_json_ready(sphere10):
     assert d["best"]["obj_value"] == r.best.obj_value and len(d["trace"]["nfe"]) == len(r.history.trace_nfe)
     p = ypea.Problem(ypea.Real("x"), lambda s: float(s.x), info={"x_opt": [0.0]})
     assert p.info["x_opt"] == [0.0]
+
+
+def test_alg_best_values_are_numbers_and_solutions_print_plainly():
+    problem = ypea.Problem([ypea.Real("x", lb=-1, ub=1), ypea.Integer("k", lb=0, ub=9)], lambda s: s.x**2 + s.k)
+    seen = []
+
+    def record(alg):
+        seen.append((alg.best.obj_value, alg.best.violation))
+
+    result = ypea.DE(max_iter=5, pop_size=10).solve(problem, seed=1, callbacks=[record])
+    assert all(type(f) is float and type(v) is float for f, v in seen)
+    assert seen[-1][0] == result.best.obj_value
+    assert "np." not in repr(result.best.solution)

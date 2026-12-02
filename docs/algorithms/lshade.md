@@ -11,8 +11,12 @@ The rules it shares with JADE and SHADE are on the [JADE](jade.md#rules-shared-w
 ```python
 import ypea
 
-problem = ypea.Problem(ypea.Real("x", shape=20, lb=-10, ub=10),
-                       lambda sol: ypea.benchmarks.sphere(sol.x), vectorized=True, name="sphere")
+problem = ypea.Problem(
+    ypea.Real("x", shape=20, lb=-10, ub=10),
+    lambda sol: ypea.benchmarks.sphere(sol.x),
+    vectorized=True,
+    name="sphere",
+)
 
 alg = ypea.LSHADE(max_nfe=20_000)
 result = alg.solve(problem, seed=1)

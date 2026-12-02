@@ -11,11 +11,20 @@ import ypea
 from ypea.benchmarks import pareto_front, zdt1
 from ypea.indicators import igd
 
-problem = ypea.Problem(ypea.Real("x", shape=30, lb=0, ub=1), lambda sol: zdt1(sol.x),
-                       vectorized=True, n_obj=2, name="zdt1")
+problem = ypea.Problem(
+    ypea.Real("x", shape=30, lb=0, ub=1),
+    lambda sol: zdt1(sol.x),
+    vectorized=True,
+    n_obj=2,
+    name="zdt1",
+)
 
-result = ypea.MOEAD(max_nfe=10_000).solve(problem, seed=1)
-print(len(result.front), igd(result.front.obj_values, pareto_front("zdt1", 500)))
+alg = ypea.MOEAD(max_nfe=10_000)
+result = alg.solve(problem, seed=1)
+
+true_front = pareto_front("zdt1", 500)
+score = igd(result.front.obj_values, true_front)
+print(len(result.front), score)
 ```
 
 ```text

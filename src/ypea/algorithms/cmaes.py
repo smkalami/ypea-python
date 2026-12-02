@@ -114,7 +114,8 @@ class CMAES(Algorithm):
         delta = (1 - hsig) * cc * (2 - cc)
         self.C = ((1 - self.c1 - self.cmu + self.c1 * delta) * self.C
                   + self.c1 * np.outer(self.pc, self.pc) + self.cmu * rank_mu)
-        self.sigma *= np.exp((cs / self.damps) * (ps_norm / self.chi_n - 1))
+        # a huge step norm only caps sigma at 1 below: clip the exponent so exp cannot overflow
+        self.sigma *= np.exp(min((cs / self.damps) * (ps_norm / self.chi_n - 1), 700.0))
         self.sigma = min(self.sigma, 1.0)  # the whole search space is [0, 1]
 
         self.C = (self.C + self.C.T) / 2

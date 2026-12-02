@@ -77,9 +77,16 @@ def rastrigin(sol):
 
 problem = ypea.Problem(ypea.Real("x", shape=10, lb=-5.12, ub=5.12), rastrigin)
 
-for alg in (ypea.PSO(max_nfe=10_000), ypea.GA(max_nfe=10_000), ypea.LSHADE(max_nfe=10_000), ypea.IPOPCMAES(max_nfe=10_000)):
-    r = alg.solve(problem, seed=1)
-    print(f"{alg.short_name:12s} {r.best.obj_value:10.4g}")
+algorithms = [
+    ypea.PSO(max_nfe=10_000),
+    ypea.GA(max_nfe=10_000),
+    ypea.LSHADE(max_nfe=10_000),
+    ypea.IPOPCMAES(max_nfe=10_000),
+]
+
+for alg in algorithms:
+    result = alg.solve(problem, seed=1)
+    print(f"{alg.short_name:12s} {result.best.obj_value:10.4g}")
 ```
 
 ```text

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.11.0 (2026-12-02)
+
+- **New: Applications.** Worked examples of real problems, each with the model, the code, results of a few suitable algorithms against the best known value, and figures. The first are [job shop scheduling](applications/job-shop.md) (ft06 and ft10), [project scheduling](applications/project-scheduling.md) (PSPLIB j60), [economic dispatch](applications/economic-dispatch.md) (6 and 13 units), [graph coloring](applications/graph-coloring.md) (DIMACS queen graphs), [PID controller tuning](applications/pid-tuning.md), [portfolio selection](applications/portfolio.md), [antenna array design](applications/antenna-array.md) (a thinned 100-element array), [traveling salesman problem](applications/tsp.md) (TSPLIB eil51 and st70), [vehicle routing with time windows](applications/vrptw.md) (Solomon C101), [inventory control](applications/inventory.md) (a warehouse and four shops, by simulation), [supply chain network design](applications/supply-chain.md), [water network design](applications/water-network.md) (two-loop and Hanoi networks) and [system identification](applications/system-identification.md) (choosing the terms of a nonlinear model). Scripts in `examples/applications/`.
+- **New:** `ypea.problems.port1()`, the Hang Seng portfolio data of OR-Library with its efficient frontier.
+- **Changed:** `alg.best.obj_value` and the new `alg.best.violation` are plain numbers, as in `result.best`, so callbacks no longer need `[0]`. Code that used `alg.best.obj_value[0]` must drop the `[0]`.
+- **Changed:** `history.front_at(nfe)` returns the objective values of the front after `nfe` evaluations. The boolean mask it returned before is now `history.front_mask(nfe)`.
+- `TuneResult.summary()` shows the best setting and the runs used out of the budget, with the reason when a few runs stay unused. `TuneResult.budget` keeps the budget.
+- **Fix:** CMA-ES and IPOP-CMA-ES no longer print an overflow warning when a very large step makes the step size jump (it is capped at the size of the search space anyway). Seeded results are unchanged.
+- Printed solutions show plain numbers, `Solution(x=5.0, k=7)` instead of `Solution(x=np.float64(5.0), k=np.int64(7))`.
+
 ## 0.10.2 (2026-11-30)
 
 - **Docs:** every code example now runs on its own when copied, and every printed output comes from a real run (the tuning, experiments and VNS pages showed outdated values). Examples say what they show, and terms are explained where they first appear.

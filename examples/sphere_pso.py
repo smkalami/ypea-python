@@ -18,7 +18,16 @@ problem = ypea.Problem(
 )
 
 # constant inertia 0.5 and no velocity limit
-pso = ypea.PSO(max_iter=100, pop_size=100, w=0.5, wdamp=1, c1=1, c2=2, w_final=None, max_velocity=None)
+pso = ypea.PSO(
+    max_iter=100,
+    pop_size=100,
+    w=0.5,
+    wdamp=1,
+    c1=1,
+    c2=2,
+    w_final=None,
+    max_velocity=None,
+)
 result = pso.solve(problem, seed=1)
 
 print(result.summary())
@@ -35,7 +44,10 @@ try:
 except ImportError:
     sys.exit(0)
 
-out = Path(sys.argv[1] if len(sys.argv) > 1 else "results/sphere_pso")
+if len(sys.argv) > 1:
+    out = Path(sys.argv[1])
+else:
+    out = Path("results/sphere_pso")
 out.mkdir(parents=True, exist_ok=True)
 ax = ypea.plot.convergence(result, result2, labels=["PSO", "PSO with constriction"])
 ax.set_title(f"Results of {pso.full_name}")

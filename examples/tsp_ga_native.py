@@ -28,4 +28,5 @@ print(f"GA with OX and inversion only:   {custom.best.obj_value:8.2f}")
 
 # SA can use the native moves too
 sa = ypea.SA(max_nfe=20_000, initial_temp=50, final_temp=0.1, space="native")
-print(f"SA with native moves:            {sa.solve(problem, seed=1).best.obj_value:8.2f}")
+by_sa = sa.solve(problem, seed=1)
+print(f"SA with native moves:            {by_sa.best.obj_value:8.2f}")

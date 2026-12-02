@@ -16,6 +16,11 @@ class Solution(SimpleNamespace):
     def __getitem__(self, key):
         return getattr(self, key)
 
+    def __repr__(self):
+        # NumPy scalars print as plain numbers: x=5.0, not x=np.float64(5.0)
+        items = (f"{k}={(v.item() if isinstance(v, np.generic) else v)!r}" for k, v in vars(self).items())
+        return f"Solution({', '.join(items)})"
+
 
 class Problem:
     """An optimization problem.

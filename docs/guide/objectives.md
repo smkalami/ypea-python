@@ -115,9 +115,15 @@ def knapsack(sol):
     return v @ sol.x, w @ sol.x - 20  # total value, and total weight at most 20
 
 
-penalized = ypea.Problem(ypea.Binary("x", shape=20), knapsack, sense="max",
-                         constraints="penalty", penalty=100)
-print(ypea.DE(max_nfe=10_000).solve(penalized, seed=1).best.obj_value)
+penalized = ypea.Problem(
+    ypea.Binary("x", shape=20),
+    knapsack,
+    sense="max",
+    constraints="penalty",
+    penalty=100,
+)
+result = ypea.DE(max_nfe=10_000).solve(penalized, seed=1)
+print(result.best.obj_value)
 ```
 
 ```text
@@ -149,8 +155,14 @@ def knapsack_batch(sol):
     return x @ v, x @ w - 20
 
 
-problem = ypea.Problem(ypea.Binary("x", shape=20), knapsack_batch, sense="max", vectorized=True)
-print(ypea.DE(max_nfe=10_000).solve(problem, seed=1).best.obj_value)
+problem = ypea.Problem(
+    ypea.Binary("x", shape=20),
+    knapsack_batch,
+    sense="max",
+    vectorized=True,
+)
+result = ypea.DE(max_nfe=10_000).solve(problem, seed=1)
+print(result.best.obj_value)
 ```
 
 ```text

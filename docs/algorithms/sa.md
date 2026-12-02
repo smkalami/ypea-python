@@ -9,8 +9,12 @@ A method that sometimes accepts worse solutions, less often as the temperature f
 ```python
 import ypea
 
-problem = ypea.Problem(ypea.Real("x", shape=20, lb=-10, ub=10),
-                       lambda sol: ypea.benchmarks.sphere(sol.x), vectorized=True, name="sphere")
+problem = ypea.Problem(
+    ypea.Real("x", shape=20, lb=-10, ub=10),
+    lambda sol: ypea.benchmarks.sphere(sol.x),
+    vectorized=True,
+    name="sphere",
+)
 
 alg = ypea.SA(max_nfe=20_000)
 result = alg.solve(problem, seed=1)

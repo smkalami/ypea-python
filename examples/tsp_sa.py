@@ -16,12 +16,16 @@ import numpy as np
 import ypea
 
 # the cities: 30 points on a circle, in a random order
-n, radius = 30, 40.0
+n = 30
+radius = 40.0
 rng = np.random.default_rng(0)
 angle = 2 * np.pi * rng.permutation(n) / n
 x = 50 + radius * np.cos(angle)
 y = 50 + radius * np.sin(angle)
-d = np.hypot(x[:, None] - x[None, :], y[:, None] - y[None, :])  # distance matrix
+# the distance matrix: d[i, j] is the distance from city i to city j
+dx = x[:, None] - x[None, :]
+dy = y[:, None] - y[None, :]
+d = np.hypot(dx, dy)
 
 
 def tour_length(sol):
@@ -34,9 +38,15 @@ optimum = 2 * n * radius * np.sin(np.pi / n)  # the perimeter of the regular pol
 
 # the run stops when it finds the optimal tour
 sa = ypea.SA(
-    max_iter=100, pop_size=5, max_sub_iter=10, move_count=15,
-    mutation_rate=1 / problem.code_size, mutation_step_size=0.5, mutation_step_size_damp=1,
-    initial_temp=10_000, final_temp=1,
+    max_iter=100,
+    pop_size=5,
+    max_sub_iter=10,
+    move_count=15,
+    mutation_rate=1 / problem.code_size,
+    mutation_step_size=0.5,
+    mutation_step_size_damp=1,
+    initial_temp=10_000,
+    final_temp=1,
     target=optimum * (1 + 1e-9),  # a small tolerance for rounding in the sum of distances
 )
 result = sa.solve(problem, seed=1)
@@ -54,10 +64,14 @@ try:
 except ImportError:
     sys.exit(0)
 
-out = Path(sys.argv[1] if len(sys.argv) > 1 else "results/tsp_sa")
+if len(sys.argv) > 1:
+    out = Path(sys.argv[1])
+else:
+    out = Path("results/tsp_sa")
 out.mkdir(parents=True, exist_ok=True)
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10, 4.5), layout="constrained")
-tour = np.append(result.best.solution.tour, result.best.solution.tour[0])
+best_tour = result.best.solution.tour
+tour = np.append(best_tour, best_tour[0])  # back to the first city
 ax1.plot(x[tour], y[tour], "-o", markersize=4)
 ax1.set_aspect("equal")
 ax1.set_title(f"Best tour, length {result.best.obj_value:.2f}")

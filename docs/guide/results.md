@@ -72,8 +72,11 @@ problem = ypea.benchmarks.problem("rastrigin", 10)
 result = ypea.LSHADE(max_nfe=20_000).solve(problem, seed=1, keep_evaluations=True)
 ev = result.evaluations
 print(len(ev), ev.nfe[:3], ev.obj_values.shape, ev.positions.shape)
-good = ev[ev.feasible & (ev.obj_values < 1)]       # filter like an array
-first = good[np.argsort(good.nfe)][:1]              # sort by any field
+
+mask = ev.feasible & (ev.obj_values < 1)
+good = ev[mask]  # filter like an array
+order = np.argsort(good.nfe)
+first = good[order][:1]  # sort by any field
 print(first.nfe, first.obj_values.round(3))
 ```
 
@@ -109,7 +112,10 @@ import ypea
 
 problem = ypea.benchmarks.problem("rastrigin", 10)
 result = ypea.LSHADE(max_nfe=20_000).solve(problem, seed=1)
-print(result.history.at_nfe([100, 1_000, 10_000, 20_000]).round(3))
+
+checkpoints = [100, 1_000, 10_000, 20_000]
+values = result.history.at_nfe(checkpoints)
+print(values.round(3))
 ```
 
 ```text
@@ -139,7 +145,16 @@ with open("result.json", "w") as f:
 import ypea
 
 problem = ypea.benchmarks.problem("rastrigin", 10)
-results = [alg.solve(problem, seed=1) for alg in (ypea.DE(max_nfe=20_000), ypea.PSO(max_nfe=20_000))]
+
+algorithms = [
+    ypea.DE(max_nfe=20_000),
+    ypea.PSO(max_nfe=20_000),
+]
+
+results = []
+for alg in algorithms:
+    results.append(alg.solve(problem, seed=1))
+
 ax = ypea.plot.convergence(*results, error=True)
 ax.set_title("Rastrigin, 10 dimensions")
 ax.figure.savefig("convergence.png", dpi=150)

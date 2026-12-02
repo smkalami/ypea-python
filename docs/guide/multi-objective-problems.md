@@ -109,8 +109,13 @@ from ypea.benchmarks import pareto_front
 
 front = pareto_front("dtlz2", 1000, m=3)
 points = 1.05 * pareto_front("dtlz2", 28, m=3)
-print(round(ind.igd(points, front), 4), round(ind.gd(points, front), 4))
-print(round(ind.hypervolume(points, [1.1, 1.1, 1.1]), 4), round(ind.spacing(points), 4))
+
+igd = ind.igd(points, front)
+gd = ind.gd(points, front)
+hv = ind.hypervolume(points, [1.1, 1.1, 1.1])
+spacing = ind.spacing(points)
+print(round(igd, 4), round(gd, 4))
+print(round(hv, 4), round(spacing, 4))
 ```
 
 ```text

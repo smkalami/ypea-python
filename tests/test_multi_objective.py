@@ -249,7 +249,8 @@ def test_random_search_front_end_to_end():
     assert np.allclose(r.front[0].solution.x, r.front.solutions[0].x) and r.front.feasible.all()
     h = r.history
     assert h.archive_size[-1] == len(r.front) and np.isnan(h.best_obj_value).all()
-    assert h.front_at(500).sum() == len(r.front)
+    assert h.front_mask(500).sum() == len(r.front)
+    assert np.array_equal(np.sort(h.front_at(500), axis=0), np.sort(r.front.obj_values, axis=0))
     with pytest.raises(ValueError, match="front_at"):
         h.at_nfe([100])
     d = r.to_dict()

@@ -17,7 +17,9 @@ import ypea
 
 problem = ypea.problems.random_tsp(50, seed=2)
 
-two_opt = ypea.HillClimbing(moves={ypea.Permutation: ("inversion",)}, restart=False)
+moves = {ypea.Permutation: ("inversion",)}
+two_opt = ypea.HillClimbing(moves=moves, restart=False)
+
 alg = ypea.GA(local_search=two_opt, local_search_nfe=500, max_nfe=50_000)
 result = alg.solve(problem, seed=1)
 print(result.summary())

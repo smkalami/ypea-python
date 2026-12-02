@@ -53,14 +53,19 @@ for axis in (None, 1, 0):
     value = var.sample(rng)
     print(f"{var!r}, axis={axis}")
     print(value.round(3))
-    print("sums:", value.sum() if axis is None else value.sum(axis=axis).round(6), "\n")
+    if axis is None:
+        sums = value.sum()
+    else:
+        sums = value.sum(axis=axis).round(6)
+    print("sums:", sums, "\n")
 
 # several variables in one problem: the decoded solution has one attribute per variable
-problem = ypea.Problem(
-    [ypea.Integer("a", shape=3, lb=1, ub=6), ypea.Real("x", shape=3, lb=-2, ub=2),
-     ypea.Integer("m", lb=0, ub=10)],
-    lambda sol: 0.0,
-)
+variables = [
+    ypea.Integer("a", shape=3, lb=1, ub=6),
+    ypea.Real("x", shape=3, lb=-2, ub=2),
+    ypea.Integer("m", lb=0, ub=10),
+]
+problem = ypea.Problem(variables, lambda sol: 0.0)
 codes = rng.random((1, problem.code_size))
 sol = problem.decode(codes)[0]
 print("decoded solution:", sol)

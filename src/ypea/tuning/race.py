@@ -36,7 +36,9 @@ class TuneResult:
     elites : the surviving settings of the last race, best first
     history : one dict per iteration (new and total settings, instances, runs used,
         survivors, elites and their mean ranks)
-    runs : runs used in total (at most the budget)
+    runs : runs used in total, at most the budget. A race step runs every remaining
+        setting on one more instance, so a few runs too few for a whole step stay unused.
+    budget : the budget given to ``tune``
     fixed : the settings that were not tuned
     max_nfe_per_run : the evaluation budget of each tuning run
     """
@@ -48,6 +50,18 @@ class TuneResult:
     runs: int
     fixed: dict = field(default_factory=dict)
     max_nfe_per_run: int | None = None
+    budget: int | None = None
+
+    def summary(self) -> str:
+        """The best setting and the runs used, as readable text."""
+        lines = [f"Tuning {self.algorithm_class.__name__}", f"  best setting: {self.best}"]
+        if self.budget is None:
+            lines.append(f"  runs used: {self.runs}")
+        else:
+            lines.append(f"  runs used: {self.runs} of {self.budget}")
+            if self.runs < self.budget:
+                lines.append("  (the rest is too few for one more race step, which runs every remaining setting once)")
+        return "\n".join(lines)
 
     def algorithm(self, **overrides):
         """The tuned algorithm: ``algorithm_class(**fixed, **best, **overrides)``. Give it
@@ -58,7 +72,7 @@ class TuneResult:
         return _plain({
             "algorithm": f"{self.algorithm_class.__module__}.{self.algorithm_class.__qualname__}",
             "best": self.best, "elites": self.elites, "history": self.history, "runs": self.runs,
-            "fixed": self.fixed, "max_nfe_per_run": self.max_nfe_per_run,
+            "fixed": self.fixed, "max_nfe_per_run": self.max_nfe_per_run, "budget": self.budget,
         })
 
 
@@ -217,7 +231,7 @@ def tune(algorithm_class, problems, budget, space=None, max_nfe_per_run=10_000, 
     if not elites:
         raise ValueError("the budget allowed no complete race")
     res = TuneResult(algorithm_class, dict(configs[elites[0]]), [dict(configs[e]) for e in elites], history,
-                     used, fixed, max_nfe_per_run)
+                     used, fixed, max_nfe_per_run, budget)
     if output is not None:
         store.write_json(Path(output) / "tune.json", res.to_dict())
     return res

@@ -18,8 +18,9 @@ problem = ypea.problems.random_tsp(50, seed=2)
 
 
 def inverse_distance(problem):
-    d = problem.objective.distances
-    return {"tour": 1 / (d + np.eye(len(d)))}  # the diagonal is never used
+    distances = problem.objective.distances
+    n = len(distances)
+    return {"tour": 1 / (distances + np.eye(n))}  # the diagonal is never used
 
 
 alg = ypea.GRASP(heuristic=inverse_distance, max_nfe=50_000)

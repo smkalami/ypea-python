@@ -2,13 +2,13 @@
 
 To cite YPEA for Python, use the `CITATION.cff` file of the repository (GitHub shows it as "Cite this repository"):
 
-> Mostapha Kalami Heris, YPEA: Yarpiz Evolutionary Algorithms for Python, version 0.10.2, 2026. https://github.com/smkalami/ypea-python
+> Mostapha Kalami Heris, YPEA: Yarpiz Evolutionary Algorithms for Python, version 0.11.0, 2026. https://github.com/smkalami/ypea-python
 
 ```text
 @software{kalami_heris_ypea_python,
   author  = {Kalami Heris, Mostapha},
   title   = {{YPEA}: Yarpiz Evolutionary Algorithms for Python},
-  version = {0.10.2},
+  version = {0.11.0},
   year    = {2026},
   url     = {https://github.com/smkalami/ypea-python},
   license = {MIT}

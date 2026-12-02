@@ -95,6 +95,7 @@ def test_tune_keeps_the_good_region(toy_result):
     first = r.history[0]
     assert first["survivors"] < first["settings"]  # the race eliminated settings
     assert r.best["crossover_prob"] < 0.3
+    assert r.budget == TOY_ARGS["budget"] and f"runs used: {r.runs} of {r.budget}" in r.summary()
     assert all(e["crossover_prob"] < 0.35 for e in r.elites)
     assert r.runs <= TOY_ARGS["budget"] and r.runs == sum(h["runs"] for h in r.history)
     alg = r.algorithm(max_nfe=500)

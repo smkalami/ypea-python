@@ -17,6 +17,7 @@ can find what works for your problem and compare methods fairly.
 [Getting started](https://smkalami.github.io/ypea-python/getting-started/) ·
 [User guide](https://smkalami.github.io/ypea-python/guide/problems/) ·
 [All algorithms](https://smkalami.github.io/ypea-python/algorithms/) ·
+[Applications](https://smkalami.github.io/ypea-python/applications/) ·
 [Examples](https://github.com/smkalami/ypea-python/tree/main/examples) ·
 [API reference](https://smkalami.github.io/ypea-python/api/core/)
 
@@ -73,6 +74,10 @@ here to your own problem in a few minutes.
 - **Real problems included.** TSP, knapsack, QAP, vehicle routing, assignment, hub location and
   engineering design, with readers for the standard instance libraries.
   [Test problems](https://smkalami.github.io/ypea-python/guide/test-problems/)
+- **Worked applications.** Job shop scheduling, economic dispatch, PID tuning, portfolio selection,
+  vehicle routing with time windows, supply chain design and system identification, each with
+  the model, the code and an honest comparison against the best known result.
+  [Applications](https://smkalami.github.io/ypea-python/applications/)
 - **Fits your workflow.** Vectorized objectives, parallel evaluation, callbacks, and ask and tell
   when your simulator drives the loop.
   [Ask and tell](https://smkalami.github.io/ypea-python/guide/ask-tell/)
@@ -137,6 +142,7 @@ with real output. Not sure where to start? See
 | Compare algorithms for a paper | [Experiments and statistics](https://smkalami.github.io/ypea-python/guide/experiments/) |
 | Plot convergence and fronts | [Results and plots](https://smkalami.github.io/ypea-python/guide/results/) |
 | Use my own simulator | [Ask and tell](https://smkalami.github.io/ypea-python/guide/ask-tell/) |
+| See real problems solved step by step | [Applications](https://smkalami.github.io/ypea-python/applications/) |
 | See complete scripts | [examples folder](https://github.com/smkalami/ypea-python/tree/main/examples) |
 | See what changed | [Changelog](https://smkalami.github.io/ypea-python/changelog/) |
 
@@ -151,7 +157,7 @@ algorithm checked against its paper. Coming from the original? Read the
 
 If YPEA helps your research, please cite it (see `CITATION.cff`):
 
-Mostapha Kalami Heris, YPEA: Yarpiz Evolutionary Algorithms for Python, version 0.10.2, 2026. https://github.com/smkalami/ypea-python
+Mostapha Kalami Heris, YPEA: Yarpiz Evolutionary Algorithms for Python, version 0.11.0, 2026. https://github.com/smkalami/ypea-python
 
 [Citing](https://smkalami.github.io/ypea-python/citing/) also gives the citation of the original
 toolbox.

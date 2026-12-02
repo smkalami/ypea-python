@@ -202,6 +202,151 @@ def tsp():
     save(fig, "tsp.svg")
 
 
+@figure
+def job_shop():
+    """The best ft10 schedule of the job shop application example."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "examples" / "applications"))
+    import job_shop as example
+
+    problem = example.make_problem("ft10")
+    result = ypea.ILS(max_nfe=300_000).solve(problem, seed=1)
+    save(example.plot_gantt(problem, result), "job-shop-ft10.svg")
+
+
+@figure
+def economic_dispatch():
+    """The best dispatch of both systems of the economic dispatch application example."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "examples" / "applications"))
+    import economic_dispatch as example
+
+    result_6 = ypea.LSHADE(max_nfe=30_000).solve(example.make_problem_6(), seed=1)
+    result_13 = ypea.DE(max_nfe=100_000).solve(example.make_problem_13(), seed=1)
+    save(example.plot_dispatch(result_6, result_13), "economic-dispatch.svg")
+
+
+@figure
+def pid_tuning():
+    """Step responses of the PID tuning application example."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "examples" / "applications"))
+    import pid_tuning as example
+
+    result = ypea.LSHADE(max_nfe=3_000).solve(example.make_problem(), seed=1)
+    save(example.plot_responses(result), "pid-tuning.svg")
+
+
+@figure
+def portfolio():
+    """The front of the portfolio application example against the unconstrained frontier."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "examples" / "applications"))
+    import portfolio as example
+
+    result = ypea.NSGAII(max_nfe=100_000).solve(example.make_problem(), seed=1)
+    save(example.plot_front(result), "portfolio.svg")
+
+
+@figure
+def supply_chain():
+    """The front of the supply chain application example against the exact front."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "examples" / "applications"))
+    import supply_chain as example
+
+    result = ypea.NSGAIII(max_nfe=20_000, space="native").solve(example.make_problem(), seed=1)
+    save(example.plot_front(result, example.exact_front()), "supply-chain.svg")
+
+
+@figure
+def system_identification():
+    """Free-run validation of the system identification application example."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "examples" / "applications"))
+    import system_identification as example
+
+    result = ypea.GA(max_nfe=1_000, space="native").solve(example.make_problem(2), seed=1)
+    save(example.plot_validation(result, 2), "system-identification.svg")
+
+
+@figure
+def vrptw():
+    """The best routes of the VRPTW application example, C101 with 50 customers."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "examples" / "applications"))
+    import vrptw as example
+
+    problem = example.make_problem(50)
+    result = ypea.MMAS(heuristic=example.closeness, max_nfe=50_000).solve(problem, seed=1)
+    save(example.plot_routes(problem, result), "vrptw.svg")
+
+
+@figure
+def antenna_array():
+    """The pattern and the layout of the best thinned array of the antenna array application example."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "examples" / "applications"))
+    import antenna_array as example
+
+    result = ypea.ILS(max_nfe=200_000).solve(example.make_problem(), seed=0)
+    save(example.plot_pattern(result), "antenna-array.svg")
+
+
+@figure
+def water_network():
+    """The best Hanoi design of the water network application example."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "examples" / "applications"))
+    import water_network as example
+
+    problem = example.make_problem("hanoi")
+    result = ypea.DE(max_nfe=100_000).solve(problem, seed=1)
+    save(example.plot_network(problem, result), "water-network.svg")
+
+
+@figure
+def graph_coloring():
+    """The queen8_8 coloring with 9 colors of the graph coloring application example."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "examples" / "applications"))
+    import graph_coloring as example
+
+    problem = example.make_problem(8, 9)
+    result = example.tabu_search(1_000_000).solve(problem, seed=6)
+    save(example.plot_coloring(problem, result), "graph-coloring.svg")
+
+
+@figure
+def inventory():
+    """Cost per day of each location in the inventory example: tuned alone and found by CMA-ES."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "examples" / "applications"))
+    import inventory as example
+
+    result = ypea.CMAES(pop_size=50, max_nfe=10_000).solve(example.make_problem(), seed=1)
+    best = result.best.solution
+    save(example.plot_costs(best.s, best.q, "CMA-ES"), "inventory.svg")
+
+
+@figure
+def tsp_tours():
+    """The tours of MMAS on eil51 and st70, from the TSP application example."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "examples" / "applications"))
+    import tsp as example
+
+    problems = []
+    results = []
+    for name in ["eil51", "st70"]:
+        problem = example.make_problem(name)
+        result = ypea.MMAS(heuristic=example.closeness, max_nfe=100_000).solve(problem, seed=1)
+        problems.append(problem)
+        results.append(result)
+    save(example.plot_tours(problems, results), "tsp-tours.svg")
+
+
+@figure
+def project_scheduling():
+    """The resource use of the best schedule of the project scheduling application example."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "examples" / "applications"))
+    import project_scheduling as example
+
+    problem = example.make_problem()
+    start = example.sampled_orders(problem.info["project"], 100, seed=0)
+    alg = ypea.GA(space="native", x0=start, max_nfe=20_000)
+    result = alg.solve(problem, seed=3)
+    save(example.plot_schedule(problem, result), "project-scheduling.svg")
+
+
 # ---------------------------------------------------------------- constraints
 
 @figure

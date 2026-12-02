@@ -8,8 +8,10 @@ GA, SA, NSGA-II, NSGA-III, SPEA2 and MOEA/D take `space="native"`. They then dec
 import ypea
 
 problem = ypea.problems.random_tsp(40, seed=3)
+
 for space in ("encoded", "native"):
-    result = ypea.GA(max_nfe=20_000, mutation_prob=0.5, space=space).solve(problem, seed=1)
+    ga = ypea.GA(max_nfe=20_000, mutation_prob=0.5, space=space)
+    result = ga.solve(problem, seed=1)
     print(f"{space:8s} {result.best.obj_value:.2f}")
 ```
 
@@ -27,19 +29,34 @@ import numpy as np
 import ypea
 
 rng = np.random.default_rng(5)
-d = [np.linalg.norm(c[:, None] - c[None], axis=-1) for c in rng.random((2, 30, 2)) * 100]
+maps = rng.random((2, 30, 2)) * 100  # two maps of 30 cities each
+
+distances = []
+for cities in maps:
+    gaps = cities[:, None] - cities[None]
+    distances.append(np.linalg.norm(gaps, axis=-1))
 
 
 def lengths(sol):
-    t = sol.tour
-    nxt = np.roll(t, -1, axis=-1)
-    return np.stack([d[0][t, nxt].sum(-1), d[1][t, nxt].sum(-1)], axis=-1)
+    tour = sol.tour
+    next_city = np.roll(tour, -1, axis=-1)
+    length_1 = distances[0][tour, next_city].sum(axis=-1)
+    length_2 = distances[1][tour, next_city].sum(axis=-1)
+    return np.stack([length_1, length_2], axis=-1)
 
 
-tours = ypea.Problem(ypea.Permutation("tour", 30), lengths, vectorized=True, n_obj=2)
+tours = ypea.Problem(
+    ypea.Permutation("tour", 30),
+    lengths,
+    vectorized=True,
+    n_obj=2,
+)
+
 for space in ("encoded", "native"):
-    front = ypea.NSGAII(max_nfe=40_000, space=space).solve(tours, seed=0).front.obj_values
-    print(f"{space:8s} shortest tours {front.min(axis=0).round(1)}")
+    nsga = ypea.NSGAII(max_nfe=40_000, space=space)
+    result = nsga.solve(tours, seed=0)
+    shortest = result.front.obj_values.min(axis=0)
+    print(f"{space:8s} shortest tours {shortest.round(1)}")
 ```
 
 ```text
@@ -84,8 +101,12 @@ import ypea
 from ypea.operators import SBX, PolynomialMutation
 
 sphere = ypea.benchmarks.problem("sphere", 10)
-ga = ypea.GA(max_nfe=20_000, crossover=SBX(eta=15), mutation=PolynomialMutation(eta=20))
-print(f"{ga.solve(sphere, seed=1).best.obj_value:.3g}")
+crossover = SBX(eta=15)
+mutation = PolynomialMutation(eta=20)
+
+ga = ypea.GA(max_nfe=20_000, crossover=crossover, mutation=mutation)
+result = ga.solve(sphere, seed=1)
+print(f"{result.best.obj_value:.3g}")
 ```
 
 ```text
@@ -109,8 +130,16 @@ import ypea
 from ypea.operators import PermutationOperators, inversion, order_crossover
 
 problem = ypea.problems.random_tsp(40, seed=3)
-ops = PermutationOperators(problem.vars[0], crossovers=[order_crossover], mutations=[inversion])
-result = ypea.GA(max_nfe=20_000, mutation_prob=0.5, space="native", operators={"tour": ops}).solve(problem, seed=1)
+tour = problem.vars[0]
+ops = PermutationOperators(tour, crossovers=[order_crossover], mutations=[inversion])
+
+ga = ypea.GA(
+    max_nfe=20_000,
+    mutation_prob=0.5,
+    space="native",
+    operators={"tour": ops},
+)
+result = ga.solve(problem, seed=1)
 print(f"{result.best.obj_value:.2f}")
 ```
 
@@ -138,9 +167,15 @@ def reverse_segment(x, rng):
     return y
 
 
-sa = ypea.SA(max_nfe=20_000, initial_temp=50, final_temp=0.1, space="native",
-             operators={"tour": (None, reverse_segment)})
-print(f"{sa.solve(problem, seed=1).best.obj_value:.2f}")
+sa = ypea.SA(
+    max_nfe=20_000,
+    initial_temp=50,
+    final_temp=0.1,
+    space="native",
+    operators={"tour": (None, reverse_segment)},
+)
+result = sa.solve(problem, seed=1)
+print(f"{result.best.obj_value:.2f}")
 ```
 
 ```text

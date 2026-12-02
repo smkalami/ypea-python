@@ -52,7 +52,8 @@ The example places 12 queens with SA and its native permutation moves (see [Nati
 import ypea
 
 problem = ypea.problems.nqueens(12)
-result = ypea.SA(max_nfe=20_000, initial_temp=1, final_temp=0.01, space="native").solve(problem, seed=1)
+sa = ypea.SA(max_nfe=20_000, initial_temp=1, final_temp=0.01, space="native")
+result = sa.solve(problem, seed=1)
 print(result.best.obj_value, result.best.solution.q)
 ```
 
@@ -86,7 +87,8 @@ The example solves the first OR-Library generalized assignment problem with GA i
 import ypea
 
 problem = ypea.problems.orlib_gap(1)
-result = ypea.GA(max_nfe=20_000, mutation_prob=0.5, space="native").solve(problem, seed=1)
+ga = ypea.GA(max_nfe=20_000, mutation_prob=0.5, space="native")
+result = ga.solve(problem, seed=1)
 print(problem.name, result.best.obj_value, result.best.feasible, problem.optimum)
 ```
 
@@ -108,8 +110,12 @@ Tightly constrained assignment problems are hard for general methods, so give th
 | `read_orlib_cab(path)` | OR-Library phub | the flows and costs of the CAB data |
 | `read_cvrplib(path)` | CVRPLIB | a CVRP problem |
 
+## Data sets
+
+`ypea.problems.port1()` returns the Hang Seng portfolio data of OR-Library (Chang et al. 2000): the mean returns and the covariance matrix of 31 assets, and 2000 points of the unconstrained efficient frontier. The [portfolio example](../applications/portfolio.md) uses it.
+
 ## Sources and licenses
 
-Three OR-Library files ship unchanged with the package: `mknap1`, `gap1` and `phub4` (the CAB data). OR-Library (J. E. Beasley) is under the MIT license, and the notices in the package data folder give the full text and the papers to cite.
+Five OR-Library files ship unchanged with the package: `mknap1`, `gap1`, `phub4` (the CAB data), `port1` and `portef1`. OR-Library (J. E. Beasley) is under the MIT license, and the notices in the package data folder give the full text and the papers to cite.
 
 TSPLIB, QAPLIB and CVRPLIB give no clear redistribution terms, so their files are not included. Download the instances and use the readers above.

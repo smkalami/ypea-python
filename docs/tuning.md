@@ -39,11 +39,19 @@ from ypea.benchmarks import problem
 from ypea.tuning import tune
 
 if __name__ == "__main__":
-    train = [problem(name, 10, shift=True, rotate=True, seed=1)
-             for name in ("rastrigin", "ellipsoid", "rosenbrock", "ackley")]
+    train = []
+    for name in ["rastrigin", "ellipsoid", "rosenbrock", "ackley"]:
+        train.append(problem(name, 10, shift=True, rotate=True, seed=1))
 
-    result = tune(ypea.DE, train, budget=2000, max_nfe_per_run=20_000, n_jobs=4,
-                  seed=0, output="results/tune-de")
+    result = tune(
+        ypea.DE,
+        train,
+        budget=2000,
+        max_nfe_per_run=20_000,
+        n_jobs=4,
+        seed=0,
+        output="results/tune-de",
+    )
     print(result.best)
     first = result.history[0]
     print(first["settings"], first["instances"], first["runs"], first["survivors"])
@@ -69,22 +77,28 @@ import ypea
 from ypea.benchmarks import problem
 from ypea.tuning import Space, categorical, integer, real, tune
 
-train = [problem(name, 10, shift=True, rotate=True, seed=1)
-         for name in ("rastrigin", "ellipsoid", "rosenbrock", "ackley")]
+train = []
+for name in ["rastrigin", "ellipsoid", "rosenbrock", "ackley"]:
+    train.append(problem(name, 10, shift=True, rotate=True, seed=1))
+
 space = Space({
     "crossover_prob": real(0.5, 1.0),
     "pop_size": integer(20, 200, log=True),
     "base_vector": categorical("rand", "best"),
 })
-result = tune(ypea.DE, train, budget=1000, space=space, fixed={"beta_min": 0.3, "beta_max": 0.7})
-print(result.best, result.runs)
+fixed = {"beta_min": 0.3, "beta_max": 0.7}
+result = tune(ypea.DE, train, budget=1000, space=space, fixed=fixed)
+print(result.summary())
 ```
 
 ```text
-{'crossover_prob': 0.6515, 'pop_size': 46, 'base_vector': 'best'} 991
+Tuning DE
+  best setting: {'crossover_prob': 0.6515, 'pop_size': 46, 'base_vector': 'best'}
+  runs used: 991 of 1000
+  (the rest is too few for one more race step, which runs every remaining setting once)
 ```
 
-The output is the best setting and the number of runs used (991 of the 1000).
+The summary gives the best setting and the runs used. The budget is an upper limit: each race step runs every remaining setting on one more instance, so a few runs too few for a whole step stay unused.
 
 Fewer tuned settings need a smaller budget. When the budget is too small, tuning stops early with a warning, and `result.runs` shows how many runs it used.
 
@@ -98,15 +112,36 @@ from ypea.benchmarks import problem
 from ypea.tuning import sweep
 
 if __name__ == "__main__":
-    train = [problem(name, 10, shift=True, rotate=True, seed=1)
-             for name in ("rastrigin", "ellipsoid", "rosenbrock", "ackley")]
+    train = []
+    for name in ["rastrigin", "ellipsoid", "rosenbrock", "ackley"]:
+        train.append(problem(name, 10, shift=True, rotate=True, seed=1))
 
-    report = sweep(ypea.DE, {"crossover_prob": [0.1, 0.5, 0.9], "pop_size": [20, 50]}, train,
-                   runs=10, max_nfe=20_000, n_jobs=4)
+    grid = {
+        "crossover_prob": [0.1, 0.5, 0.9],
+        "pop_size": [20, 50],
+    }
+    report = sweep(
+        ypea.DE,
+        grid,
+        train,
+        runs=10,
+        max_nfe=20_000,
+        n_jobs=4,
+    )
     print(report.table(stats=["mean"], test=None))
 
-    report = sweep(ypea.DE, None, train, n=20, runs=5, max_nfe=20_000, n_jobs=4)
-    report.table().to_markdown("sweep.md")
+    # None: random settings from the built-in space
+    report = sweep(
+        ypea.DE,
+        None,
+        train,
+        n=20,
+        runs=5,
+        max_nfe=20_000,
+        n_jobs=4,
+    )
+    table = report.table()
+    table.to_markdown("sweep.md")
 ```
 
 ```text

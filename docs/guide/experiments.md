@@ -13,9 +13,20 @@ import ypea
 from ypea.experiment import Experiment
 
 problems = ypea.benchmarks.cec2017(10, functions=[1, 5, 11])
-algorithms = {"DE": ypea.DE(), "PSO": ypea.PSO(), "L-SHADE": ypea.LSHADE()}
+algorithms = {
+    "DE": ypea.DE(),
+    "PSO": ypea.PSO(),
+    "L-SHADE": ypea.LSHADE(),
+}
 
-exp = Experiment(algorithms, problems, runs=5, max_nfe=3_000, seed=2026, output="results/cec2017")
+exp = Experiment(
+    algorithms,
+    problems,
+    runs=5,
+    max_nfe=3_000,
+    seed=2026,
+    output="results/cec2017",
+)
 exp.run()
 ```
 
@@ -49,9 +60,20 @@ import ypea
 from ypea.experiment import Experiment
 
 problems = ypea.benchmarks.cec2017(10, functions=[1, 5, 11])
-algorithms = {"DE": ypea.DE(), "PSO": ypea.PSO(), "L-SHADE": ypea.LSHADE()}
+algorithms = {
+    "DE": ypea.DE(),
+    "PSO": ypea.PSO(),
+    "L-SHADE": ypea.LSHADE(),
+}
 
-exp = Experiment(algorithms, problems, runs=6, max_nfe=3_000, seed=2026, output="results/cec2017")
+exp = Experiment(
+    algorithms,
+    problems,
+    runs=6,
+    max_nfe=3_000,
+    seed=2026,
+    output="results/cec2017",
+)
 exp.run()  # runs 0 to 4 are read from the folder, run 5 is new
 ```
 
@@ -64,8 +86,21 @@ import ypea
 from ypea.experiment import Experiment
 
 problems = ypea.benchmarks.cec2017(10, functions=[1, 5, 11])
-algorithms = {"DE": ypea.DE(), "PSO": ypea.PSO(), "L-SHADE": ypea.LSHADE()}
-Experiment(algorithms, problems, runs=5, max_nfe=3_000, seed=2026, output="results/cec2017").run()
+algorithms = {
+    "DE": ypea.DE(),
+    "PSO": ypea.PSO(),
+    "L-SHADE": ypea.LSHADE(),
+}
+
+exp = Experiment(
+    algorithms,
+    problems,
+    runs=5,
+    max_nfe=3_000,
+    seed=2026,
+    output="results/cec2017",
+)
+exp.run()
 
 report = ypea.Report.load("results/cec2017")
 report.zero_below = 1e-8  # the CEC rule: errors below 1e-8 count as 0
@@ -122,13 +157,31 @@ import ypea
 from ypea.experiment import Experiment
 
 problems = ypea.benchmarks.cec2017(10, functions=[1, 5, 11])
-algorithms = {"DE": ypea.DE(), "PSO": ypea.PSO(), "L-SHADE": ypea.LSHADE()}
-exp = Experiment(algorithms, problems, runs=5, max_nfe=3_000, seed=2026, output="results/cec2017")
-table = exp.run().report().table(baseline="L-SHADE")
+algorithms = {
+    "DE": ypea.DE(),
+    "PSO": ypea.PSO(),
+    "L-SHADE": ypea.LSHADE(),
+}
+
+exp = Experiment(
+    algorithms,
+    problems,
+    runs=5,
+    max_nfe=3_000,
+    seed=2026,
+    output="results/cec2017",
+)
+exp.run()
+report = exp.report()
+table = report.table(baseline="L-SHADE")
 
 table.to_csv("results/cec2017/table.csv")
 table.to_markdown("results/cec2017/table.md")
-table.to_latex("results/cec2017/table.tex", caption="Mean error on CEC 2017, D = 10", label="tab:cec")
+table.to_latex(
+    "results/cec2017/table.tex",
+    caption="Mean error on CEC 2017, D = 10",
+    label="tab:cec",
+)
 table.to_html("results/cec2017/table.html")
 ```
 
@@ -144,9 +197,22 @@ import ypea
 from ypea.experiment import Experiment
 
 problems = ypea.benchmarks.cec2017(10, functions=[1, 5, 11])
-algorithms = {"DE": ypea.DE(), "PSO": ypea.PSO(), "L-SHADE": ypea.LSHADE()}
-exp = Experiment(algorithms, problems, runs=5, max_nfe=3_000, seed=2026, output="results/cec2017")
-report = exp.run().report()
+algorithms = {
+    "DE": ypea.DE(),
+    "PSO": ypea.PSO(),
+    "L-SHADE": ypea.LSHADE(),
+}
+
+exp = Experiment(
+    algorithms,
+    problems,
+    runs=5,
+    max_nfe=3_000,
+    seed=2026,
+    output="results/cec2017",
+)
+exp.run()
+report = exp.report()
 
 ax = report.plot_convergence("cec2017_f5_d10")  # median and 25 to 75 percent band
 ax.figure.savefig("results/cec2017/convergence_f5.pdf")
@@ -175,10 +241,22 @@ import ypea
 from ypea.experiment import Experiment
 
 problems = ypea.benchmarks.cec2017(10, functions=[1, 5])
-sweep = Experiment.sweep(ypea.DE, {"crossover_prob": [0.1, 0.9], "beta_max": [0.7, 0.9]},
-                         problems, runs=3, max_nfe=2_000)
+values = {
+    "crossover_prob": [0.1, 0.9],
+    "beta_max": [0.7, 0.9],
+}
+
+sweep = Experiment.sweep(
+    ypea.DE,
+    values,
+    problems,
+    runs=3,
+    max_nfe=2_000,
+)
 print(list(sweep.algorithms))
-report = sweep.run().report()
+
+sweep.run()
+report = sweep.report()
 ```
 
 ```text
@@ -196,10 +274,27 @@ import ypea
 from ypea.benchmarks import multi_problem
 from ypea.experiment import Experiment
 
-problems = [multi_problem("zdt1"), multi_problem("dtlz2", m=3), multi_problem("wfg4", m=3)]
-algorithms = {"NSGA-II": ypea.NSGAII(), "MOEA/D": ypea.MOEAD(), "SPEA2": ypea.SPEA2()}
-exp = Experiment(algorithms, problems, runs=5, max_nfe=5_000, seed=2026, output="results/multi")
-report = exp.run().report()
+problems = [
+    multi_problem("zdt1"),
+    multi_problem("dtlz2", m=3),
+    multi_problem("wfg4", m=3),
+]
+algorithms = {
+    "NSGA-II": ypea.NSGAII(),
+    "MOEA/D": ypea.MOEAD(),
+    "SPEA2": ypea.SPEA2(),
+}
+
+exp = Experiment(
+    algorithms,
+    problems,
+    runs=5,
+    max_nfe=5_000,
+    seed=2026,
+    output="results/multi",
+)
+exp.run()
+report = exp.report()
 
 print(report.table(metric="igd", stats=["mean"]))  # lower is better
 print(report.table(metric="hypervolume", stats=["mean"]))  # higher is better

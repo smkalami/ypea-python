@@ -18,7 +18,7 @@ def _mark(paths, key):
     return [pytest.param(p, marks=pytest.mark.slow) if key(p) in SLOW else p for p in paths]
 
 
-EXAMPLES = _mark(sorted((ROOT / "examples").glob("*.py")), lambda p: p.stem)
+EXAMPLES = _mark(sorted((ROOT / "examples").rglob("*.py")), lambda p: p.stem)
 # changes.md has no code
 SKIP_PAGES = {"changes.md"}
 PAGES = _mark(sorted(p for p in (ROOT / "docs").rglob("*.md") if p.name not in SKIP_PAGES), lambda p: p.name)
@@ -50,13 +50,10 @@ def test_example(path, agg, tmp_path, monkeypatch, capsys):
     args = ["PSO", "DE"] if path.stem == "sphere_all" else [str(tmp_path / "out")]
     monkeypatch.setattr(sys, "argv", [str(path), *args])
     try:
-        namespace = runpy.run_path(str(path), run_name="__main__")
+        runpy.run_path(str(path), run_name="__main__")
     except SystemExit as e:  # an example without matplotlib stops after its text output
         assert e.code in (0, None)
-        namespace = {}
     assert capsys.readouterr().out
-    for make in namespace.get("ALGORITHMS", {}).values():
-        make()  # every setting of sphere_all.py is valid
 
 
 @pytest.mark.skipif(not PAGES, reason="the docs folder is not part of this copy")

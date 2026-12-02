@@ -17,11 +17,20 @@ def simulate(designs):
 
     Minimize (x - 2)^2 + (y - 1)^2 subject to x + y <= 2 (the optimum is x = 1.5, y = 0.5).
     """
-    return [((d.x - 2) ** 2 + (d.y - 1) ** 2, d.x + d.y - 2) for d in designs]
+    values = []
+    for d in designs:
+        cost = (d.x - 2) ** 2 + (d.y - 1) ** 2
+        constraint = d.x + d.y - 2
+        values.append((cost, constraint))
+    return values
 
 
 # no objective: the solutions are evaluated outside the toolbox
-problem = ypea.Problem([ypea.Real("x", lb=-5, ub=5), ypea.Real("y", lb=-5, ub=5)], objective=None, name="design")
+variables = [
+    ypea.Real("x", lb=-5, ub=5),
+    ypea.Real("y", lb=-5, ub=5),
+]
+problem = ypea.Problem(variables, objective=None, name="design")
 
 run = ypea.DE(max_nfe=2000, pop_size=20).ask_tell(problem, seed=1)
 batches = 0
@@ -30,14 +39,23 @@ while not run.done:
     run.tell(simulate(designs))  # one (f, g) per solution, in the same order
     batches += 1
     if batches % 25 == 0:
-        print(f"batch {batches}: {run.algorithm.nfe} evaluations, best f = {run.algorithm.best.obj_value[0]:.6f}")
+        nfe = run.algorithm.nfe
+        best = run.algorithm.best.obj_value
+        print(f"batch {batches}: {nfe} evaluations, best f = {best:.6f}")
 
 result = run.result()
 print(result.summary())
 s = result.best.solution
 print(f"best design: x = {s.x:.4f}, y = {s.y:.4f}, f = {result.best.obj_value:.6f}")
 
+
 # the same run with an objective gives the same result
-with_objective = ypea.Problem(problem.vars, lambda d: simulate([d])[0], name="design")
+def objective(design):
+    return simulate([design])[0]
+
+
+with_objective = ypea.Problem(problem.vars, objective, name="design")
 same = ypea.DE(max_nfe=2000, pop_size=20).solve(with_objective, seed=1)
-print("same as solve():", same.best.obj_value == result.best.obj_value and same.nfe == result.nfe)
+same_value = same.best.obj_value == result.best.obj_value
+same_nfe = same.nfe == result.nfe
+print("same as solve():", same_value and same_nfe)

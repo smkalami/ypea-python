@@ -270,7 +270,7 @@ def run_task(task) -> dict:
     elif task["checkpoints"] is not None:
         h = result.history
         at = [front_indicators(ind, h.trace_obj_value[mask], h.trace_violation[mask])
-              for mask in map(h.front_at, task["checkpoints"])]
+              for mask in map(h.front_mask, task["checkpoints"])]
         cp = {"nfe": task["checkpoints"], "igd": [a["igd"] for a in at],
               "hypervolume": [a["hypervolume"] for a in at]}
     rec = {

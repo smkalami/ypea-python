@@ -19,7 +19,12 @@ def zdt1_like(sol):
     return [x[0], g * (1 - np.sqrt(x[0] / g))]
 
 
-problem = ypea.Problem(ypea.Real("x", shape=5, lb=0, ub=1), zdt1_like, n_obj=2, name="zdt1_like")
+problem = ypea.Problem(
+    ypea.Real("x", shape=5, lb=0, ub=1),
+    zdt1_like,
+    n_obj=2,
+    name="zdt1_like",
+)
 result = ypea.RandomSearch(max_nfe=5_000).solve(problem, seed=1)
 print(result.summary())
 ```
@@ -56,7 +61,10 @@ problem = ypea.Problem(ypea.Real("x", shape=5, lb=0, ub=1), zdt1_like, n_obj=2)
 single = ypea.scalarize(problem, weights=[0.5, 0.5])                      # weighted sum
 tcheb = ypea.scalarize(problem, [0.5, 0.5], "tchebycheff", ideal=[0, 0])  # Tchebycheff
 result = ypea.LSHADE(max_nfe=5_000).solve(tcheb, seed=1)
-print(result.best.solution.x.round(3), np.round(zdt1_like(result.best.solution), 3))
+
+best = result.best.solution
+values = zdt1_like(best)  # both objectives of the best solution
+print(best.x.round(3), np.round(values, 3))
 ```
 
 ```text
@@ -81,7 +89,8 @@ def zdt1_like(sol):
 
 
 problem = ypea.Problem(ypea.Real("x", shape=5, lb=0, ub=1), zdt1_like, n_obj=2)
-front = ypea.RandomSearch(max_nfe=5_000).solve(problem, seed=1).front
+result = ypea.RandomSearch(max_nfe=5_000).solve(problem, seed=1)
+front = result.front
 print(len(front), front.obj_values[:3].round(3))
 print(front[0].solution.x.round(3), front[0].obj_value.round(3), front[0].feasible)
 ```
@@ -116,7 +125,7 @@ The front grows without limit by default. Multi-objective algorithms take `max_a
 
 `result.history` has one entry per iteration with `archive_size` (the size of the front) and `best_violation` (the smallest violation in it). `best_obj_value` is NaN.
 
-The trace has one entry per solution that entered the front: `trace_nfe` (the evaluation that found it), `trace_obj_value` (shape (entries, m)), `trace_violation`, and `trace_removed_nfe` (the evaluation that pushed it out, or -1 if it is still in). `history.front_at(nfe)` returns a boolean mask of the trace entries that formed the front after `nfe` evaluations. With it you can rebuild the front at any budget, for example to compute an indicator over the run:
+The trace has one entry per solution that entered the front: `trace_nfe` (the evaluation that found it), `trace_obj_value` (shape (entries, m)), `trace_violation`, and `trace_removed_nfe` (the evaluation that pushed it out, or -1 if it is still in). `history.front_at(nfe)` returns the objective values of the front after `nfe` evaluations, so you can rebuild the front at any budget, for example to compute an indicator over the run. `history.front_mask(nfe)` gives the matching trace entries as a boolean mask, for example for `trace_violation`.
 
 ```python
 import numpy as np
@@ -130,10 +139,10 @@ def zdt1_like(sol):
 
 
 problem = ypea.Problem(ypea.Real("x", shape=5, lb=0, ub=1), zdt1_like, n_obj=2)
-h = ypea.RandomSearch(max_nfe=5_000).solve(problem, seed=1).history
+result = ypea.RandomSearch(max_nfe=5_000).solve(problem, seed=1)
 for nfe in (100, 1_000, 5_000):
-    mask = h.front_at(nfe)
-    print(nfe, mask.sum(), h.trace_obj_value[mask].min(axis=0).round(3))
+    front = result.history.front_at(nfe)
+    print(nfe, len(front), front.min(axis=0).round(3))
 ```
 
 ```text

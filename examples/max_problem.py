@@ -26,7 +26,13 @@ problem = ypea.Problem(
     name="max_problem",
 )
 
-for alg in (ypea.DE(max_iter=200, pop_size=20), ypea.PSO(max_iter=200, pop_size=20), ypea.NelderMead(max_nfe=500)):
+algorithms = [
+    ypea.DE(max_iter=200, pop_size=20),
+    ypea.PSO(max_iter=200, pop_size=20),
+    ypea.NelderMead(max_nfe=500),
+]
+
+for alg in algorithms:
     result = alg.solve(problem, seed=1)
     s = result.best.solution
     print(f"{alg.short_name:4s} f = {result.best.obj_value:.6f} at x = {s.x:.4f}, y = {s.y:.4f}, z = {s.z:.4f}")

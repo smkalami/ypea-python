@@ -302,7 +302,7 @@ class Algorithm:
                 if self.display and self.best is None:
                     print(f"Iteration {self.iter}: Front size = {len(self.front)}, NFE = {self.nfe}")
                 elif self.display:
-                    print(f"Iteration {self.iter}: Best Obj. Value = {self.best.obj_value[0]:.6g}, "
+                    print(f"Iteration {self.iter}: Best Obj. Value = {self.best.obj_value:.6g}, "
                           f"NFE = {self.nfe}")
                 if any([bool(cb(self)) for cb in callbacks]):
                     stop_reason = "callback"
