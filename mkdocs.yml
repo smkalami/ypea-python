@@ -1,4 +1,4 @@
-site_name: YPEA for Python
+site_name: YPEA
 site_description: "Yarpiz Evolutionary Algorithms: define an optimization problem once, solve it with any metaheuristic."
 site_author: Mostapha Kalami Heris
 site_url: https://smkalami.github.io/ypea-docs/
@@ -8,6 +8,8 @@ copyright: Copyright 2026 Mostapha Kalami Heris, MIT license
 
 theme:
   name: material
+  logo: assets/brand/ypea-mark.svg
+  favicon: assets/brand/favicon.ico
   features:
     - navigation.sections
     - navigation.top
@@ -16,14 +18,21 @@ theme:
   palette:
     - media: "(prefers-color-scheme: light)"
       scheme: default
+      primary: custom
+      accent: custom
       toggle:
         icon: material/brightness-7
         name: Dark mode
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
+      primary: custom
+      accent: custom
       toggle:
         icon: material/brightness-4
         name: Light mode
+
+extra_css:
+  - stylesheets/brand.css
 
 # links to missing headings fail the strict build too
 validation:

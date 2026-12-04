@@ -1,4 +1,6 @@
-# YPEA for Python
+# YPEA: Yarpiz Evolutionary Algorithms { .hero-title }
+
+![YPEA: Yarpiz Evolutionary Algorithms](assets/brand/ypea-hero.svg)
 
 **Define your optimization problem once. Solve it with any of 34 metaheuristics.**
 

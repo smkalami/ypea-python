@@ -1,5 +1,7 @@
 # YPEA: Yarpiz Evolutionary Algorithms for Python
 
+![YPEA: Yarpiz Evolutionary Algorithms](https://smkalami.github.io/ypea-docs/assets/brand/ypea-hero.png)
+
 [![PyPI](https://img.shields.io/pypi/v/ypea)](https://pypi.org/project/ypea/)
 [![Python](https://img.shields.io/pypi/pyversions/ypea)](https://pypi.org/project/ypea/)
 [![Docs](https://img.shields.io/badge/docs-online-blue)](https://smkalami.github.io/ypea-docs/)
