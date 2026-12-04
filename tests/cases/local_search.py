@@ -2,7 +2,7 @@ import ypea
 
 CASES = {
     "HillClimbing": (lambda **k: ypea.HillClimbing(**k), 1e-12),
-    "HillClimbing-best": (lambda **k: ypea.HillClimbing(strategy="best", **k), 1e-12),
+    "HillClimbing-best": (lambda **k: ypea.HillClimbing(improvement="best", **k), 1e-12),
     "HillClimbing-gaussian": (lambda **k: ypea.HillClimbing(real_moves="gaussian", **k), 1e-10),
     "TabuSearch": (lambda **k: ypea.TabuSearch(**k), 10.0),
     "VNS": (lambda **k: ypea.VNS(**k), 1e-12),

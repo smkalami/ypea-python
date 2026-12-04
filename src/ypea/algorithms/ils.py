@@ -34,7 +34,7 @@ class ILS(LocalSearch):
     acceptance : "restart" (default), "better", "random_walk" or "lsmc"
     restart_after : iterations without a new best before a restart (default 100)
     temperature : relative temperature of "lsmc" (default 0.01)
-    strategy : "first" (default) or "best" improvement in the local search
+    improvement : "first" (default) or "best" improvement in the local search
     batch, candidate_size, moves, real_moves, step, step_min : as in ``HillClimbing``
 
     Reference: H. R. Lourenço, O. C. Martin and T. Stützle, "Iterated local search", in
@@ -43,15 +43,16 @@ class ILS(LocalSearch):
 
     name = "Iterated Local Search"
     short_name = "ILS"
+    renamed = {"strategy": ("improvement", None)}
 
     def __init__(self, *, strength=3, perturbation="random", acceptance="restart", restart_after=100,
-                 temperature=0.01, strategy="first", batch=10, step_min=1e-8, **kwargs):
+                 temperature=0.01, improvement="first", batch=10, step_min=1e-8, **kwargs):
         self.strength = strength
         self.perturbation = perturbation
         self.acceptance = acceptance
         self.restart_after = restart_after
         self.temperature = temperature
-        self.strategy = strategy
+        self.improvement = improvement
         self.batch = batch
         self.step_min = step_min
         super().__init__(**kwargs)
@@ -64,7 +65,7 @@ class ILS(LocalSearch):
               "acceptance must be 'restart', 'better', 'random_walk' or 'lsmc'")
         check(is_int(self.restart_after, 1), "restart_after must be a positive integer")
         check(is_real(self.temperature, 0) and self.temperature > 0, "temperature must be positive")
-        check(self.strategy in ("first", "best"), "strategy must be 'first' or 'best'")
+        check(self.improvement in ("first", "best"), "improvement must be 'first' or 'best'")
         check(is_int(self.batch, 1), "batch must be a positive integer")
         check(is_real(self.step_min, 0) and 0 < self.step_min <= self.step, "step_min must be in (0, step]")
 
@@ -80,7 +81,7 @@ class ILS(LocalSearch):
         self.pop = self._descend(self.pop)
 
     def _descend(self, pop):
-        return self.descend(pop, self.strategy, self.batch)
+        return self.descend(pop, self.improvement, self.batch)
 
     def perturb(self, code):
         rest = self.strength

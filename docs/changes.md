@@ -29,6 +29,7 @@ Codes such as F1, V1 and A1 label the defects found in a review of the original 
 | Evaluation | One solution at a time. | Also vectorized (`vectorized=True`) or parallel (`executor=`). Objective values that are not finite (NaN, inf, -inf) count as the worst, and NaN constraint values as infinite violation. |
 | Display | On by default, one line per iteration. | Off by default. Use `display=True` or `callbacks=[ypea.callbacks.Print()]`. |
 | Plots | Methods of the algorithm class. | `ypea.plot.convergence(result)`. |
+| Setting names | `wdamp` (PSO), `type` (BA), `mutation_prob` (BBO) and `selection="roulettewheel"` (GA). | `w_damp`, `variant`, `mutation_rate` and `selection="roulette"`. The old names still work. The first three give a deprecation warning and will be removed in version 2.0. |
 
 ## Algorithms
 
@@ -37,7 +38,7 @@ Changed defaults are listed with their evidence under [Default values](#default-
 ### PSO
 
 - All particles move at once (synchronous). In the original the global best changed during the loop over particles.
-- New defaults for `w`, `w_final` and `max_velocity`. `w=1, wdamp=0.99, w_final=None, max_velocity=None` gives the original damping without a velocity limit.
+- New defaults for `w`, `w_final` and `max_velocity`. `w=1, w_damp=0.99, w_final=None, max_velocity=None` gives the original damping without a velocity limit.
 
 ### DE
 
@@ -109,12 +110,12 @@ Changed defaults are listed with their evidence under [Default values](#default-
 - `alpha` is the weight of the immigrating feature: x + alpha (x_j - x). Simon's book (2013, eq. 14.19) puts the weight on the current feature, a = 1 - alpha, so alpha = 1 here is the book's a = 0, plain copying.
 - The default `alpha` is 1, which copies the feature as in Simon (2008). `alpha=0.9` gives the original blend.
 - The migration source is never the habitat itself. Populations of one or two habitats no longer divide by zero.
-- `keep_rate` and `mutation_prob` must be in [0, 1].
+- `keep_rate` and `mutation_rate` must be in [0, 1].
 
 ### CA
 
 - Influence types 2, 3 and 4 change only component j with the step for component j (A4). The original added the step to the whole position vector inside the loop over j.
-- The best `pop_size` of parents and offspring survive, a deterministic form of the CAEP tournament (Chung and Reynolds 1998, each solution against c = 40 random rivals). The original had no selection. `selection=False` gives the original scheme.
+- The best `pop_size` of parents and offspring survive, a deterministic form of the CAEP tournament (Chung and Reynolds 1998, each solution against c = 40 random rivals). The original had no selection. `survival="offspring"` gives the original scheme.
 - The belief space (normative and situational knowledge) is updated with the problem's comparison rules, so maximization and constraints work.
 - At least two solutions are accepted. With one, the normative intervals have zero width and the search stalls.
 - The four influence types keep their original definitions. They are CAEP(Ns), CAEP(Sd), CAEP(Ns+Sd) and CAEP(Nsd) of Chung and Reynolds (1998), Section 3.7, also in Engelbrecht (2007), Section 14.3.4, with two differences. Every step is multiplied by `alpha`, which the source does not have, so `alpha=1` reproduces types 1 and 3, and type 4 with `beta=0.2` (the paper's value). Type 2 uses a constant step of 0.1 alpha, where the paper allows a constant or a self adapted step.
@@ -154,7 +155,7 @@ Changed defaults are listed with their evidence under [Default values](#default-
 These choices of the original toolbox differ from the papers but stay, so ported code behaves the same way:
 
 - **ACOR:** each component is sampled along its own axis. The paper rotates the coordinate system of each ant (Appendix A), which helps on rotated functions.
-- **BA:** the probabilistic mode and its thresholds. The geometric damping of the patch size (`dance_radius_damp`, 1 gives a fixed patch). Derived counts round half away from zero (the original rounding).
+- **BA:** the probabilistic mode and its thresholds, which are the original author's own design. The geometric damping of the patch size (`dance_radius_damp`, 1 gives a fixed patch). Derived counts round half away from zero (the original rounding).
 - **BBO:** Gaussian mutation with a fixed probability per feature and a shrinking step. Simon (2008) mutates by species count probability and replaces the feature with a random value.
 - **DE:** trial components outside [0, 1] are clipped to the bound. Some textbooks reset them at random instead.
 - **FA:** the distance is divided by sqrt(d), the attraction term has a random factor U(0, 1), the new fireflies are merged with the old ones, and `delta` scales the random step.
@@ -182,7 +183,7 @@ These defaults differ from the original:
 | ABC | `trial_limit` | round(0.6 * d * pop_size) | onlookers * d | Karaboga (2005), Table 2, p. 8 | paper value |
 | BA | `neighborhood` | one component | `"patch"` | Pham et al. (2006) | paper value. The one component move works much better in many dimensions (about 1e-3 against 0.15 on the 10D sphere) |
 | BBO | `alpha` | 0.9 | 1 (copy) | Simon (2008) | copy migration of the paper |
-| CA | `selection` | none | `True` | Chung and Reynolds (1998), CAEP | without it the old default influence type did not converge (about 60 to 70 on the 10D sphere) |
+| CA | `survival` | offspring only | `"best"` | Chung and Reynolds (1998), CAEP | without it the old default influence type did not converge (about 60 to 70 on the 10D sphere) |
 | CA | `influence_type`, `beta` | 3, 1 | 4, 0.2 | CAEP(Nsd), Chung and Reynolds (1998), Section 3.7 | 108 wins, 11 ties, 0 losses |
 | CMA-ES | `pop_size` | 100 | None, giving 4 + floor(3 ln n) | Hansen (2016), Table 1, p. 31 | paper value |
 | DE | `beta_min`, `beta_max` | 0.2, 0.9 (F drawn per component) | 0.5, 0.5 (fixed F = 0.5) | Storn and Price (1997), Simon (2013), Engelbrecht (2007) | 38 wins, 81 ties, 0 losses. Friedman rank 1.25 against 1.75 |
@@ -191,7 +192,7 @@ These defaults differ from the original:
 | HS | `par` | 0.1 | 0.35 | Lee and Geem (2005) use 0.1 to 0.5 | 14 wins, 105 ties, 0 losses |
 | ICA | `assimilation_coeff`, `zeta`, `empire_count`, `competition` | 1.5, 0.2, 5, roulette | 2, 0.1, 10, `"paper"` (the largest P - U(0, 1)) | Atashpaz-Gargari and Lucas (2007) | 30 wins, 83 ties, 6 losses. Friedman rank 1.80 against 2.35 |
 | IWO | step size schedule | `step_size_damp = 0.001` per iteration | `final_step_size = 0.001` with `modulation_index = 3` | Mehrabian and Lucas (2006), eq. 1, with the recommended n = 3 (p. 366). 0.001 in code units is our choice | the old schedule stopped the search (A13). n = 3 did better than 2 on 40 problems and worse on 2 |
-| PSO | `w`, `wdamp`, `w_final`, `max_velocity` | 1, 0.99, none, none | 0.9, unused, 0.4, 0.15 | Shi and Eberhart (1998) and their later 0.9 to 0.4 schedule. The limit 0.15 (15 percent of the range) is our choice | 71 wins, 41 ties, 7 losses. The limit alone gave 55 wins, 55 ties, 9 losses. Worse on the combinatorial block (1 win, 5 ties, 5 losses), so the original settings stay the advice for random-key combinatorial problems |
+| PSO | `w`, `w_damp`, `w_final`, `max_velocity` | 1, 0.99, none, none | 0.9, unused, 0.4, 0.15 | Shi and Eberhart (1998) and their later 0.9 to 0.4 schedule. The limit 0.15 (15 percent of the range) is our choice | 71 wins, 41 ties, 7 losses. The limit alone gave 55 wins, 55 ties, 9 losses. Worse on the combinatorial block (1 win, 5 ties, 5 losses), so the original settings stay the advice for random-key combinatorial problems |
 | SA | `selection` | pool, current solutions unsorted | `"pool"`, both sides sorted | original toolbox | 40 wins, 47 ties, 32 losses against independent chains (`"chain"`). Better on the classic functions (26 wins, 8 losses), worse on CEC 2017 (12 wins, 22 losses) |
 
 These paper values were tested and not adopted, because they did worse:
@@ -218,7 +219,7 @@ Hill climbing, tabu search, VNS, ILS, GRASP and the ant colony algorithms are ne
 |---|---|---|---|---|
 | TabuSearch | `step` | 0.01 | 0.1 (our first choice, no source) | 0.01 was adopted: 59 wins, 20 ties, 29 losses against 0.1 on the 108 real-valued problems |
 | HillClimbing | `batch` | 10 | 1 | 20 wins, 107 ties, 3 losses, but several times slower when evaluations are cheap, so 1 is advised for expensive objectives only |
-| HillClimbing | `strategy` | "first" | "best" | worse: 10 wins, 73 ties, 47 losses |
+| HillClimbing | `improvement` | "first" | "best" | worse: 10 wins, 73 ties, 47 losses |
 | HillClimbing | `real_moves` | "coordinate" | "gaussian" | even: 34 wins, 37 ties, 37 losses |
 | TabuSearch | `tenure` | (7, 20) | "sqrt", 7 | worse: 12 wins, 92 ties, 26 losses, and 7 wins, 85 ties, 38 losses |
 | TabuSearch | `real_moves` | "coordinate" | "gaussian" | worse: 36 wins, 17 ties, 55 losses |
@@ -238,7 +239,7 @@ Details where ypea departs from an algorithm's paper or leaves an open point set
 - **HS:** Lee and Geem (2005) use a fixed bandwidth in the units of each variable and keep the old value when a step leaves the bounds. The 2001 paper works on discrete values and moves a value to a neighboring one.
 - **ICA:** the paper uses a linear power (cost minus the largest cost) on raw objective values, and `competition="paper"` applies the paper's rule to the rank-based total costs. The paper removes every empire without colonies, and here only the weakest empire is checked after each competition. Colonies are split with largest remainder rounding, so the counts add up. The paper stops when one empire is left, and here the run continues until a limit.
 - **IPOP-CMA-ES:** `tol_hist_fun` defaults to 1e-12, where the paper uses zero.
-- **MOEA/D:** of the two children of SBX, the first is kept (SBX swaps them at random). `batch=True` is a variant that is not in the paper. Its children cannot use the improvements made earlier in the same iteration, although on ZDT1 and DTLZ2 both modes reach a similar IGD.
+- **MOEA/D:** of the two children of SBX, the first is kept (SBX swaps them at random). `update="generational"` is a variant that is not in the paper. Its children cannot use the improvements made earlier in the same iteration, although on ZDT1 and DTLZ2 both modes reach a similar IGD.
 - **MOPSO:** the grid spans the range of the repository in each objective and is computed again after every change (the paper moves the grid bounds only when a new member falls outside them). Hypercubes with one member get fitness 10 like the others. r1 and r2 are drawn for each component, and mutation acts after the move and before the evaluation. A full repository drops a random member of its most crowded hypercube, and of members with equal objective values and violation only the first is kept.
 - **NSGA-II:** the initial population also gets crowding distances, so the first tournaments use them. A full tie in a tournament is decided by a coin. The competitors are drawn with replacement and compared by front, where Deb's C code pairs two shuffled copies of the population and compares by direct domination.
 - **NSGA-III:** when the hyperplane through the extreme points does not exist, the intercepts fall back to the largest values in the first front (the paper does not say what to do). The ideal and extreme points are kept over the whole run, as the paper's text (Section IV C) says, while its Algorithm 2 computes them from S_t alone. Aspiration points supplied by the user are not supported. The constrained NSGA-III of part II, which changes the selection and the niching for infeasible solutions, is not implemented.

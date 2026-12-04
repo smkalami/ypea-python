@@ -93,14 +93,25 @@ def plot_responses(result):
     gains = np.vstack([result.best.solution.gains, ZIEGLER_NICHOLS])
     y, u = simulate(gains[:, 0], gains[:, 1], gains[:, 2])
     labels = ["tuned", "Ziegler and Nichols"]
+    styles = ["-", "--"]
 
     fig, (top, bottom) = plt.subplots(2, 1, figsize=(7, 5), sharex=True)
     for i in range(2):
-        top.plot(TIMES, y[i], label=labels[i])
-        bottom.plot(TIMES, u[i], label=labels[i])
+        top.plot(TIMES, y[i], styles[i], label=labels[i])
+        bottom.plot(TIMES, u[i], styles[i], label=labels[i])
+
+    limit = 1.0 + MAX_OVERSHOOT
     top.axhline(1.0, color="gray", linestyle=":")
-    top.axhline(1.0 + MAX_OVERSHOOT, color="red", linestyle="--", linewidth=0.8)
-    bottom.axhline(MAX_CONTROL, color="red", linestyle="--", linewidth=0.8)
+    top.axhline(limit, color="red", linestyle=":", linewidth=1)
+    top.text(TIMES[-1], 1.0, "set point 1 ", ha="right", va="top", color="gray")
+    top.text(TIMES[-1], limit, f"overshoot limit {limit:g} ", ha="right", va="bottom", color="red")
+    peak = np.argmax(y[1])
+    top.annotate(f"{100 * (y[1, peak] - 1):.0f}% overshoot", (TIMES[peak], y[1, peak]), xytext=(20, 0),
+                 textcoords="offset points", va="center")
+
+    bottom.axhline(MAX_CONTROL, color="red", linestyle=":", linewidth=1)
+    bottom.text(TIMES[-1], MAX_CONTROL, f"control limit |u| ≤ {MAX_CONTROL:g} ",
+                ha="right", va="top", color="red")
     top.set_ylabel("output y")
     bottom.set_ylabel("control u")
     bottom.set_xlabel("time (s)")

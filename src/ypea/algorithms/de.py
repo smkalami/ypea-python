@@ -73,7 +73,13 @@ class DE(Algorithm):
     def __init__(self, strategy=None, *, base_vector="rand", diff_vectors_count=1,
                  crossover_method="bin", crossover_prob=0.9, beta_min=0.5, beta_max=0.5, **kwargs):
         if strategy is not None:
-            base_vector, diff_vectors_count, crossover_method = parse_strategy(strategy)
+            parsed = parse_strategy(strategy)
+            base = _BASES.get(base_vector, base_vector)
+            given = (base, diff_vectors_count, _CROSSOVERS.get(crossover_method, crossover_method))
+            for value, default, part in zip(given, ("rand", 1, "bin"), parsed, strict=True):
+                if value != default and value != part:
+                    raise ValueError(f"strategy {strategy!r} disagrees with {value!r}: give one or the other")
+            base_vector, diff_vectors_count, crossover_method = parsed
         self.base_vector = _BASES.get(base_vector, base_vector)
         self.diff_vectors_count = diff_vectors_count
         self.crossover_method = _CROSSOVERS.get(crossover_method, crossover_method)
@@ -84,6 +90,10 @@ class DE(Algorithm):
     @property
     def strategy(self):
         return f"DE/{self.base_vector}/{self.diff_vectors_count}/{self.crossover_method}"
+
+    @strategy.setter
+    def strategy(self, value):
+        self.base_vector, self.diff_vectors_count, self.crossover_method = parse_strategy(value)
 
     def validate(self):
         super().validate()

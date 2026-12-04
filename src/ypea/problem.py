@@ -112,7 +112,7 @@ class Problem:
         self.equality_atol, self.equality_rtol = float(equality_atol), float(equality_rtol)
         self.equality_scale = equality_scale
         #: (atol, rtol, scale) of the equality constraints
-        self.equality_tolerance = (self.equality_atol, self.equality_rtol, scale)
+        self._equality_tolerance = (self.equality_atol, self.equality_rtol, scale)
         if constraint_scaling is not True and constraint_scaling is not False:
             cs = np.asarray(constraint_scaling, dtype=float)
             if cs.ndim != 1 or not cs.size or not (np.all(np.isfinite(cs)) and np.all(cs > 0)):
@@ -173,7 +173,7 @@ class Problem:
         decoded solution."""
         if self.objective is None:
             raise ValueError("this problem has no objective")
-        return parse_result(self.objective(solution), self.n_obj, self.equality_tolerance)
+        return parse_result(self.objective(solution), self.n_obj, self._equality_tolerance)
 
 
 def equality_violation(h, eq=None, n=None):

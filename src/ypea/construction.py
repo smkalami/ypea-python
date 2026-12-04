@@ -20,6 +20,8 @@ import numpy as np
 
 from .variables import BinarySelection, FixedSum, Integer, Partition, Permutation, Real, Selection, _ranks_to_codes
 
+__all__ = []  # internal: the ant construction used by ACO and GRASP
+
 MAX_TABLE = 10**7  # entries in one Integer weight table
 
 

@@ -265,7 +265,7 @@ def make_problem():
 
 
 def plot_schedule(problem, result):
-    """The use of each resource per day in the best schedule, under its capacity."""
+    """The use of each resource per day in the best schedule, at or below its capacity."""
     import matplotlib.pyplot as plt
 
     project = problem.info["project"]
@@ -281,10 +281,14 @@ def plot_schedule(problem, result):
             use[start[j]:start[j] + project.duration[j]] += project.demand[j][r]
         ax.bar(days, use, width=1.0, align="edge", color=colors(r), alpha=0.7)
         ax.axhline(project.capacity[r], color="black", linestyle="--", linewidth=1)
+        ax.text(end, project.capacity[r], f" capacity {project.capacity[r]}", va="center")
         ax.set_ylim(0, max(project.capacity) + 2)
         ax.set_ylabel(f"resource {r + 1}")
+    axes[-1].set_xlim(0, end)
+    axes[-1].set_xticks(list(range(0, end - 10, 20)) + [end])  # the last tick is the project end
     axes[-1].set_xlabel("day")
-    axes[0].set_title(f"{problem.name}: makespan {end}, the dashed lines are the capacities")
+    fig.supylabel("units in use per day", fontsize=10)
+    axes[0].set_title(f"{problem.name}: {end}-day schedule")
     fig.tight_layout()
     return fig
 

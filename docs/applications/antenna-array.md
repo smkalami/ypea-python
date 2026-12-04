@@ -5,8 +5,8 @@ A linear antenna array is a row of small antennas (elements) fed with the same s
 One cheap way to lower it is *thinning*: switch some elements off. All elements stay identical and fed with the same amplitude, which keeps the hardware simple. The question is which ones to switch off.
 
 <figure markdown="span">
-  ![A row of elements, some on and some off, and the pattern they make with its main beam and side lobes](../assets/figures/sketch-antenna-array.svg)
-  <figcaption>Which elements are on decides the side lobes. The highest one, the peak side lobe level, is what we minimize.</figcaption>
+  ![An illustrative radiation pattern with its main beam at broadside, side lobes and the peak side lobe level, above an example symmetric layout of elements, some on and some off](../assets/figures/sketch-antenna-array.svg)
+  <figcaption>Which elements are on decides the side lobes. The highest one, the peak side lobe level relative to the main beam, is what we minimize. The pattern is illustrative, not computed from this layout.</figcaption>
 </figure>
 
 This example uses a common test case, a thinned array of 100 elements (Haupt 1994 started this line of work with a genetic algorithm):
@@ -95,7 +95,7 @@ The local search methods win here because one element switched on or off changes
 
 <figure markdown="span">
   ![The pattern of the best thinned array against the full array, and the elements that are on](../assets/figures/antenna-array.svg)
-  <figcaption>The best ILS design (seed 0): 80 of 100 elements on and a peak side lobe level of -21.30 dB, against -13.26 dB for the full array. Many side lobes reach the same height: lowering one of them raises another.</figcaption>
+  <figcaption>The best ILS design (seed 0): 80 of 100 elements on and a peak side lobe level of -21.30 dB, against -13.26 dB for the full array. Many side lobes reach the same height: lowering one of them raises another. The dashed lines mark each peak side lobe level outside the main beam. Only half of the pattern is shown, since the other half is its mirror image. In the strip, blue elements are on, and the black line marks the center of the mirrored layout.</figcaption>
 </figure>
 
 ## Try it on your own array

@@ -221,11 +221,14 @@ def plot_validation(result, max_lag):
     fig, (ax_u, ax_y) = plt.subplots(2, 1, figsize=(7.5, 5), sharex=True, height_ratios=[1, 2.2])
     ax_u.plot(t, U_VALIDATION, color="gray")
     ax_u.set_ylabel("input u")
-    ax_y.plot(t, Y_VALIDATION, color="black", linewidth=2.5, alpha=0.35, label="measured output")
-    ax_y.plot(t, free_run(best, max_lag), color="tab:blue", label=f"model of {result.algorithm} (free run)")
+    prediction = free_run(best, max_lag)
+    rms = np.sqrt(np.mean((prediction - Y_VALIDATION) ** 2))
+    ax_y.plot(t, Y_VALIDATION, color="black", linewidth=1.8, alpha=0.35, label="measured output")
+    ax_y.plot(t, prediction, color="tab:blue", linewidth=1.2, label=f"model selected by {result.algorithm}")
+    ax_y.set_title(f"Free-run prediction on {N_VALIDATION} validation samples, RMS error {rms:.3f}")
     ax_y.set_xlabel("time step (validation data)")
     ax_y.set_ylabel("output y")
-    ax_y.legend(loc="lower left", fontsize=8)
+    ax_y.legend(loc="upper left", fontsize=8)
     fig.tight_layout()
     return fig
 

@@ -40,7 +40,11 @@ from .variables import (
     Selection,
 )
 
-__all__ = ["Neighborhood", "ProblemNeighborhood", "neighborhood"]
+__all__ = [
+    "BinarySelectionNeighborhood", "FixedSumNeighborhood", "IntegerNeighborhood", "Neighborhood",
+    "PartitionNeighborhood", "PermutationNeighborhood", "ProblemNeighborhood", "RealNeighborhood",
+    "SelectionNeighborhood", "neighborhood",
+]
 
 INF = np.inf
 

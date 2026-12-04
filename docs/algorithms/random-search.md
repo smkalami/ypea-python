@@ -30,5 +30,5 @@ RS on sphere
 
 <figure markdown="span">
   ![Random Search solutions on Rastrigin at four iterations, and its convergence](../assets/figures/algorithm-random-search.png)
-  <figcaption>Random Search with default settings on Rastrigin in two dimensions.</figcaption>
+  <figcaption>Random Search with default settings, 50 iterations on Rastrigin in two dimensions (seed 1). The red points are a fresh batch of random samples. The diamond keeps the best one found in all batches. The open diamond is the best solution so far, and the plus sign the global minimum.</figcaption>
 </figure>

@@ -57,10 +57,10 @@ def test_best_and_trace_are_tracked_per_evaluation(sphere10):
 
 def test_maximization():
     p = ypea.Problem(ypea.Real("x", shape=5, lb=-10, ub=10), neg_sphere_obj, sense="max")
-    r = ypea.PSO(max_iter=100, pop_size=30, w=0.5, wdamp=1, c1=1, c2=2).solve(p, seed=1)
+    r = ypea.PSO(max_iter=100, pop_size=30, w=0.5, w_damp=1, c1=1, c2=2).solve(p, seed=1)
     assert -1e-6 < r.best.obj_value <= 0
     m = ypea.Problem(p.vars, sphere_obj, sense="min")
-    r2 = ypea.PSO(max_iter=100, pop_size=30, w=0.5, wdamp=1, c1=1, c2=2).solve(m, seed=1)
+    r2 = ypea.PSO(max_iter=100, pop_size=30, w=0.5, w_damp=1, c1=1, c2=2).solve(m, seed=1)
     assert r2.best.obj_value == -r.best.obj_value  # max of -f mirrors min of f exactly
     assert np.all(np.diff(r.history.best_obj_value) >= 0)
 
@@ -182,3 +182,32 @@ def test_alg_best_values_are_numbers_and_solutions_print_plainly():
     assert all(type(f) is float and type(v) is float for f, v in seen)
     assert seen[-1][0] == result.best.obj_value
     assert "np." not in repr(result.best.solution)
+
+
+def test_api_freeze_fixes():
+    import random as std_random
+
+    namespace = {"random": std_random}
+    exec("from ypea import *", namespace)
+    assert namespace["random"] is std_random  # the star import keeps Python's random module
+
+    h = ypea.DE(max_nfe=300).solve(ypea.benchmarks.problem("sphere", dim=2), seed=0).history
+    assert isinstance(h.at_nfe(300), float) and h.at_nfe([100, 300]).shape == (2,)
+
+    with pytest.raises(ValueError, match="pop_size"):
+        ypea.Sequence([ypea.DE(), ypea.HC()], pop_size=50)
+    with pytest.raises(TypeError):
+        ypea.benchmarks.multi_problem("zdt1", 30)
+    with pytest.raises(TypeError):
+        ypea.problems.circle_tsp(30, 1)
+
+    de = ypea.DE("DE/best/2/exp")
+    assert ypea.DE(**de.params()).strategy == "DE/best/2/exp"
+    de.strategy = "DE/rand/1/bin"
+    assert (de.base_vector, de.diff_vectors_count, de.crossover_method) == ("rand", 1, "bin")
+    with pytest.raises(ValueError, match="disagrees"):
+        ypea.DE("best/1/bin", base_vector="rand-to-best")
+
+    with pytest.raises(TypeError, match="PermutationOperators"):
+        ypea.operators.NativeCrossover(ypea.operators.pmx, types=ypea.Permutation)
+

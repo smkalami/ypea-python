@@ -13,7 +13,9 @@ Define an optimization problem once, then solve it with any of the algorithms::
     print(result.best.solution.x, result.best.obj_value)
 """
 
-from . import benchmarks, callbacks, experiment, indicators, operators, plot, problems, random, tuning
+from . import benchmarks, callbacks, experiment, indicators, operators, plot, problems, tuning
+from . import neighborhoods as neighborhoods  # imported, but left out of `from ypea import *`
+from . import random as random
 from .algorithm import Algorithm
 from .algorithms import *  # noqa: F403
 from .algorithms import __all__ as _algorithms
@@ -39,13 +41,13 @@ from .variables import (
     Variable,
 )
 
-__version__ = "0.11.0"
+__version__ = "1.0.0"
 
 __all__ = [
     "Algorithm", "AskTell", "Binary", "BinaryPartition", "BinarySelection", "Comparator", "Experiment", "FixedSum",
     "History", "Individual", "Integer", "Partition", "Permutation", "Population", "Problem", "Real",
     "Report", "Result", "Selection", "Solution", "StudioRng", "Variable", "benchmarks", "callbacks",
-    "derive_seed", "experiment", "indicators", "operators", "plot", "problems", "random", "tune", "tuning",
+    "derive_seed", "experiment", "indicators", "operators", "plot", "problems", "tune", "tuning",
     "Evaluations", "Front", "scalarize",
     *_algorithms,
 ]

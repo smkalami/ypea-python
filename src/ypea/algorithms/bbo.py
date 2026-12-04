@@ -15,7 +15,7 @@ class BBO(Algorithm):
     rates lambda = 1 - mu. Every feature k of habitat i immigrates with probability
     lambda_i from a habitat j != i chosen by roulette wheel on mu:
     x_ik + alpha * (x_jk - x_ik). Every feature then mutates with probability
-    ``mutation_prob`` by a normal step. All new habitats are built from the same
+    ``mutation_rate`` by a normal step. All new habitats are built from the same
     population (synchronous). The best ``keep_rate`` share of the old habitats is kept,
     and the rest of the population is filled with the best new habitats.
 
@@ -24,7 +24,7 @@ class BBO(Algorithm):
     keep_rate : share of the best habitats kept from one iteration to the next (elitism)
     alpha : migration step. 1 (the default) copies the feature. Smaller values blend it
         with the current one.
-    mutation_prob : probability that a feature mutates
+    mutation_rate : probability that a feature mutates
     mutation_step_size : standard deviation of the mutation step (code units)
     mutation_step_size_damp : the step size is multiplied by this after every iteration
 
@@ -37,12 +37,13 @@ class BBO(Algorithm):
 
     name = "Biogeography-based Optimization"
     short_name = "BBO"
+    renamed = {"mutation_prob": ("mutation_rate", None)}
 
-    def __init__(self, *, keep_rate=0.2, alpha=1.0, mutation_prob=0.1, mutation_step_size=0.05,
+    def __init__(self, *, keep_rate=0.2, alpha=1.0, mutation_rate=0.1, mutation_step_size=0.05,
                  mutation_step_size_damp=0.99, **kwargs):
         self.keep_rate = keep_rate
         self.alpha = alpha
-        self.mutation_prob = mutation_prob
+        self.mutation_rate = mutation_rate
         self.mutation_step_size = mutation_step_size
         self.mutation_step_size_damp = mutation_step_size_damp
         super().__init__(**kwargs)
@@ -51,7 +52,7 @@ class BBO(Algorithm):
         super().validate()
         check(is_real(self.keep_rate, 0, 1), "keep_rate must be in [0, 1]")
         check(is_real(self.alpha, 0), "alpha must be nonnegative")
-        check(is_real(self.mutation_prob, 0, 1), "mutation_prob must be in [0, 1]")
+        check(is_real(self.mutation_rate, 0, 1), "mutation_rate must be in [0, 1]")
         check(is_real(self.mutation_step_size, 0), "mutation_step_size must be nonnegative")
         check(is_real(self.mutation_step_size_damp, 0) and self.mutation_step_size_damp > 0,
               "mutation_step_size_damp must be positive")
@@ -79,7 +80,7 @@ class BBO(Algorithm):
             src = np.array([np.searchsorted(C[i], u[i], side="right") for i in range(n)])
             src = np.minimum(src, n - 1)  # guards against round off in the last cumulative sum
             Xnew = np.where(migrate, X + self.alpha * (X[src, np.arange(d)] - X), X)
-        mutate = self.rng.random((n, d)) <= self.mutation_prob
+        mutate = self.rng.random((n, d)) <= self.mutation_rate
         Xnew = Xnew + mutate * self._sigma * self.rng.standard_normal((n, d))
         new = self.sort(self.evaluate(Xnew))
         rows = np.r_[np.arange(self._keep), n + np.arange(n - self._keep)]

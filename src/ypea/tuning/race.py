@@ -22,6 +22,7 @@ from pathlib import Path
 
 import numpy as np
 
+from ..algorithm import rename_settings
 from ..evaluation import parse_values
 from ..experiment import stats, store
 from ..result import _plain
@@ -76,7 +77,7 @@ class TuneResult:
         })
 
 
-def tune(algorithm_class, problems, budget, space=None, max_nfe_per_run=10_000, fixed=None, seed=0,
+def tune(algorithm_class, problems, budget, *, space=None, max_nfe_per_run=10_000, fixed=None, seed=0,
          n_jobs=1, first_test=5, alpha=0.05, output=None) -> TuneResult:
     """Tune the settings of ``algorithm_class`` by iterated racing.
 
@@ -114,7 +115,7 @@ def tune(algorithm_class, problems, budget, space=None, max_nfe_per_run=10_000, 
     probabilities that move toward the parent's value. Elites cannot be dropped before the
     new settings have seen the instances that the elites have seen.
     """
-    fixed = dict(fixed or {})
+    fixed = rename_settings(algorithm_class, fixed or {})
     problems = list(problems)
     if any(p.n_obj > 1 for p in problems):
         raise ValueError("tune races single-objective problems only: it compares one final value per run. "
@@ -313,7 +314,7 @@ def run_one(task):
     if v > 0 and r.constraint_scale is not None:  # raw units, since each run has its own scales
         sols = problem.decode(r.best.position[None])
         raw = problem.objective(sols) if problem.vectorized else [problem.objective(sols[0])]
-        v = float(parse_values(raw, 1, problem.vectorized, problem.n_obj, problem.equality_tolerance)[1][0])
+        v = float(parse_values(raw, 1, problem.vectorized, problem.n_obj, problem._equality_tolerance)[1][0])
     if path is not None:
         store.write_json(path, {"key": key, "f": f, "v": v, "settings": _plain(settings),
                                 "problem": problem.name, "seed": seed})

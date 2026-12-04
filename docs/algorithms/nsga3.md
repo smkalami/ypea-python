@@ -53,5 +53,5 @@ print(len(result.front), score)
 
 <figure markdown="span">
   ![Front found by NSGA-III on ZDT1](../assets/figures/algorithm-nsga3.png)
-  <figcaption>NSGA-III with default settings on ZDT1.</figcaption>
+  <figcaption>NSGA-III with default settings on ZDT1 with 10 variables, 10 000 evaluations (seed 1), a separate run from the example above. Each dot is one solution of <code>result.front</code>, and the dashed line is the true front.</figcaption>
 </figure>

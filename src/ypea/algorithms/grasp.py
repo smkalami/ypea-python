@@ -31,8 +31,8 @@ class GRASP(LocalSearch):
         in later GRASP work) or a fixed value in [0, 1]
     pheromone, tour, order : the construction tables, as in the ant colony algorithms (the name
         "pheromone" is kept so both use the same tables)
-    strategy : "first" (default) or "best" improvement in the local search
-    batch, candidate_size, moves, step : as in ``HillClimbing``
+    improvement : "first" (default) or "best" improvement in the local search
+    batch, candidate_size, moves, step, real_moves : as in ``HillClimbing``
 
     References: T. A. Feo and M. G. C. Resende, "Greedy randomized adaptive search
     procedures", Journal of Global Optimization 6, 1995, 109 to 133. M. G. C. Resende and
@@ -42,15 +42,16 @@ class GRASP(LocalSearch):
 
     name = "Greedy Randomized Adaptive Search Procedure"
     short_name = "GRASP"
+    renamed = {"strategy": ("improvement", None)}
 
     def __init__(self, *, heuristic=None, alpha=None, pheromone="successor", tour=False, order="random",
-                 strategy="first", batch=10, **kwargs):
+                 improvement="first", batch=10, **kwargs):
         self.heuristic = heuristic
         self.alpha = alpha
         self.pheromone = pheromone
         self.tour = tour
         self.order = order
-        self.strategy = strategy
+        self.improvement = improvement
         self.batch = batch
         super().__init__(**kwargs)
 
@@ -62,7 +63,7 @@ class GRASP(LocalSearch):
         check(self.pheromone in ("successor", "position"), "pheromone must be 'successor' or 'position'")
         check(isinstance(self.tour, bool), "tour must be True or False")
         check(self.order in ("random", "fixed"), "order must be 'random' or 'fixed'")
-        check(self.strategy in ("first", "best"), "strategy must be 'first' or 'best'")
+        check(self.improvement in ("first", "best"), "improvement must be 'first' or 'best'")
         check(is_int(self.batch, 1), "batch must be a positive integer")
 
     @property
@@ -84,7 +85,7 @@ class GRASP(LocalSearch):
         self.restarts = 0
         self.cons, self.greedy = self._construction(self.problem)
         if self._x0 is not None:
-            self.pop = self.descend(self.initial_population(1), self.strategy, self.batch)
+            self.pop = self.descend(self.initial_population(1), self.improvement, self.batch)
         else:
             self.pop = None
             self.iterate()
@@ -95,4 +96,4 @@ class GRASP(LocalSearch):
     def iterate(self):
         alpha = self.rng.random() if self.alpha is None else self.alpha
         trial = self.evaluate(self.cons.build(self.greedy, 1, self.rng, rcl=alpha))
-        self.pop = self.descend(trial, self.strategy, self.batch)
+        self.pop = self.descend(trial, self.improvement, self.batch)

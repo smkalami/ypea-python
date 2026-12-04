@@ -89,7 +89,7 @@ Two infeasible solutions with exactly the same violation are ordered by their ob
 
 <figure markdown="span">
   ![DE on a constrained problem with two variables](../assets/figures/constraints.svg)
-  <figcaption>DE with the feasibility rules on min (x - 2)² + (y - 1)² with x² ≤ y and x + y ≤ 2. The first population is mostly infeasible. After 8 iterations it has moved into the feasible region, and the best solution sits on its boundary at (1, 1), not at the unconstrained minimum (2, 1).</figcaption>
+  <figcaption>DE with the feasibility rules on min (x - 2)² + (y - 1)² with x² ≤ y and x + y ≤ 2. The population at iteration 1 (open circles) is mostly infeasible. By iteration 8 (red) it has moved into the feasible region. After 40 iterations the best solution (star) sits where the two boundaries meet, at (1, 1), not at the unconstrained minimum (2, 1).</figcaption>
 </figure>
 
 **Scaling of the constraints.** Constraints often differ in size, say a stress in megapascals and a length in meters, and the largest would decide every raw sum. So, as Deb (2000) recommends, each constraint is scaled before the sum. With `constraint_scaling=True` (the default) a run divides each constraint by its largest violation among its first solutions and keeps these scales for the whole run.

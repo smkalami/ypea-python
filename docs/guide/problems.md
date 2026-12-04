@@ -37,8 +37,8 @@ problem = ypea.Problem(
 Every variable is stored as a block of numbers in [0, 1], called codes or random keys. The algorithms see only the codes, so every algorithm works with every variable type. A variable knows how many codes it needs (`code_size`), how to turn codes into values (`decode`) and values back into codes (`encode`).
 
 <figure markdown="span">
-  ![Codes in [0, 1] and their decoded values for each variable type](../assets/figures/encoding.svg)
-  <figcaption>Each variable type turns its block of codes into a value. A permutation sorts its codes, a selection takes the first k of that order, a partition splits the order at its separator codes, and a fixed sum scales the codes to the target.</figcaption>
+  ![Random codes in [0, 1] for seven variable types, the rule each type applies, and the decoded value](../assets/figures/encoding.svg)
+  <figcaption>Seven of the types with random codes. Each type applies its own rule (in italics) to turn its block of codes into a value. The dark code of the partition is its separator. The sections below show each rule step by step.</figcaption>
 </figure>
 
 | Type | Decodes to | Typical use |
@@ -77,6 +77,11 @@ print(ypea.Real("x", shape=5, lb=-10, ub=10).decode(codes))
 
 Each code maps linearly onto the range: 0.7 gives -10 + 0.7 * 20 = 4.
 
+<figure markdown="span">
+  ![How Real decodes the codes 0.7, 0.1, 0.4, 0.9 and 0.2 to 4, -8, -2, 8 and -6](../assets/figures/encode-real.svg)
+  <figcaption>Each numbered dot is one item. Its code on [0, 1] moves straight down to the same relative place on [lb, ub].</figcaption>
+</figure>
+
 ### Integer and Binary
 
 `Integer(name, shape=None, lb=0, ub=1)`: integers in [lb, ub], both included, each equally likely for uniform codes. `Binary(name, shape=None)` is an integer in [0, 1].
@@ -95,7 +100,17 @@ print(ypea.Binary("b", shape=5).decode(codes))
 [[1 0 0 1 0]]
 ```
 
+<figure markdown="span">
+  ![How Integer with lb=1 and ub=6 decodes the codes 0.7, 0.1, 0.4, 0.9 and 0.2 to 5, 1, 3, 6 and 2](../assets/figures/encode-integer.svg)
+  <figcaption>[0, 1] is cut into six equal bins, one per integer from 1 to 6. Each numbered dot is one item's code, and it takes the value of its bin. The row below lists the values in item order, as decode returns them.</figcaption>
+</figure>
+
 For `Binary`, a code of 0.5 or more gives 1.
+
+<figure markdown="span">
+  ![How Binary decodes the codes 0.7, 0.1, 0.4, 0.9 and 0.2 to 1, 0, 0, 1 and 0](../assets/figures/encode-binary.svg)
+  <figcaption>Binary is an integer with two bins: codes below 0.5 give 0, and the others give 1.</figcaption>
+</figure>
 
 ### Permutation
 
@@ -115,6 +130,11 @@ print(ypea.Permutation("p", n=5).decode(codes))
 
 Each item owns the code at its position: item 0 has 0.7, item 1 has 0.1, and so on. Sorted from smallest to largest, the codes 0.1, 0.2, 0.4, 0.7 and 0.9 belong to items 1, 4, 2, 0 and 3, and that is the permutation.
 
+<figure markdown="span">
+  ![How Permutation sorts the codes 0.7, 0.1, 0.4, 0.9 and 0.2 into the order 1, 4, 2, 0, 3](../assets/figures/encode-permutation.svg)
+  <figcaption>Each item keeps its color. Sorting the codes moves the items into the order of the permutation, which the lower row reads from left to right.</figcaption>
+</figure>
+
 ### Selection and BinarySelection
 
 `Selection(name, n, k, count=None)`: an ordered selection of k distinct items out of n, the first k of the permutation. `BinarySelection(name, n, k, count=None)` gives the same choice as a 0/1 mask with exactly k ones.
@@ -132,6 +152,18 @@ print(ypea.BinarySelection("m", n=5, k=2).decode(codes))
 [[1 4]]
 [[0 1 0 0 1]]
 ```
+
+The two smallest codes, 0.1 and 0.2, belong to items 1 and 4, so those two are chosen.
+
+<figure markdown="span">
+  ![How Selection with k=2 chooses items 1 and 4, the items with the two smallest codes](../assets/figures/encode-selection.svg)
+  <figcaption>The items are sorted as for a permutation, and the first k = 2 are chosen. The faded items are left out.</figcaption>
+</figure>
+
+<figure markdown="span">
+  ![How BinarySelection turns the same choice into the mask 0, 1, 0, 0, 1](../assets/figures/encode-binary-selection.svg)
+  <figcaption>BinarySelection makes the same choice and returns it as a 0/1 mask in item order: a 1 for each chosen item.</figcaption>
+</figure>
 
 ### Partition and BinaryPartition
 
@@ -153,6 +185,16 @@ print(ypea.BinaryPartition("g", n=4, k=2).decode(codes))
 ```
 
 Here the first four codes belong to items 0 to 3, and the fifth (0.2) is the separator. Sorted, the order is item 1, the separator, then items 2, 0 and 3. So item 1 forms the first group and items 2, 0 and 3 the second.
+
+<figure markdown="span">
+  ![How Partition sorts four items and one separator, giving the groups [1] and [2, 0, 3]](../assets/figures/encode-partition.svg)
+  <figcaption>The separator (dark) is sorted together with the items. Where it lands, it cuts the sorted order into groups: the items before it form group 0 and the items after it form group 1.</figcaption>
+</figure>
+
+<figure markdown="span">
+  ![How BinaryPartition writes the same groups as a 2 by 4 matrix of zeros and ones](../assets/figures/encode-binary-partition.svg)
+  <figcaption>BinaryPartition gives the same groups as a (k, n) matrix: row g has a 1 in the column of each item in group g, so every column has exactly one 1.</figcaption>
+</figure>
 
 ### FixedSum
 
@@ -177,6 +219,13 @@ print(x.round(2), x.sum(axis=1))
 [[1.59 2.96 0.45]
  [5.63 1.85 2.51]] [ 5. 10.]
 ```
+
+In the first example the five codes add up to 2.3, so each value is its code divided by 2.3.
+
+<figure markdown="span">
+  ![How FixedSum divides the codes 0.7, 0.1, 0.4, 0.9 and 0.2 by their sum 2.3 to get shares that add up to 1](../assets/figures/encode-fixed-sum.svg)
+  <figcaption>Each code is divided by the sum of all codes, 2.3, and multiplied by the target, 1. The values keep the proportions of the codes and fill the target exactly. The labels are rounded to three decimals.</figcaption>
+</figure>
 
 ## Random samples
 

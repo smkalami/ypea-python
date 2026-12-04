@@ -39,6 +39,8 @@ A callback may read, but should not change, the state of the run:
 | `alg.pop` | the current population (`pop.X` codes, `pop.F` objective values, `pop.V` violations) |
 | `alg.problem` | the problem, for example `alg.problem.decode_one(alg.best.X[0])` |
 
+These attributes, together with `alg.front` in multi-objective runs, `alg.rng` and `alg.seed`, are stable. Other attributes that an algorithm keeps during a run (for example `sigma` in CMA-ES or `tau` in the ant colony methods) are internal and may change between releases.
+
 ## Stopping a run
 
 A callback that returns True stops the run, with the stop reason `"callback"`. Here the run stops as soon as the best value drops below 0.001:

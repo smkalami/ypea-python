@@ -39,5 +39,5 @@ Other operators from `ypea.operators` replace the defaults, for example `ypea.NS
 
 <figure markdown="span">
   ![Front found by NSGA-II on ZDT1](../assets/figures/algorithm-nsga2.png)
-  <figcaption>NSGA-II with default settings on ZDT1.</figcaption>
+  <figcaption>NSGA-II with default settings on ZDT1 with 10 variables, 10 000 evaluations (seed 1), a separate run from the example above. Each dot is one solution of <code>result.front</code>, and the dashed line is the true front.</figcaption>
 </figure>

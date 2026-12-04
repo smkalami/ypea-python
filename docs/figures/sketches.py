@@ -20,7 +20,7 @@ OUT = Path(__file__).resolve().parent.parent / "assets" / "figures"
 
 def job_shop():
     """A small schedule: 3 jobs on 3 machines, as a Gantt chart with its makespan."""
-    s = Sketch(720, 330, seed=5)
+    s = Sketch(720, 280, seed=5)
     colors = {"J1": "blue", "J2": "green", "J3": "yellow"}
     # (job, machine, start, duration) of a feasible schedule with makespan 9
     operations = [
@@ -54,44 +54,52 @@ def job_shop():
     for y in range(top - 6, axis_y - 8, 16):
         s.line(makespan_x, y, makespan_x, y + 8, color="red", width=2)
     s.text(makespan_x, top - 18, "makespan = 9", size=16, color="#e03131")
-
-    for i, (job, color) in enumerate(colors.items()):
-        s.rect(140 + i * 110, 295, 22, 18, color=color, width=1.5)
-        s.text(170 + i * 110, 304, job, size=16, anchor="start")
     return s
 
 
 def economic_dispatch():
-    """Generators with rising cost curves feed a load through a bus, with losses on the way."""
+    """Generators with different cost curves feed a bus. The load gets the power, the rest is lost."""
     s = Sketch(720, 400, seed=3)
     colors = ["blue", "green", "yellow", "violet"]
     rows = [50, 135, 220, 305]
     bus_x = 430
+    # schematic units: (lowest output, highest output, cost a + b P + c P^2), all on shared scales
+    units = [
+        (0.10, 1.00, 0.05, 0.15, 0.55),
+        (0.35, 0.80, 0.30, 0.30, 0.90),
+        (0.05, 0.55, 0.10, 0.20, 3.00),
+        (0.45, 0.90, 0.40, 0.60, 0.30),
+    ]
 
     for i in range(4):
         y = rows[i]
         color = colors[i]
         s.circle(70, y, 32, color=color, label=f"G{i + 1}", size=20)
 
-        # a small cost curve: the cost grows faster than the output
+        # a small cost curve over the unit's own output range
         x0, y0 = 120, y + 26
         s.line(x0, y0, x0 + 70, y0, width=1.4)
         s.line(x0, y0, x0, y0 - 50, width=1.4)
-        t = np.linspace(0, 1, 6)
-        curve = np.column_stack([x0 + 6 + 58 * t, y0 - 6 - 38 * t**2])
-        s.curve(curve, color=color, width=1.8)
-        s.text(x0 + 74, y0 - 2, "P", size=13, anchor="start")
-        s.text(x0, y0 - 60, "cost", size=13)
+        low, high, a, b, c = units[i]
+        power = np.linspace(low, high, 6)
+        cost = a + b * power + c * power**2
+        curve = np.column_stack([x0 + 4 + 62 * power, y0 - 46 * cost / 1.25])
+        s.curve(curve, color=color, width=2.2)
 
         s.arrow(220, y - 8, bus_x - 6, y - 8)
         s.text(320, y - 26, f"P{i + 1}", size=16)
+    s.text(120, 14, "fuel cost ($/h)", size=13, anchor="start", color="#495057")
+    s.text(155, rows[0] + 40, "output (MW)", size=13, color="#495057")
 
     s.line(bus_x, 20, bus_x, 330, width=4)
     s.text(bus_x, 350, "bus", size=15)
     s.arrow(bus_x + 6, 178, 530, 178)
-    s.text(485, 160, "losses", size=13, color="#495057")
+    s.text(485, 160, "delivered", size=13, color="#495057")
     s.rect(540, 130, 150, 96, color="red", label="load")
     s.text(615, 250, "demand", size=17)
+    s.arrow(bus_x + 6, 290, 500, 290, color="gray", width=1.6, head=10)
+    s.text(508, 290, "losses", size=15, anchor="start", color="#495057")
+    s.text(580, 340, "generation = demand + losses", size=15)
     s.text(360, 385, "meet the demand at the lowest total cost", size=15, color="#495057")
     return s
 
@@ -100,30 +108,35 @@ def pid_tuning():
     """A feedback loop: set point, error, PID controller, plant and the measured output."""
     s = Sketch(720, 260, seed=4)
     y_mid = 100
+    junction = 90
 
-    s.text(40, y_mid - 22, "set point", size=15)
-    s.arrow(20, y_mid, 108, y_mid)
-    s.circle(125, y_mid, 16, color="gray")
-    s.text(125, y_mid + 1, "+", size=16)
-    s.text(110, y_mid + 30, "-", size=20)
+    s.text(44, y_mid - 36, "set point", size=15)
+    s.arrow(10, y_mid, junction - 17, y_mid)
+    s.circle(junction, y_mid, 16, color="gray")
+    s.text(junction - 24, y_mid - 14, "+", size=18)
+    s.text(junction + 14, y_mid + 30, "-", size=22)
 
-    s.arrow(142, y_mid, 218, y_mid)
-    s.text(180, y_mid - 18, "e", size=16)
+    s.arrow(junction + 17, y_mid, 218, y_mid)
+    s.text(160, y_mid - 18, "e", size=16)
+    s.text(162, y_mid + 18, "set point - y", size=13, color="#495057")
     s.rect(220, y_mid - 40, 150, 80, color="blue", label="PID")
-    s.text(295, y_mid + 58, "Kp, Ki, Kd", size=15, color="#1971c2")
+    s.text(295, y_mid - 56, "Kp, Ki, Kd", size=15, color="#1971c2")
 
     s.arrow(372, y_mid, 448, y_mid)
-    s.text(410, y_mid - 18, "u", size=16)
+    s.text(410, y_mid - 18, "u", size=18)
     s.rect(450, y_mid - 40, 150, 80, color="green", label="plant")
 
     s.arrow(602, y_mid, 700, y_mid)
-    s.text(660, y_mid - 18, "y", size=16)
+    s.text(660, y_mid - 18, "y", size=18)
 
-    # the measured output goes back to the comparison
+    # the measured output goes back to the comparison, and to the D term of the controller
     s.line(650, y_mid, 650, 210, width=1.8)
-    s.line(650, 210, 125, 210, width=1.8)
-    s.arrow(125, 210, 125, y_mid + 18)
-    s.text(390, 232, "measured output", size=15)
+    s.line(650, 210, junction, 210, width=1.8)
+    s.arrow(junction, 210, junction, y_mid + 18)
+    s.circle(295, 210, 4, color=None, fill="#1e1e1e", width=1)
+    s.arrow(295, 206, 295, y_mid + 42, width=1.6, head=10)
+    s.text(305, 175, "y for the D term", size=13, anchor="start", color="#495057")
+    s.text(470, 232, "measured output", size=15)
     return s
 
 
@@ -140,18 +153,27 @@ def portfolio():
     # the front: the most return for each level of risk
     t = np.linspace(0, 1, 9)
     front = np.column_stack([120 + 430 * t**1.6, 280 - 220 * np.sqrt(t)])
-    s.curve(front, color="blue", width=3)
-    s.text(430, 40, "best trade-offs", size=16, color="#1971c2")
+    s.curve(front, color="gray", width=3)
+    s.text(600, 40, "unconstrained efficient frontier", size=16, anchor="end", color="#495057")
 
     # ordinary portfolios: more risk than needed for their return
     for _ in range(14):
         x = s.rng.uniform(200, 560)
         top = 280 - 220 * np.sqrt(((x - 120) / 430) ** (1 / 1.6))
         y = s.rng.uniform(top + 25, 300)
+        if 300 < x < 560 and 115 < y < 192:
+            continue  # keep the labels of the blue point clear
         s.circle(x, y, 7, color="gray", width=1.4)
 
-    s.circle(330, 150, 9, color="green", width=1.6)
-    s.text(342, 172, "10 assets", size=14, anchor="start", color="#2f9e44")
+    # one portfolio of 10 assets, and the frontier straight above it
+    x, y = 330, 152
+    frontier_y = 280 - 220 * np.sqrt(((x - 120) / 430) ** (1 / 1.6))
+    for dash_y in range(int(frontier_y) + 6, y - 12, 10):
+        s.line(x, dash_y, x, dash_y + 5, color="blue", width=1.6)
+    s.circle(x, y, 9, color="blue", width=1.6)
+    s.text(x - 14, y + 22, "one portfolio of 10 assets", size=14, anchor="start", color="#1971c2")
+    s.text(x + 12, (frontier_y + y) / 2, "higher return at the same risk", size=14, anchor="start",
+           color="#495057")
     return s
 
 
@@ -180,7 +202,7 @@ def supply_chain():
         for x, y in open_sites:
             distances.append((cx - x) ** 2 + (cy - y) ** 2)
         x, y = open_sites[int(np.argmin(distances))]
-        s.line(cx, cy, x, y, color="gray", width=1)
+        s.line(cx, cy, x, y, color="gray", width=1.2, strokes=1)
     for cx, cy in customers:
         s.circle(cx, cy, 8, color="blue", width=1.4)
 
@@ -190,14 +212,16 @@ def supply_chain():
             s.rect(x - 14, y - 14, 28, 28, color="gray", width=1.4)
             s.text(x, y + 30, "closed", size=13, color="#495057")
         else:
-            half = 16 if size == 1 else 26
-            s.rect(x - half, y - half, 2 * half, 2 * half, color=color, width=2)
-            s.text(x, y + half + 16, "small" if size == 1 else "large", size=13)
+            half = 20 if size == 1 else 30
+            s.rect(x - half, y - half, 2 * half, 2 * half, color=color, width=2,
+                   label="small" if size == 1 else "large", size=13)
 
     s.rect(20, 330, 18, 18, color="green", width=1.4)
     s.text(46, 339, "green energy", size=13, anchor="start")
     s.rect(170, 330, 18, 18, color="violet", width=1.4)
     s.text(196, 339, "grid energy", size=13, anchor="start")
+    s.circle(329, 339, 8, color="blue", width=1.4)
+    s.text(346, 339, "customer", size=13, anchor="start")
     return s
 
 
@@ -209,30 +233,33 @@ def system_identification():
     t = np.linspace(0, 1, 12)
     s.curve(np.column_stack([30 + 150 * t, 90 - 28 * np.sin(5 * t) - 10 * t]), color=None, stroke="#495057",
             width=2.2)
-    s.text(105, 140, "input u", size=16)
+    s.text(105, 140, "measured input u", size=16)
     s.arrow(195, 85, 270, 85)
     s.rect(280, 40, 170, 90, color="gray", label="system ?", size=20)
     s.arrow(460, 85, 535, 85)
     s.curve(np.column_stack([545 + 150 * t, 85 - 30 * np.sin(9 * t) * np.cos(3 * t)]), stroke="#1971c2",
             width=2.2)
-    s.text(620, 140, "output y", size=16, color="#1971c2")
+    s.text(620, 140, "measured output y", size=16, color="#1971c2")
 
     # the candidate terms: the search picks some, least squares gives their coefficients
     terms = [
         ("1", False), ("y(t-1)", True), ("y(t-2)", False), ("u(t-1)", True), ("u(t-2)", True),
         ("y(t-1)²", False), ("y(t-1) u(t-1)", True), ("y(t-2)²", True), ("u(t-1) u(t-2)", False), ("...", False),
     ]
-    left, top, w, h, gap = 30, 200, 124, 44, 12
+    left, top, w, h, gap_x, gap_y = 30, 200, 124, 44, 12, 20
     for i, (name, chosen) in enumerate(terms):
-        x = left + (i % 5) * (w + gap)
-        y = top + (i // 5) * (h + gap)
+        x = left + (i % 5) * (w + gap_x)
+        y = top + (i // 5) * (h + gap_y)
         if name == "...":
             s.text(x + w / 2, y + h / 2, name, size=20)
             continue
         s.rect(x, y, w, h, color="green" if chosen else "gray", width=2.2 if chosen else 1.4,
                label=name, size=15)
-    s.text(360, 345, "candidate terms: the search picks which ones (green),", size=16, color="#2f9e44")
-    s.text(360, 372, "least squares gives their coefficients", size=16, color="#2f9e44")
+        if chosen:  # a check mark in the corner
+            s.polyline([(x + w - 20, y - 10), (x + w - 14, y - 4), (x + w - 3, y - 17)], stroke="#2f9e44",
+                       width=2.6)
+    s.text(360, 172, "build candidate terms from earlier samples of u and y", size=16, color="#495057")
+    s.text(360, 345, "Five terms selected. Least squares fits their coefficients.", size=16)
     return s
 
 
@@ -256,16 +283,19 @@ def vrptw():
             (x1, y1), (x2, y2) = stops[k], stops[k + 1]
             v = np.array([x2 - x1, y2 - y1], dtype=float)
             v /= np.linalg.norm(v)
-            gap1 = 26 if k == 0 else 20
-            gap2 = 26 if k == len(stops) - 2 else 20
+            gap1 = 32 if k == 0 else 20
+            gap2 = 32 if k == len(stops) - 2 else 20
             s.arrow(x1 + gap1 * v[0], y1 + gap1 * v[1], x2 - gap2 * v[0], y2 - gap2 * v[1], width=1.6, head=10)
         for number, x, y, window in customers:
             s.circle(x, y, 17, color=color, label=number, size=16)
             away = np.array([x - depot[0], y - depot[1]], dtype=float)
             away /= np.linalg.norm(away)  # the window goes on the side away from the depot
-            s.text(x + 54 * away[0], y + 36 * away[1], window, size=13, color="#495057")
+            if number == 1:  # the first window is spelled out
+                s.text(x, y - 36, f"{window}: service may start from 8 to 9", size=13, color="#495057")
+            else:
+                s.text(x + 54 * away[0], y + 36 * away[1], window, size=13, color="#495057")
 
-    s.rect(depot[0] - 22, depot[1] - 22, 44, 44, color="red", label="D", size=17)
+    s.rect(depot[0] - 28, depot[1] - 22, 56, 44, color="red", label="depot", size=14)
 
     # the giant tour, cut into the three routes
     top, left, box = 385, 175, 44
@@ -278,7 +308,8 @@ def vrptw():
         if position < 8:
             x = left + position * box - 2
             s.line(x, top - 8, x, top + box + 4, color="red", width=2.2)
-    s.text(left + 8 * box + 12, top + box / 2, "split into routes", size=15, anchor="start")
+    s.text(left + 8 * box + 12, top + box / 2 - 10, "split where capacity", size=14, anchor="start")
+    s.text(left + 8 * box + 12, top + box / 2 + 10, "and time windows allow", size=14, anchor="start")
     return s
 
 
@@ -291,6 +322,10 @@ def antenna_array():
     # the pattern: a tall main beam in the middle and smaller side lobes that fall off
     s.arrow(left, base, right + 20, base, width=1.8, head=11)
     s.text(right + 18, base + 20, "angle", size=15, anchor="end")
+    s.arrow(left, base, left, top - 4, width=1.8, head=11)
+    s.text(left - 8, top - 16, "relative amplitude", size=15, anchor="start")
+    s.text(right + 18, top - 16, "illustrative radiation pattern", size=15, anchor="end", color="#495057")
+    s.text(center, base + 16, "broadside", size=15)
     lobe_width = 46
     s.curve([(center - lobe_width, base), (center - 26, 110), (center, top + 10), (center + 26, 110),
              (center + lobe_width, base)], color="blue", width=2.4)
@@ -322,7 +357,7 @@ def antenna_array():
         else:
             s.rect(x0 + i * step - 10, y - 10, 20, 20, color="gray", width=1.2)
     s.line(center, y - 22, center, y + 22, color="gray", width=1.2)
-    s.text(x0 - 22, y, "array", size=16, anchor="end")
+    s.text(center, y - 33, "example symmetric layout", size=15, color="#495057")
     s.rect(200, 380, 18, 18, color="blue", width=1.4)
     s.text(226, 389, "on", size=15, anchor="start")
     s.rect(290, 380, 18, 18, color="gray", width=1.2)
@@ -332,41 +367,53 @@ def antenna_array():
 
 
 def water_network():
-    """A reservoir feeds two loops of pipes, each pipe sized from a catalog, each node with its pressure."""
+    """A reservoir feeds two loops of pipes, each pipe with its diameter, each node with its pressure head."""
     s = Sketch(720, 400, seed=5)
-    # nodes: (x, y, pressure head label)
+    # nodes: (x, y, pressure head in m of the design printed on the page)
     nodes = {
-        2: (300, 90, "53 m"),
-        3: (130, 90, "30 m"),
-        4: (300, 210, "43 m"),
-        5: (130, 210, "34 m"),
-        6: (300, 330, "30 m"),
-        7: (130, 330, "31 m"),
+        2: (300, 90, 53.25),
+        3: (130, 90, 30.46),
+        4: (300, 210, 43.45),
+        5: (130, 210, 33.80),
+        6: (300, 330, 30.44),
+        7: (130, 330, 30.55),
     }
     # pipes: (from, to, line width for its diameter)
     pipes = [(2, 3, 3), (2, 4, 7), (4, 5, 1.5), (4, 6, 7), (6, 7, 3), (3, 5, 3), (5, 7, 1)]
     reservoir = (430, 90)
+    lowest = 100.0
+    for _, _, head in nodes.values():
+        lowest = min(lowest, head)
 
     s.line(reservoir[0] - 28, reservoir[1], nodes[2][0], nodes[2][1], width=9, color="blue")
     for a, b, width in pipes:
         (x1, y1, _), (x2, y2, _) = nodes[a], nodes[b]
         s.line(x1, y1, x2, y2, width=width, color="blue")
-    for x, y, pressure in nodes.values():
-        s.circle(x, y, 15, color="green" if pressure != "30 m" else "yellow", width=1.6)
-        s.text(x + 22, y - 22, pressure, size=14, anchor="start", color="#495057")
+    for x, y, head in nodes.values():
+        s.circle(x, y, 15, color="yellow" if head < 31 else "green", width=1.6)
+        label = f"{head:.2f} m"
+        if head == lowest:
+            s.circle(x, y, 23, color=None, stroke="#e03131", width=1.8)
+            label = f"{head:.2f} m (lowest)"
+        s.text(x + 22, y - 24, label, size=14, anchor="start", color="#495057")
     s.rect(reservoir[0] - 28, reservoir[1] - 40, 56, 60, color="teal")
     s.text(reservoir[0], reservoir[1] + 40, "reservoir", size=15)
     s.text(215, 385, "at least 30 m of pressure at every node", size=15)
 
-    # the catalog: wider pipes cost more
-    left, top = 500, 150
-    s.text(left + 80, top - 25, "catalog", size=16)
-    sizes = [("1 in", 2, 1), ("4 in", 11, 1.5), ("10 in", 32, 3), ("16 in", 90, 7), ("18 in", 130, 9)]
-    for i, (label, cost, width) in enumerate(sizes):
-        y = top + 40 * i
-        s.line(left, y, left + 70, y, width=width, color="blue")
-        s.text(left + 86, y, label, size=14, anchor="start")
-        s.text(left + 130, y, f"{cost} $/m", size=14, anchor="start", color="#495057")
+    # the pipe sizes of this design: wider pipes cost more
+    left, top = 470, 175
+    s.text(left + 115, top - 62, "pipe sizes used in this design", size=14)
+    s.text(left + 105, top - 30, "diameter (in)", size=12, color="#495057")
+    s.text(left + 190, top - 30, "cost ($/m)", size=12, color="#495057")
+    sizes = [(1, 2, 1), (4, 11, 1.5), (10, 32, 3), (16, 90, 7), (18, 130, 9)]
+    for i, (inches, cost, width) in enumerate(sizes):
+        y = top + 34 * i
+        s.line(left, y, left + 60, y, width=width, color="blue")
+        s.text(left + 105, y, inches, size=14)
+        s.text(left + 190, y, cost, size=14, color="#495057")
+
+    s.circle(left + 8, 360, 8, color="yellow", width=1.4)
+    s.text(left + 24, 360, "less than 1 m above the limit", size=13, anchor="start")
     return s
 
 
@@ -379,13 +426,18 @@ def graph_coloring():
     names = ["blue", "green", "yellow"]
     panels = [
         (40, [0, 1, 0, 1, 0, 1, 2], "3 colors: no conflict"),
-        (400, [0, 1, 0, 1, 0, 1, 0], "2 colors: 3 conflicts"),
+        (400, [0, 1, 0, 1, 0, 1, 0], "this 2-coloring: 3 conflicts"),
     ]
     for left, colors, title in panels:
         for a, b in edges:
             (x1, y1), (x2, y2) = points[a], points[b]
             conflict = colors[a] == colors[b]
-            s.line(left + x1, y1, left + x2, y2, color="red" if conflict else None, width=3.2 if conflict else 2.0)
+            s.line(left + x1, y1, left + x2, y2, color="red" if conflict else None, width=3.2 if conflict else 2.0,
+                   strokes=1)
+            if conflict:  # a cross, so the conflicts can be counted without color
+                mx, my = left + (x1 + x2) / 2, (y1 + y2) / 2
+                s.line(mx - 7, my - 7, mx + 7, my + 7, width=2.2, strokes=1)
+                s.line(mx - 7, my + 7, mx + 7, my - 7, width=2.2, strokes=1)
         for v, (x, y) in enumerate(points):
             s.circle(left + x, y, 22, color=names[colors[v]], label=v + 1, size=16)
         s.text(left + 160, 340, title, size=18)
@@ -393,38 +445,43 @@ def graph_coloring():
 
 
 def inventory():
-    """A supplier, a warehouse and four shops, and the (s, S) rule each location follows."""
+    """A supplier, a warehouse and four shops, and the (s, S) rule of the warehouse."""
     s = Sketch(840, 360, seed=5)
-    s.rect(20, 125, 110, 60, color="gray", label="supplier", size=16)
-    s.rect(220, 115, 120, 80, color="violet", label="warehouse", size=16)
-    s.arrow(134, 155, 214, 155, width=1.6, head=10)
-    s.text(174, 140, "5 days", size=13, color="#495057")
+    s.rect(10, 125, 100, 60, color="gray", label="supplier", size=16)
+    s.rect(190, 115, 112, 80, color="violet", label="warehouse", size=16)
+    s.arrow(114, 155, 184, 155, width=1.6, head=10)
+    s.text(149, 140, "5 days", size=13, color="#495057")
 
     shops = [40, 120, 200, 280]
     for k, y in enumerate(shops):
-        s.rect(430, y - 25, 90, 50, color="blue", label=f"shop {k + 1}", size=15)
-        s.arrow(344, 155 + 0.1 * (y - 155), 424, y, width=1.6, head=10)
-        s.arrow(524, y, 574, y, width=1.2, head=8, color="gray")
-        s.circle(590, y, 9, color="yellow", width=1.4)
-    s.text(352, 262, "2 days", size=13, color="#495057")
-    s.text(590, 322, "random demand", size=13)
-    s.text(590, 340, "(lost when empty)", size=13, color="#495057")
+        s.rect(372, y - 25, 80, 50, color="blue", label=f"shop {k + 1}", size=15)
+        s.arrow(306, 155 + 0.1 * (y - 155), 366, y, width=1.6, head=10)
+        s.arrow(456, y, 494, y, width=1.2, head=8, color="gray")
+        s.circle(510, y, 9, color="yellow", width=1.4)
+    s.text(280, 22, "2 days to every shop", size=13, color="#495057")
+    s.text(510, 322, "random demand", size=13)
+    s.text(510, 340, "(lost when empty)", size=13, color="#495057")
 
-    # the (s, S) rule: a sawtooth stock level
-    left, base, top = 690, 230, 70
-    s.line(left, base, left, top - 10, width=1.4)
-    s.line(left, base, 820, base, width=1.4)
-    s.line(left, top, 820, top, color="green", width=1.2)
-    s.line(left, 170, 820, 170, color="red", width=1.2)
-    s.text(left - 6, top, "S", size=14, anchor="end", color="#2b8a3e")
-    s.text(left - 6, 170, "s", size=14, anchor="end", color="#c92a2a")
-    stock = [
-        (left, 75), (715, 120), (735, 168), (750, 185), (755, 185),
-        (755, 78), (785, 130), (805, 170), (815, 190), (820, 190),
-    ]
-    s.polyline(stock, color="blue", width=1.8)
-    s.text(755, 255, "order up to S", size=13)
-    s.text(755, 273, "when at or below s", size=13)
+    # the (s, S) rule of the warehouse: its inventory position over the days
+    left, right, base = 612, 826, 250
+    big_s, small_s = 80, 190
+    s.arrow(left, base, left, 46, width=1.4, head=9)
+    s.arrow(left, base, right + 6, base, width=1.4, head=9)
+    s.text(left - 6, 32, "inventory position", size=13, anchor="start")
+    s.text(right + 6, base + 16, "day", size=13, anchor="end")
+    s.line(left, big_s, right, big_s, color="green", width=1.4)
+    s.line(left, small_s, right, small_s, color="red", width=1.4)
+    s.text(right, big_s - 12, "S, order-up-to level", size=13, anchor="end", color="#2b8a3e")
+    s.text(right, small_s + 14, "s, reorder point", size=13, anchor="end", color="#c92a2a")
+
+    review_x, review_y = 700, 205  # the first daily review at or below s
+    s.polyline([(left, big_s), (review_x, review_y)], color="blue", width=1.8)
+    s.line(review_x, review_y, review_x, big_s, color="blue", width=1.8)
+    s.polyline([(review_x, big_s), (right, 165)], color="blue", width=1.8)
+    s.circle(review_x, review_y, 4, color=None, fill="#1971c2", stroke="#1971c2", width=1)
+    s.text(review_x + 6, 168, "order placed", size=13, anchor="start", color="#1971c2")
+    s.text(719, 290, "warehouse: order up to S", size=13)
+    s.text(719, 308, "when the position is at or below s", size=13)
     return s
 
 
@@ -455,16 +512,17 @@ def tsp():
             s.circle(x, y, 15, color="blue", label=str(i), size=15)
         s.text(center_x, 290, title, size=17)
 
-    s.arrow(300, 160, 420, 160, width=1.8, head=12)
-
     # the tour as a permutation, before and after: the middle part is reversed
     box, top = 36, 335
     for row, (left, tour) in enumerate([(30, before), (420, after)]):
         for k, city in enumerate(tour):
             color = ("red" if row == 0 else "green") if 3 <= k <= 5 else "gray"
             s.rect(left + k * box, top, box - 4, box - 4, color=color, label=str(city), size=15)
+        # a bracket under the reversed part
+        x1, x2, y = left + 3 * box, left + 6 * box - 4, top + box + 4
+        s.polyline([(x1, y), (x1, y + 8), (x2, y + 8), (x2, y)], stroke="#495057", width=1.4)
     s.arrow(330, top + 16, 405, top + 16, width=1.6, head=10)
-    s.text(368, top - 14, "reverse", size=14, color="#495057")
+    s.text(368, top - 14, "reverse 5, 4, 3", size=14, color="#495057")
     return s
 
 
@@ -488,11 +546,13 @@ def project_scheduling():
         s.text(x, y + 44, labels[name], size=13, color="#495057")
     s.text(200, 305, "duration, workers needed", size=14, color="#495057")
 
-    # the schedule: (activity, start, duration, workers, level) stacked under the capacity of 4 workers
+    # the schedule: (activity, start, duration, workers, level) stacked under the capacity of 4 workers.
+    # D moves down when A ends, so the top of the stack always shows the workers in use.
     blocks = [
         ("A", 0, 3, 2, 0),
         ("B", 0, 2, 2, 2),
-        ("D", 2, 3, 1, 2),
+        ("D", 2, 1, 1, 2),
+        ("D", 3, 2, 1, 0),
         ("C", 5, 2, 4, 0),
         ("E", 7, 2, 2, 0),
     ]
@@ -502,9 +562,11 @@ def project_scheduling():
                workers * height - 2, color=colors[name], label=name, size=16)
     s.arrow(left, bottom, left + 9.7 * unit, bottom, width=1.6, head=10)
     s.arrow(left, bottom, left, bottom - 4.8 * height, width=1.6, head=10)
-    for t in range(0, 10, 3):
+    for t in [0, 2, 3, 5, 7, 9]:
+        s.line(left + t * unit, bottom - 4, left + t * unit, bottom + 4, width=1.4)
         s.text(left + t * unit, bottom + 18, t, size=13)
-    s.text(left + 9 * unit, bottom + 18, 9, size=13)
+    s.text(left + 4 * unit, bottom - 2.6 * height, "C ready,", size=13, color="#495057")
+    s.text(left + 4 * unit, bottom - 2.2 * height, "waits", size=13, color="#495057")
     s.text(left + 4.5 * unit, bottom + 42, "days", size=15)
     s.text(left, bottom - 4.8 * height - 14, "workers", size=15)
 

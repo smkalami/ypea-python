@@ -3,8 +3,8 @@
 A PID controller keeps a process at its set point: a temperature, a speed, a level. It measures the output `y`, computes the error `e` between the set point and `y`, and sets the control signal `u` from three terms: proportional to the error (gain Kp), to its integral (Ki), and to its rate of change (Kd). Tuning means choosing the three gains.
 
 <figure markdown="span">
-  ![A feedback loop with a PID controller and a plant](../assets/figures/sketch-pid-tuning.svg)
-  <figcaption>The controller compares the set point with the measured output and drives the plant with the control signal u.</figcaption>
+  ![A feedback loop: the error between the set point and the output y enters the PID controller, which also reads y for its derivative term and drives the plant with u](../assets/figures/sketch-pid-tuning.svg)
+  <figcaption>The controller compares the set point with the measured output y and drives the plant with the control signal u. Its derivative term acts on y instead of the error.</figcaption>
 </figure>
 
 Here the plant is three equal first order lags in a row, with transfer function 1 / (s + 1)^3, a standard test case. The goal is a fast and accurate response to a unit step of the set point, measured by the ITAE (the integral of time times the absolute error), under two limits:
@@ -108,7 +108,7 @@ CMA-ES and L-SHADE find the same best gains in every run. DE, GA and PSO stay wi
 
 <figure markdown="span">
   ![Step responses and control signals of the tuned and the Ziegler and Nichols controllers](../assets/figures/pid-tuning.svg)
-  <figcaption>The tuned controller (blue) rises faster and settles with little overshoot. Its control signal starts at the actuator limit of 10 (red dashed line). The Ziegler and Nichols controller (orange) overshoots by 54 percent.</figcaption>
+  <figcaption>The tuned controller (blue, solid) rises faster and stays under the overshoot limit. Its control signal starts at the actuator limit of 10. The Ziegler and Nichols controller (orange, dashed) overshoots by 54 percent.</figcaption>
 </figure>
 
 ## Try it on your own plant

@@ -25,7 +25,7 @@ class VNS(LocalSearch):
     - "reduced": no local search, only shaking.
 
     The local search runs to a local optimum, with first or best improvement
-    (``strategy``). With Real variables it then halves the step, down to ``step_min``.
+    (``improvement``). With Real variables it then halves the step, down to ``step_min``.
 
     Parameters
     ----------
@@ -33,7 +33,7 @@ class VNS(LocalSearch):
     k_max : largest number of shaking moves: an int (default 5) or "size" (the number of
         elements, items or components)
     shaking : "distinct" (default) or "random" (k moves that may repeat elements)
-    strategy : "first" (default) or "best" improvement in the local search
+    improvement : "first" (default) or "best" improvement in the local search
     batch : neighbors evaluated together with first improvement (default 10, see ``HillClimbing``)
     candidate_size, moves, real_moves, step, step_min : as in ``HillClimbing`` (default
         1000, all kinds, "coordinate", 0.1, 1e-8)
@@ -47,13 +47,14 @@ class VNS(LocalSearch):
 
     name = "Variable Neighborhood Search"
     short_name = "VNS"
+    renamed = {"strategy": ("improvement", None)}
 
-    def __init__(self, *, variant="basic", k_max=5, shaking="distinct", strategy="first", batch=10,
+    def __init__(self, *, variant="basic", k_max=5, shaking="distinct", improvement="first", batch=10,
                  step_min=1e-8, **kwargs):
         self.variant = variant
         self.k_max = k_max
         self.shaking = shaking
-        self.strategy = strategy
+        self.improvement = improvement
         self.batch = batch
         self.step_min = step_min
         super().__init__(**kwargs)
@@ -63,7 +64,7 @@ class VNS(LocalSearch):
         check(self.variant in ("basic", "general", "reduced"), "variant must be 'basic', 'general' or 'reduced'")
         check(is_int(self.k_max, 1) or self.k_max == "size", "k_max must be a positive int or 'size'")
         check(self.shaking in ("distinct", "random"), "shaking must be 'distinct' or 'random'")
-        check(self.strategy in ("first", "best"), "strategy must be 'first' or 'best'")
+        check(self.improvement in ("first", "best"), "improvement must be 'first' or 'best'")
         check(is_int(self.batch, 1), "batch must be a positive integer")
         check(is_real(self.step_min, 0) and 0 < self.step_min <= self.step, "step_min must be in (0, step]")
 
@@ -76,7 +77,7 @@ class VNS(LocalSearch):
 
     def _descend(self, pop):
         levels = [None] if self.variant == "basic" else list(range(self.nb.levels))
-        return self.descend(pop, self.strategy, self.batch, levels)
+        return self.descend(pop, self.improvement, self.batch, levels)
 
     def iterate(self):
         if self.lost:  # a non-finite current solution tells nothing about its neighbors: start elsewhere

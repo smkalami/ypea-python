@@ -56,6 +56,11 @@ class Population:
         """The objective value of each row (the first column of ``F``)."""
         return self.F[:, 0]
 
+    @property
+    def violation(self) -> np.ndarray:
+        """The constraint violation of each row (0 when feasible), the same as ``V``."""
+        return self.V
+
     def __repr__(self):
         return f"Population(n={len(self)}, d={self.X.shape[1]})"
 

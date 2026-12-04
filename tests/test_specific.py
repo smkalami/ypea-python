@@ -108,7 +108,7 @@ def inf_plateau(sol):
 def test_ipop_fixes():
     from ypea.algorithms.ipop_cmaes import IPOPCMAES
 
-    a = IPOPCMAES(max_nfe=1000, incpopsize=1.1)
+    a = IPOPCMAES(max_nfe=1000, pop_size_factor=1.1)
     assert "mu" not in a.params() and type(a)(**a.params()).params() == a.params()
     p = ypea.Problem(ypea.Real("x", shape=3), inf_plateau)
     a.solve(p, seed=0)
@@ -121,7 +121,7 @@ def test_ipop_fixes():
 
 def test_small_bee_populations_still_search(sphere10):
     for t in ("standard", "probabilistic"):
-        r = ypea.BA(pop_size=3, type=t, max_iter=50).solve(sphere10, seed=0)
+        r = ypea.BA(pop_size=3, variant=t, max_iter=50).solve(sphere10, seed=0)
         assert r.stop_reason == "max_iter"
     a = ypea.ABC(pop_size=20, onlooker_count=0, max_iter=1)
     a.solve(sphere10, seed=0)

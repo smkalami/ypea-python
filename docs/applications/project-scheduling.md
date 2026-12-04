@@ -3,8 +3,8 @@
 A project is a set of activities, each with a known duration. Some activities must wait until others have ended: the walls go up only after the foundation is done. Each activity also needs resources while it runs, such as workers or machines, and each resource has a fixed capacity per day. The goal is the shortest *makespan*: the day when the last activity ends. This is the resource-constrained project scheduling problem (RCPSP). Building projects, product development, software releases and plant shutdowns for maintenance all look like this.
 
 <figure markdown="span">
-  ![Five activities with precedence arrows, and their schedule under a capacity of four workers](../assets/figures/sketch-project-scheduling.svg)
-  <figcaption>Five activities, each with its duration and the workers it needs. Without the worker limit, the project would take 7 days. With 4 workers, C cannot run beside D, so the project takes 9 days.</figcaption>
+  ![Five activities with precedence arrows, and their schedule under a capacity of four workers, where C waits from day 3 to day 5 for D to finish](../assets/figures/sketch-project-scheduling.svg)
+  <figcaption>Five activities, each with its duration and the workers it needs. Without the worker limit, the project would take 7 days. C is ready on day 3, but it needs all 4 workers, so it waits until D ends on day 5, and the project takes 9 days.</figcaption>
 </figure>
 
 This example solves instance j6021_4 of PSPLIB, the standard benchmark library of Kolisch and Sprecher (1996): 60 activities and 4 resources with capacities of 13, 15, 15 and 14 units per day.
@@ -258,8 +258,8 @@ Four setups, each with 10 seeded runs of 20 000 evaluations (about a minute a ru
 | ILS | 95 | 99.3 | 102 | 1 of 10 | 0.0% |
 
 <figure markdown="span">
-  ![The use of each resource per day in a schedule of 96 days](../assets/figures/project-scheduling.svg)
-  <figcaption>The schedule of GA with seed 3, 96 days long: the use of each resource per day, under its capacity (dashed).</figcaption>
+  ![The use of each resource per day in the 96-day schedule of GA with seed 3, with the capacity of each resource](../assets/figures/project-scheduling.svg)
+  <figcaption>The schedule of GA with a sampled start and seed 3, 96 days long, one day above the optimum of 95. The use of each resource per day stays at or below its capacity (dashed). Resource 1 finishes its work a few days before the end.</figcaption>
 </figure>
 
 GA from sampled lists does best: on average 97.4 days, 2.5 percent above the optimum, within 3 percent in 4 of 10 runs, and its best run found the optimum of 95. SA and ILS from random lists found the optimum once each in 10 runs, but like GA from random lists, they average 99 to 99.5 days.

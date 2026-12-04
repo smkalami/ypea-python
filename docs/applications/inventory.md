@@ -3,8 +3,8 @@
 A company keeps stock in a central warehouse and in four shops. Every day each location checks its stock and decides whether to order: the warehouse from a supplier, the shops from the warehouse. Too much stock costs money to hold, too little loses sales. The question is the ordering rule of each location, and the rules depend on each other: a shop that orders more takes stock that another shop may need.
 
 <figure markdown="span">
-  ![A supplier, a warehouse and four shops, and the (s, S) ordering rule](../assets/figures/sketch-inventory.svg)
-  <figcaption>The warehouse buys from a supplier and supplies four shops. Each location orders up to its level S when its stock falls to its reorder point s.</figcaption>
+  ![A supplier, a warehouse and four shops, and the inventory position of the warehouse jumping up to S on the day it falls to s or below](../assets/figures/sketch-inventory.svg)
+  <figcaption>The warehouse buys from a supplier and supplies four shops. Each location watches its inventory position, the stock on hand plus the stock on the way. When the position falls to its reorder point s or below, it orders up to its level S. The position jumps on the order day, while the delivery still takes 5 days to the warehouse and 2 days to a shop.</figcaption>
 </figure>
 
 Each location follows an (s, S) policy, a common rule in practice. Every day it looks at its *inventory position*, the stock on hand plus the stock already on the way. When the position is at or below the reorder point s, it orders enough to bring it up to the level S. The instance:
@@ -159,8 +159,8 @@ CMA-ES (with a population of 50) and L-SHADE reach the best known value in their
 On fresh demand, the policies of CMA-ES, L-SHADE and DE cost about the same, 131.6 to 131.9 per day on average. The best known policy itself costs 131.87 there, more than some policies that are worse in the search. In-sample differences of a few tenths are mostly the luck of the 60 scenarios, not real improvements. To separate policies that close, use more scenarios.
 
 <figure markdown="span">
-  ![Cost per day of each location: tuned alone and found by CMA-ES](../assets/figures/inventory.svg)
-  <figcaption>Cost per day of each location. With each location tuned alone, the warehouse costs 49.7 per day. In the CMA-ES policy it costs 21.9, while each shop costs a little more because it holds more stock. In all, 131.2 per day against 141.5.</figcaption>
+  ![Cost per day of each location, with the locations tuned separately and tuned jointly by CMA-ES](../assets/figures/inventory.svg)
+  <figcaption>Mean cost per day of each location on the 60 demand scenarios used for tuning. With each location tuned separately, the warehouse costs 49.7 per day. In the CMA-ES policy (seed 1) it costs 21.9, while each shop costs a little more because it holds more stock. In all, 131.2 per day against 141.5.</figcaption>
 </figure>
 
 ## Try it on your own inventory

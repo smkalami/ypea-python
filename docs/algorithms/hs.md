@@ -32,5 +32,5 @@ HS on sphere
 
 <figure markdown="span">
   ![HS solutions on Rastrigin at four iterations, and its convergence](../assets/figures/algorithm-hs.png)
-  <figcaption>HS with default settings on Rastrigin in two dimensions.</figcaption>
+  <figcaption>HS with default settings, 50 iterations on Rastrigin in two dimensions (seed 1). The red points are the harmonies in memory. In this seeded run they settle near a neighboring minimum of Rastrigin, not the global one. The open diamond is the best solution so far, and the plus sign the global minimum.</figcaption>
 </figure>

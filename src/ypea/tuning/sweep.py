@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ..algorithm import rename_settings
 from ..experiment import Experiment
 from .race import _new_configs
 from .spaces import Param, Space, as_space
@@ -23,7 +24,7 @@ def sweep(algorithm_class, settings, problems, runs=30, *, n=None, fixed=None, s
     Other keyword arguments (``max_nfe``, ``n_jobs``, ``output`` and so on) go to
     ``Experiment``, so a sweep is parallel and resumable like any experiment.
     """
-    fixed = dict(fixed or {})
+    fixed = rename_settings(algorithm_class, fixed or {})
     grid = isinstance(settings, dict) and not all(isinstance(v, Param) for v in settings.values())
     if grid:
         exp = Experiment.sweep(algorithm_class, {**settings, **{k: [v] for k, v in fixed.items()}}, problems,

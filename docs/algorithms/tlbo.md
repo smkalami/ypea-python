@@ -32,5 +32,5 @@ TLBO on sphere
 
 <figure markdown="span">
   ![TLBO solutions on Rastrigin at four iterations, and its convergence](../assets/figures/algorithm-tlbo.png)
-  <figcaption>TLBO with default settings on Rastrigin in two dimensions.</figcaption>
+  <figcaption>TLBO with default settings, 50 iterations on Rastrigin in two dimensions (seed 1). The red points are the learners. Each iteration evaluates the class twice, in the teacher and the learner phase. The open diamond is the best solution so far, and the plus sign the global minimum.</figcaption>
 </figure>

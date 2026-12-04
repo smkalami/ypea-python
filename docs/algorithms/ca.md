@@ -32,5 +32,5 @@ CA on sphere
 
 <figure markdown="span">
   ![CA solutions on Rastrigin at four iterations, and its convergence](../assets/figures/algorithm-ca.png)
-  <figcaption>CA with default settings on Rastrigin in two dimensions.</figcaption>
+  <figcaption>CA with default settings, 50 iterations on Rastrigin in two dimensions (seed 1). The red points are the current population. The open diamond is the best solution so far, and the plus sign the global minimum.</figcaption>
 </figure>

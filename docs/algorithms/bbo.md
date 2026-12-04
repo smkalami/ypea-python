@@ -32,5 +32,5 @@ BBO on sphere
 
 <figure markdown="span">
   ![BBO solutions on Rastrigin at four iterations, and its convergence](../assets/figures/algorithm-bbo.png)
-  <figcaption>BBO with default settings on Rastrigin in two dimensions.</figcaption>
+  <figcaption>BBO with default settings, 50 iterations on Rastrigin in two dimensions (seed 1). The red points are the habitats. Many of them sit on the same spot once the population converges, so the last two maps are close-ups around the best solution, and a number gives how many habitats share a spot. The open diamond is the best solution so far, and the plus sign the global minimum.</figcaption>
 </figure>

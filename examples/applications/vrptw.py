@@ -239,13 +239,25 @@ def plot_routes(problem, result):
     xy = data.xy
     colors = plt.colormaps["tab10"]
 
-    fig, ax = plt.subplots(figsize=(7, 5.5))
+    fig, ax = plt.subplots(figsize=(6, 5.5))
     for k, route in enumerate(routes):
         stops = [0] + route + [0]
-        ax.plot(xy[stops, 0], xy[stops, 1], "-o", color=colors(k % 10), markersize=4, label=f"vehicle {k + 1}")
-    ax.plot(xy[0, 0], xy[0, 1], "s", color="black", markersize=10, label="depot")
+        color = colors(k % 10)
+        ax.plot(xy[stops, 0], xy[stops, 1], "-o", color=color, markersize=4)
+        # an arrow on the way out shows the visit order
+        halfway = (xy[0] + xy[route[0]]) / 2
+        arrow = {"arrowstyle": "-|>", "color": color, "mutation_scale": 15}
+        ax.annotate("", xy=halfway, xytext=xy[0], arrowprops=arrow)
+        # the vehicle name just beyond the customer farthest from the depot
+        distances = np.linalg.norm(xy[route] - xy[0], axis=1)
+        far = xy[route[np.argmax(distances)]]
+        away = 14 * (far - xy[0]) / np.max(distances)
+        ax.annotate(f"V{k + 1}", far, xytext=away, textcoords="offset points", color=color, fontsize=11,
+                    fontweight="bold", ha="center", va="center")
+    ax.plot(xy[0, 0], xy[0, 1], "s", color="black", markersize=10)
+    ax.annotate("depot", xy[0], xytext=(8, -8), textcoords="offset points", va="top")
+    ax.margins(0.1)  # room for the vehicle names
     ax.set_aspect("equal")
-    ax.legend(loc="upper left", bbox_to_anchor=(1.0, 1.0), frameon=False)
     ax.set_title(f"{problem.name}: distance {distance:.2f} with {len(routes)} vehicles")
     fig.tight_layout()
     return fig

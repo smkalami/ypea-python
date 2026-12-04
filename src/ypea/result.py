@@ -41,17 +41,18 @@ class History:
     archive_size: np.ndarray | None = None
     trace_removed_nfe: np.ndarray | None = None
 
-    def at_nfe(self, points) -> np.ndarray:
+    def at_nfe(self, points) -> np.ndarray | float:
         """Best objective value found within each number of evaluations in ``points``.
 
-        Returns NaN for points before the first evaluation. One objective only.
+        A number for a single point, an array for several. NaN before the first evaluation.
+        One objective only.
         """
         if self.trace_removed_nfe is not None:
             raise ValueError("a multi-objective run has no best value: use front_at(nfe)")
         points = np.asarray(points)
         idx = np.searchsorted(self.trace_nfe, points, side="right") - 1
         out = np.where(idx >= 0, self.trace_obj_value[np.maximum(idx, 0)], np.nan)
-        return out
+        return float(out) if out.ndim == 0 else out
 
     def front_at(self, nfe) -> np.ndarray:
         """Several objectives: the objective values of the front after ``nfe`` evaluations,

@@ -10,6 +10,8 @@ All core classes are available from the top-level package, for example `ypea.Pro
     options:
       members: false
 
+Writing your own algorithm by subclassing `Algorithm` is provisional in the 1.x releases: the methods below are stable, but the helpers that the built-in algorithms use may change.
+
 ::: ypea.algorithm.Algorithm
     options:
       members:
@@ -59,6 +61,8 @@ All core classes are available from the top-level package, for example `ypea.Pro
 ::: ypea.population.Population
     options:
       members: true
+
+::: ypea.population.Best
 
 ::: ypea.comparison.Comparator
     options:

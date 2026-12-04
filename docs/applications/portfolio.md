@@ -3,8 +3,8 @@
 An investor splits a budget among assets. Markowitz's model measures a portfolio by its expected return and its risk, the variance of the return. Higher returns come with higher risk, so there is no single best portfolio: the *efficient frontier* holds the best trade-offs, the highest return for each level of risk. The investor then picks a point on it.
 
 <figure markdown="span">
-  ![Return against risk, with portfolios below a curved front](../assets/figures/sketch-portfolio.svg)
-  <figcaption>Each point is a portfolio. The front holds the best trade-offs between return and risk.</figcaption>
+  ![Return against risk: example portfolios below the unconstrained efficient frontier, and one portfolio of 10 assets with the higher return the frontier offers at the same risk](../assets/figures/sketch-portfolio.svg)
+  <figcaption>Each point is a portfolio. The unconstrained frontier (gray) holds the best trade-offs between return and risk. No portfolio of 10 assets (blue) can beat it.</figcaption>
 </figure>
 
 Without other rules, the frontier comes from quadratic programming. Real portfolios have more rules, which make the problem hard for exact methods. Here, as in Chang, Meade, Beasley and Sharaiha (2000), the portfolio holds exactly 10 of the 31 assets of the Hang Seng data (OR-Library `port1`), each with at least 1 percent of the budget. This is a problem with two objectives, mixed variables and a combinatorial part: which 10 assets to hold.
@@ -82,8 +82,8 @@ Five multi-objective algorithms, each with 10 seeded runs of 100 000 evaluations
 SPEA2 and NSGA-II give the best fronts, about 1 percent of the frontier's range away from it on average. MOPSO keeps a small archive and covers the front more thinly.
 
 <figure markdown="span">
-  ![The front of NSGA-II against the unconstrained efficient frontier](../assets/figures/portfolio.svg)
-  <figcaption>The front of NSGA-II (blue) lies along the unconstrained frontier (gray). At high returns it falls short: a portfolio of 10 assets with at least 1 percent each cannot put everything into the single best asset.</figcaption>
+  ![The front of NSGA-II with seed 1 against the unconstrained efficient frontier, return in percent](../assets/figures/portfolio.svg)
+  <figcaption>The front of NSGA-II with seed 1 (blue) lies along the unconstrained frontier (gray). At high returns it falls short: a portfolio of 10 assets with at least 1 percent each cannot put everything into the single best asset.</figcaption>
 </figure>
 
 ## Try it on your own data

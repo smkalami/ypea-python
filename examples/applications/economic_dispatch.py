@@ -10,8 +10,8 @@ Two classic test systems:
 
 Data: Z.-L. Gaing, IEEE Trans. Power Systems 18(3), 2003, 1187 to 1195, with the loss constant
 B00 = 0.0056 of the author's 2004 closure. N. Sinha, R. Chakrabarti and P. K. Chattopadhyay, IEEE
-Trans. Evolutionary Computation 7(1), 2003, 83 to 93. Both as reprinted in open sources and
-checked against published solutions.
+Trans. Evolutionary Computation 7(1), 2003, 83 to 93. The 6-unit data were checked against Gaing's
+paper, and the 13-unit data as reprinted in open sources, both against published solutions.
 
     python examples/applications/economic_dispatch.py         # solve both systems
     python examples/applications/economic_dispatch.py out     # also save a plot in out/
@@ -133,24 +133,41 @@ def make_problem_13():
 
 
 def plot_dispatch(result_6, result_13):
-    """The output of each unit in the best solutions, against its limits."""
+    """The output of each unit in the best solutions, against the range it may run in."""
     import matplotlib.pyplot as plt
 
     power_13 = np.append(result_13.best.solution.power, DEMAND_13 - np.sum(result_13.best.solution.power))
+    # the ramp rates narrow the 6-unit limits for this hour, as in make_problem_6
+    low_6 = np.maximum(P_MIN_6, P_PREVIOUS - RAMP_DOWN)
+    high_6 = np.minimum(P_MAX_6, P_PREVIOUS + RAMP_UP)
     systems = [
-        ("6 units", result_6.best.solution.power, P_MIN_6, P_MAX_6),
-        ("13 units", power_13, P_MIN_13, P_MAX_13),
+        (f"6 units, {result_6.algorithm}", result_6.best.solution.power, low_6, high_6),
+        (f"13 units, {result_13.algorithm}", power_13, P_MIN_13, P_MAX_13),
     ]
-    fig, axes = plt.subplots(1, 2, figsize=(10, 3.8), width_ratios=[6, 13])
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4), width_ratios=[6, 13], sharey=True)
     for ax, (name, power, low, high) in zip(axes, systems, strict=True):
         units = np.arange(1, len(power) + 1)
-        ax.bar(units, high - low, bottom=low, color="lightgray", label="limits")
-        ax.bar(units, power, width=0.5, color="tab:blue", label="output")
+        ax.bar(units, high - low, bottom=low, width=0.4, color="lightgray", label="allowed range")
+        ax.plot(units, power, "o", color="tab:blue", label="output", zorder=3)
         ax.set_xticks(units)
         ax.set_xlabel("unit")
         ax.set_title(name)
+
+    # prohibited zones of the 6 units are gaps in their range
+    for unit in range(6):
+        for zone_low, zone_high in ZONES[unit]:
+            axes[0].bar(unit + 1, zone_high - zone_low, bottom=zone_low, width=0.5, color="white")
+
+    # valve points of the 13 units, where the wavy cost curve has a kink
+    for unit in range(13):
+        valve_points = np.arange(P_MIN_13[unit], P_MAX_13[unit], np.pi / F_13[unit])
+        label = "valve point" if unit == 0 else None
+        axes[1].plot(np.full(len(valve_points), unit + 1), valve_points, "_", color="black", markersize=8,
+                     label=label)
+
     axes[0].set_ylabel("MW")
     axes[0].legend(loc="upper right")
+    axes[1].legend(loc="upper right")
     fig.tight_layout()
     return fig
 

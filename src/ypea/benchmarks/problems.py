@@ -114,7 +114,7 @@ class _MultiObjective:
         return self.fn(sol.x, **self.kwargs)
 
 
-def multi_problem(name, m=None, dim=None, front_points=1000):
+def multi_problem(name, *, m=None, dim=None, front_points=1000):
     """A ZDT, DTLZ or WFG benchmark as a vectorized ``Problem`` with one variable ``x``.
 
     Parameters

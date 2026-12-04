@@ -16,6 +16,7 @@ keywords = ["optimization", "metaheuristics", "evolutionary algorithms", "swarm 
             "particle swarm optimization", "differential evolution", "CMA-ES", "multi-objective optimization",
             "ant colony optimization", "tabu search", "benchmark"]
 classifiers = [
+    "Development Status :: 5 - Production/Stable",
     "Programming Language :: Python :: 3",
     "Intended Audience :: Science/Research",
     "Topic :: Scientific/Engineering :: Mathematics",
@@ -29,9 +30,9 @@ dev = ["pytest>=8", "ruff>=0.6", "scipy>=1.12"]
 docs = ["mkdocs-material", "mkdocstrings[python]"]
 
 [project.urls]
-Documentation = "https://smkalami.github.io/ypea-python/"
+Documentation = "https://smkalami.github.io/ypea-docs/"
 Source = "https://github.com/smkalami/ypea-python"
-Changelog = "https://smkalami.github.io/ypea-python/changelog/"
+Changelog = "https://smkalami.github.io/ypea-docs/changelog/"
 Issues = "https://github.com/smkalami/ypea-python/issues"
 "Original toolbox" = "https://github.com/smkalami/ypea"
 

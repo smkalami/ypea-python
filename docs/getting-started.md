@@ -165,7 +165,7 @@ ax.figure.savefig("tour.png")
 
 <figure markdown="span">
   ![Convergence and best tour of the TSP example](assets/figures/getting-started-tsp.svg)
-  <figcaption>The TSP example above: the best tour length against the evaluations (left) and the optimal tour (right).</figcaption>
+  <figcaption>The TSP example above: the best tour length against the evaluations, with the point where it reached the optimum (left), and the optimal tour (right).</figcaption>
 </figure>
 
 ## Examples

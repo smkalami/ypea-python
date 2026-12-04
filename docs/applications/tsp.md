@@ -3,7 +3,7 @@
 A salesman starts from home, visits every city once and comes back. The goal is the shortest tour. Drilling holes in a circuit board, picking items in a warehouse and planning a delivery round all lead to this problem, and it is the classic test of every method for ordering problems.
 
 <figure markdown="span">
-  ![A tour with two crossing edges, and the tour after one 2-opt move](../assets/figures/sketch-tsp.svg)
+  ![A tour with two crossing edges, the tour after one 2-opt move, and the city list where the part 5, 4, 3 is reversed](../assets/figures/sketch-tsp.svg)
   <figcaption>A 2-opt move removes two edges and reconnects the tour the other way. In the list of cities, that reverses the part between them. With straight-line distances, a crossing always makes a tour longer, so a 2-opt move that removes it is an improvement.</figcaption>
 </figure>
 
@@ -95,8 +95,8 @@ The gap is the distance above the optimum.
 | st70 | MMAS | 681 | 700.7 | 786 | 0 of 10 | 0.9% | 3.8% |
 
 <figure markdown="span">
-  ![The tours of MMAS on eil51 and st70](../assets/figures/tsp-tours.svg)
-  <figcaption>The tours of MMAS with seed 1 and 100 000 evaluations: 431 on eil51 (1.2 percent above the optimum) and 700 on st70 (3.7 percent above).</figcaption>
+  ![The tours of MMAS with seed 1 on eil51 and st70](../assets/figures/tsp-tours.svg)
+  <figcaption>The tours of MMAS with seed 1 and 100 000 evaluations: 431 on eil51 (optimum 426) and 700 on st70 (optimum 675). The st70 tour still has one crossing at the lower left, the kind of crossing a 2-opt move removes.</figcaption>
 </figure>
 
 What the table shows:

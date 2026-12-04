@@ -137,10 +137,14 @@ def plot_costs(s, q, label):
     names = ["warehouse", "shop 1", "shop 2", "shop 3", "shop 4"]
     x = np.arange(len(names))
     fig, ax = plt.subplots(figsize=(6.5, 4))
-    ax.bar(x - 0.2, alone, 0.4, color="gray", label=f"each tuned alone ({alone.sum():.1f} per day)")
-    ax.bar(x + 0.2, found, 0.4, color="tab:blue", label=f"{label} ({found.sum():.1f} per day)")
+    bars = ax.bar(x - 0.2, alone, 0.4, color="gray", label=f"tuned separately ({alone.sum():.1f} per day)")
+    ax.bar_label(bars, fmt="%.1f", fontsize=8)
+    bars = ax.bar(x + 0.2, found, 0.4, color="tab:blue",
+                  label=f"tuned jointly with {label} ({found.sum():.1f} per day)")
+    ax.bar_label(bars, fmt="%.1f", fontsize=8)
     ax.set_xticks(x, names)
     ax.set_ylabel("cost per day")
+    ax.set_title(f"Joint tuning saves {alone.sum() - found.sum():.1f} per day on the {SCENARIOS} tuning scenarios")
     ax.legend()
     fig.tight_layout()
     return fig

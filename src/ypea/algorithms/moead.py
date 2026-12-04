@@ -70,12 +70,12 @@ class MOEAD(Algorithm):
     mutation : ypea.operators.Mutation or None. The default (None) is the paper's
         polynomial mutation with index 20 and rate 1/n, ``PolynomialMutation()``.
     space, operators : native operators, as in ``NSGAII``
-    batch : bool
-        False (the default) follows the paper: each child is evaluated on its own and
+    update : "steady" or "generational"
+        "steady" (the default) follows the paper: each child is evaluated on its own and
         updates the population before the next child is bred, so a vectorized objective
-        or an executor gives no speed up. True breeds all N children of an iteration from
-        the population at its start and evaluates them in one call, then applies their
-        updates in subproblem order. This variant suits costly or parallel objectives.
+        or an executor gives no speed up. "generational" breeds all N children of an
+        iteration from the population at its start and evaluates them in one call, then
+        applies their updates in subproblem order. This variant suits costly or parallel objectives.
     max_archive : largest size of ``Result.front``. None (default) keeps every
         non-dominated solution.
 
@@ -99,9 +99,10 @@ class MOEAD(Algorithm):
     name = "Multiobjective Evolutionary Algorithm Based on Decomposition"
     short_name = "MOEA/D"
     objectives = "multi"
+    renamed = {"batch": ("update", {False: "steady", True: "generational"})}
 
     def __init__(self, *, neighbors=20, decomposition="tchebycheff", theta=5.0, crossover=None, mutation=None,
-                 space="encoded", operators=None, batch=False, max_archive=None, **kwargs):
+                 space="encoded", operators=None, update="steady", max_archive=None, **kwargs):
         self.neighbors = neighbors
         self.decomposition = decomposition
         self.theta = theta
@@ -109,7 +110,7 @@ class MOEAD(Algorithm):
         self.mutation = mutation
         self.space = space
         self.operators = operators
-        self.batch = batch
+        self.update = update
         self.max_archive = max_archive
         super().__init__(**kwargs)
 
@@ -118,7 +119,7 @@ class MOEAD(Algorithm):
         check(is_int(self.neighbors, 2), "neighbors must be an integer of at least 2")
         check(self.decomposition in DECOMPOSITIONS, f"decomposition must be one of {DECOMPOSITIONS}")
         check(is_real(self.theta, 0), "theta must be nonnegative")
-        check(isinstance(self.batch, bool), "batch must be True or False")
+        check(self.update in ("steady", "generational"), "update must be 'steady' or 'generational'")
         check_space(self)
 
     def check_problem(self, problem):
@@ -156,7 +157,7 @@ class MOEAD(Algorithm):
         # two different neighbors per subproblem, drawn for the whole iteration
         k = self.rng.integers(t, size=n)
         k2 = (k + 1 + self.rng.integers(t - 1, size=n)) % t
-        if self.batch:
+        if self.update == "generational":
             rows = np.arange(n)
             y = self._crossover(pop.X[B[rows, k]], pop.X[B[rows, k2]], self.rng)[0]
             start = self.nfe

@@ -22,7 +22,7 @@ class IPOPCMAES(CMAES):
 
     Each run is the ``CMAES`` of this package. When a restart criterion holds, a new run
     starts from a random mean with step size ``sigma0``, and the population size is
-    multiplied by ``incpopsize``. The number of parents is always lambda // 2. The best
+    multiplied by ``pop_size_factor``. The number of parents is always lambda // 2. The best
     solution over all runs is the result. Each restart evaluates its initial mean once.
     Bounds are handled by reflection, as in ``CMAES`` (the paper used a penalty).
 
@@ -35,7 +35,8 @@ class IPOPCMAES(CMAES):
     x0 : one starting solution (any form ``x0`` accepts), used as the initial mean of the
         first run. None (default) draws it at random. Later runs always start from a random
         mean.
-    incpopsize : factor that multiplies lambda at each restart. Default 2.
+    pop_size_factor : factor that multiplies lambda at each restart. Default 2. pycma calls it
+        ``incpopsize``.
     max_restarts : maximum number of restarts. None (default) means no limit. When the limit
         is reached and a restart criterion holds, the run stops with the reason "max_restarts".
     tol_fun : restart when the range of the best values of the last 10 + ceil(30 n / lambda)
@@ -61,12 +62,13 @@ class IPOPCMAES(CMAES):
 
     name = "CMA-ES with Restarts and Increasing Population Size"
     short_name = "IPOP-CMA-ES"
+    renamed = {"incpopsize": ("pop_size_factor", None)}
 
     mu = None  # always lambda // 2, not a setting (kept as a class attribute for pickling)
 
-    def __init__(self, *, pop_size=None, sigma0=0.5, x0=None, incpopsize=2, max_restarts=None,
+    def __init__(self, *, pop_size=None, sigma0=0.5, x0=None, pop_size_factor=2, max_restarts=None,
                  tol_fun=1e-12, tol_hist_fun=1e-12, tol_x=None, max_condition=1e14, **kwargs):
-        self.incpopsize = incpopsize
+        self.pop_size_factor = pop_size_factor
         self.max_restarts = max_restarts
         self.tol_fun = tol_fun
         self.tol_hist_fun = tol_hist_fun
@@ -87,7 +89,7 @@ class IPOPCMAES(CMAES):
 
     def validate(self):
         super().validate()
-        check(is_real(self.incpopsize) and self.incpopsize > 1, "incpopsize must be greater than 1")
+        check(is_real(self.pop_size_factor) and self.pop_size_factor > 1, "pop_size_factor must be greater than 1")
         check(self.max_restarts is None or is_int(self.max_restarts, 0),
               "max_restarts must be a nonnegative integer or None")
         for name in ("tol_fun", "tol_hist_fun"):
@@ -109,7 +111,7 @@ class IPOPCMAES(CMAES):
     def _restart(self, reason):
         self.restarts += 1
         # grow by at least one, so a factor close to 1 still changes the run
-        self.lam_current = max(self.lam_current + 1, int(round(self.lam_current * self.incpopsize)))
+        self.lam_current = max(self.lam_current + 1, int(round(self.lam_current * self.pop_size_factor)))
         self.restart_log.append((self.nfe, self.lam_current, reason))
         self._x0 = None  # only the first run starts at x0
         self._start_run()

@@ -3,8 +3,8 @@
 A town gets its water by gravity from a reservoir, through a network of pipes with loops. The pipes are to be bought from a catalog of diameters. Wide pipes cost more, narrow pipes lose more pressure to friction, and every node must keep a minimum pressure. The goal is the cheapest choice of diameters that still gives every node enough pressure.
 
 <figure markdown="span">
-  ![A reservoir feeds two loops of pipes, with the pressure head at each node and a catalog of diameters](../assets/figures/sketch-water-network.svg)
-  <figcaption>The two-loop network. Each pipe gets a diameter from the catalog, and the pressure at every node must stay at 30 m or more. Here the yellow nodes are at the limit.</figcaption>
+  ![A reservoir feeds two loops of pipes, with the pressure head at each node and the five pipe sizes used in this design with their costs](../assets/figures/sketch-water-network.svg)
+  <figcaption>The two-loop network with the design found below. Each pipe gets one of 14 catalog diameters, and the pressure at every node must stay at 30 m or more. All six nodes meet it. Three (yellow) have less than 1 m to spare, the lowest at 30.44 m.</figcaption>
 </figure>
 
 In a network with loops, the water splits between paths, so the flow in each pipe, and the pressure at each node, depends on all the diameters at once. Each design is checked by solving the network's hydraulic equations. This example uses two classic test networks:
@@ -123,8 +123,8 @@ Five algorithms, each with 10 seeded runs: 20 000 evaluations on the two-loop ne
 | hanoi | ILS | 6,191,179 | 6,327,632 | 6,534,625 | 1.81% | 3 of 10 |
 
 <figure markdown="span">
-  ![The Hanoi network with the diameters and pressures of the best DE design](../assets/figures/water-network.svg)
-  <figcaption>The Hanoi design of DE with seed 1: 6 101 842 $, 0.34 percent above the best known cost. Line width shows the pipe diameter and the node color the pressure head. Large pipes carry the water from the reservoir, and the far ends of the network sit near the 30 m limit.</figcaption>
+  ![The Hanoi network with the diameters and pressures of the DE design with seed 1, the lowest node at 30.03 m ringed](../assets/figures/water-network.svg)
+  <figcaption>The Hanoi design of DE with seed 1: 6 101 842 $, 0.34 percent above the best known cost. Line width shows the pipe diameter and the node color the pressure head, with the color scale starting at the 30 m limit. Large pipes carry the water from the reservoir, and the far ends of the network sit near the limit. The ringed node is the lowest, at 30.03 m.</figcaption>
 </figure>
 
 The two-loop network is easy: four of the five algorithms find the optimum, and tabu search stays within 3 percent of it in every run. Hanoi separates them. Only DE finds the best known design of 6 081 119 $. DE and SA both end within 3 percent in 7 of 10 runs, but SA never gets closer than 1.6 percent. GA, tabu search and ILS end further away on average, and tabu search varies most from run to run.

@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.0.0 (2026-12-04)
+
+The first stable release. The public API follows semantic versioning from now on: setting names, defaults and seeded results change only in a new major version, or with a note here when a fix needs it. Subclassing `Algorithm` stays provisional in 1.x.
+
+- **Docs:** the documentation moved to https://smkalami.github.io/ypea-docs/. The old address forwards every page there. A new page compares YPEA with other libraries ([Comparison with other libraries](comparison.md)).
+- **Breaking:** a few arguments are now keyword-only, so their meaning cannot be mixed up: everything after `budget` in `tune()`, everything after `runs` in `Experiment()`, `m`, `dim` and `front_points` in `ypea.benchmarks.multi_problem()` (before, `multi_problem("zdt1", 30)` meant 30 objectives), and `radius` and `seed` in `ypea.problems.circle_tsp()`. Code that passed them by name, as the docs do, is unchanged.
+- **Breaking:** `from ypea import *` no longer replaces Python's own `random` module. `ypea.random` and `ypea.StudioRng` work as before.
+- **Breaking:** `Sequence(pop_size=...)` raises an error. The value was ignored, because each stage has its own `pop_size`.
+- **Renamed settings**, so that names are clear and the same idea has the same name everywhere: PSO `wdamp` is now `w_damp`, BA `type` is `variant`, BBO `mutation_prob` is `mutation_rate` (as in GA and SA), MOPSO `mutation_rate` is `mutation_decay`, IPOP-CMA-ES `incpopsize` is `pop_size_factor`, and `strategy` of HillClimbing, VNS, ILS and GRASP is `improvement`. CA `selection=True` or `False` is now `survival="best"` (default) or `"offspring"`, and MOEA/D `batch=False` or `True` is now `update="steady"` (default) or `"generational"`. GA's roulette wheel selection is now `selection="roulette"` (`"roulettewheel"` and `"rw"` are still accepted). The old setting names still work as arguments when an algorithm is created (also in the `fixed` settings of `tune` and `sweep`) in all 1.x releases, with a `DeprecationWarning`, and they will be removed in 2.0. Attributes such as `pso.w_damp`, `params()`, printed algorithms and pickles use only the new names. Seeded results are unchanged.
+- `history.at_nfe(n)` returns a number for a single `n`, and an array for several.
+- `DE(strategy=...)` raises an error when another setting disagrees with the strategy (it was silently dropped), and `de.strategy` can be set after construction.
+- `NativeCrossover` and `NativeMutation` say at once when a function has the wrong form, for example `pmx`, which belongs in `PermutationOperators(crossovers=...)`.
+- `Population.violation` gives the violation of each row, as `Best.violation` does for the best solution.
+- Internal names of `ypea.random`, `ypea.plot`, `ypea.callbacks` and `ypea.construction` are no longer exported, and `ypea.neighborhoods` is imported with the package.
+- **Docs:** an API page for tuning, the missing members on the API pages, which attributes of a running algorithm are stable (Callbacks), and a note that subclassing `Algorithm` is provisional in the 1.x releases.
+
 ## 0.11.0 (2026-12-02)
 
 - **New: Applications.** Worked examples of real problems, each with the model, the code, results of a few suitable algorithms against the best known value, and figures. The first are [job shop scheduling](applications/job-shop.md) (ft06 and ft10), [project scheduling](applications/project-scheduling.md) (PSPLIB j60), [economic dispatch](applications/economic-dispatch.md) (6 and 13 units), [graph coloring](applications/graph-coloring.md) (DIMACS queen graphs), [PID controller tuning](applications/pid-tuning.md), [portfolio selection](applications/portfolio.md), [antenna array design](applications/antenna-array.md) (a thinned 100-element array), [traveling salesman problem](applications/tsp.md) (TSPLIB eil51 and st70), [vehicle routing with time windows](applications/vrptw.md) (Solomon C101), [inventory control](applications/inventory.md) (a warehouse and four shops, by simulation), [supply chain network design](applications/supply-chain.md), [water network design](applications/water-network.md) (two-loop and Hanoi networks) and [system identification](applications/system-identification.md) (choosing the terms of a nonlinear model). Scripts in `examples/applications/`.

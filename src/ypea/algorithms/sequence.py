@@ -106,6 +106,8 @@ class Sequence(Algorithm):
     default_max_iter = None  # without limits of its own, the stages decide when the run ends
 
     def __init__(self, stages, *, shares=None, pop_size=None, **kwargs):
+        if pop_size is not None:
+            raise ValueError("Sequence takes no pop_size: set it on each stage")
         self.stages = stages
         self.shares = shares
         super().__init__(pop_size=pop_size, **kwargs)

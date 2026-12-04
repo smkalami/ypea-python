@@ -82,7 +82,7 @@ class MOPSO(Algorithm):
     2. ``v = w v + c1 r1 (pbest - x) + c2 r2 (leader - x)`` and ``x = x + v``, with r1 and r2
        uniform in [0, 1] for each component. A component that leaves [0, 1] is set to the
        bound and its velocity is reversed.
-    3. Mutation: with probability ``p = (1 - t) ** (5 / mutation_rate)``, where t is the
+    3. Mutation: with probability ``p = (1 - t) ** (5 / mutation_decay)``, where t is the
        share of the run used, one random component of a particle is redrawn uniformly
        within ``p`` of its value (clipped to [0, 1]). So every particle mutates over the
        full range at the start, and mutation fades out over the run.
@@ -101,7 +101,7 @@ class MOPSO(Algorithm):
         (default 1 and 1, which gives the paper's update)
     repository_size : the largest size of the leader repository (default 100)
     divisions : number of grid divisions per objective (default 30)
-    mutation_rate : sets how fast mutation fades, through the exponent 5 / mutation_rate
+    mutation_decay : sets how fast mutation fades, through the exponent 5 / mutation_decay
         (default 0.5). 0 turns mutation off.
     max_archive : largest size of ``Result.front``. None (default) keeps every
         non-dominated solution.
@@ -118,16 +118,17 @@ class MOPSO(Algorithm):
 
     name = "Multi-Objective Particle Swarm Optimization"
     short_name = "MOPSO"
+    renamed = {"mutation_rate": ("mutation_decay", None)}
     objectives = "multi"
 
-    def __init__(self, *, w=0.7, c1=1.0, c2=1.0, repository_size=100, divisions=30, mutation_rate=0.5,
+    def __init__(self, *, w=0.7, c1=1.0, c2=1.0, repository_size=100, divisions=30, mutation_decay=0.5,
                  max_archive=None, **kwargs):
         self.w = w
         self.c1 = c1
         self.c2 = c2
         self.repository_size = repository_size
         self.divisions = divisions
-        self.mutation_rate = mutation_rate
+        self.mutation_decay = mutation_decay
         self.max_archive = max_archive
         super().__init__(**kwargs)
 
@@ -137,7 +138,7 @@ class MOPSO(Algorithm):
         check(is_real(self.c1, 0) and is_real(self.c2, 0), "c1 and c2 must be nonnegative")
         check(is_int(self.repository_size, 1), "repository_size must be a positive integer")
         check(is_int(self.divisions, 1), "divisions must be a positive integer")
-        check(is_real(self.mutation_rate, 0), "mutation_rate must be nonnegative")
+        check(is_real(self.mutation_decay, 0), "mutation_decay must be nonnegative")
 
     def initialize(self):
         self.pop = self.initial_population()
@@ -175,7 +176,7 @@ class MOPSO(Algorithm):
         out = (X < 0) | (X > 1)
         V[out] = -V[out]
         X = np.clip(X, 0.0, 1.0)
-        X = mutate(X, mutation_probability(self.progress(), self.mutation_rate), self.rng)
+        X = mutate(X, mutation_probability(self.progress(), self.mutation_decay), self.rng)
         self.velocity = V
         self.pop = self.evaluate(X)
         self.repository = self._update_repository(self.pop)

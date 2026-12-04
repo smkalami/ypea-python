@@ -32,5 +32,5 @@ IPOP-CMA-ES on sphere
 
 <figure markdown="span">
   ![IPOP-CMA-ES solutions on Rastrigin at four iterations, and its convergence](../assets/figures/algorithm-ipop-cmaes.png)
-  <figcaption>IPOP-CMA-ES with default settings on Rastrigin in two dimensions.</figcaption>
+  <figcaption>IPOP-CMA-ES with default settings, 50 iterations on Rastrigin in two dimensions (seed 1). The red points are the points sampled in that iteration. In this run they settle near a neighboring minimum, and no restart happens within the 50 iterations, as the note on the curve says. The open diamond is the best solution so far, and the plus sign the global minimum.</figcaption>
 </figure>

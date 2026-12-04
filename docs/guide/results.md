@@ -170,7 +170,7 @@ ax.figure.savefig("convergence.png", dpi=150)
 
 <figure markdown="span">
   ![Convergence of DE and PSO on Rastrigin](../assets/figures/convergence.svg)
-  <figcaption>The plot made by the code above: the error of the best solution of DE and PSO against the evaluations.</figcaption>
+  <figcaption>The plot made by the code above: the error of the best solution of DE and PSO against the evaluations, with seed 1.</figcaption>
 </figure>
 
 Every plot function returns the matplotlib `Axes`. `band`, `boxes` and `rank_bars` draw the results of many runs, as in [experiment reports](experiments.md). `ypea.problems.plot_tour` and `ypea.problems.plot_routes` draw tours and vehicle routes (see [Test problems](test-problems.md)).

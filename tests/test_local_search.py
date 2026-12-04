@@ -42,10 +42,10 @@ def test_hill_climbing_stops_at_a_local_optimum_without_restart():
     assert r.stop_reason == "local_optimum" and r.best.obj_value == 0 and r.nfe <= 18
 
 
-def test_hill_climbing_restarts_and_best_strategy():
+def test_hill_climbing_restarts_and_best_improvement():
     p = ypea.problems.circle_tsp(12, seed=1)
-    for strategy in ("first", "best"):
-        r = ypea.HillClimbing(strategy=strategy, max_nfe=5000).solve(p, seed=0)
+    for improvement in ("first", "best"):
+        r = ypea.HillClimbing(improvement=improvement, max_nfe=5000).solve(p, seed=0)
         assert r.extra["restarts"] > 0 and r.best.obj_value == pytest.approx(p.optimum)
 
 
@@ -66,7 +66,7 @@ def test_vns_variants(variant, k_max):
 
 
 def test_settings_are_checked():
-    for cls, kw in [(ypea.HillClimbing, {"strategy": "all"}), (ypea.HillClimbing, {"pop_size": 5}),
+    for cls, kw in [(ypea.HillClimbing, {"improvement": "all"}), (ypea.HillClimbing, {"pop_size": 5}),
                     (ypea.TabuSearch, {"tenure": (5, 2)}), (ypea.TabuSearch, {"tabu_rule": "any"}),
                     (ypea.VNS, {"k_max": 0}), (ypea.VNS, {"variant": "skewed"})]:
         with pytest.raises(ValueError):

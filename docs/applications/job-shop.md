@@ -4,7 +4,7 @@ A workshop has several machines and a list of jobs. Each job is a fixed sequence
 
 <figure markdown="span">
   ![A schedule of 3 jobs on 3 machines as a Gantt chart](../assets/figures/sketch-job-shop.svg)
-  <figcaption>A schedule of 3 jobs on 3 machines. Each bar is one operation, colored by its job. The makespan is 9.</figcaption>
+  <figcaption>A schedule of 3 jobs on 3 machines. Each bar is one operation. J1 runs on M1 from 0 to 3, on M2 from 3 to 5 and on M3 from 5 to 7. J3 finishes last, at time 9, so the makespan is 9.</figcaption>
 </figure>
 
 Job shop scheduling is one of the hardest classic combinatorial problems. This example solves two well known instances of Fisher and Thompson (1963):
@@ -110,8 +110,8 @@ Five algorithms that suit permutations, each with 10 seeded runs: 20 000 evaluat
 | ft10 | VNS | 956 | 967.9 | 981 | 2.8% |
 
 <figure markdown="span">
-  ![Gantt chart of the best ft10 schedule found by ILS](../assets/figures/job-shop-ft10.svg)
-  <figcaption>The ft10 schedule of ILS with seed 1: makespan 949, 2.0 percent above the optimum of 930.</figcaption>
+  ![Gantt chart of the ILS schedule for ft10 with seed 1, makespan 949](../assets/figures/job-shop-ft10.svg)
+  <figcaption>The ft10 schedule of ILS with seed 1: makespan 949, 2.0 percent above the optimum of 930. Each row is a machine, and each bar is one operation, labeled with its job where it fits.</figcaption>
 </figure>
 
 All five find the optimum of ft06, most of them in every run. ft10 is much harder. ILS does best, with a best run 1.6 percent above the optimum and an average about 4 percent above it, followed by SA and VNS. The local search methods ([ILS](../algorithms/ils.md), [VNS](../algorithms/vns.md), [hill climbing](../algorithms/hill-climbing.md)) work well here because a small change to the order, such as swapping two operations, usually changes the schedule only a little. For the last few percent, specialized methods (tabu search on the critical path, constraint programming) are stronger: ypea is a general toolbox, and this example shows how far the general methods get.

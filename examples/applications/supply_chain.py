@@ -117,10 +117,19 @@ def plot_front(result, true_front):
     import matplotlib.pyplot as plt
 
     values = result.front.obj_values
+    found = points_found(values, true_front)
     fig, ax = plt.subplots(figsize=(6.5, 4.5))
-    ax.plot(true_front[:, 0], true_front[:, 1], "o", markersize=11, markerfacecolor="none", color="gray",
+    ax.plot(true_front[:, 0], true_front[:, 1], "o", markersize=9, markerfacecolor="none", color="gray",
             label="exact front (all designs checked)")
-    ax.plot(values[:, 0], values[:, 1], "o", markersize=5, color="tab:blue", label=result.algorithm)
+    ax.plot(values[:, 0], values[:, 1], "o", markersize=3.5, color="tab:blue",
+            label=f"{result.algorithm}: {found} of {len(true_front)} exact points found")
+
+    cheapest = np.argmin(values[:, 0])
+    cleanest = np.argmin(values[:, 1])
+    ax.annotate(f"lowest cost, {values[cheapest, 1]:.0f} kg/day", values[cheapest], xytext=(10, 0),
+                textcoords="offset points", va="center")
+    ax.annotate(f"lowest CO2, {values[cleanest, 1]:.0f} kg/day", values[cleanest], xytext=(0, 30),
+                textcoords="offset points", ha="right", va="bottom", arrowprops={"arrowstyle": "-", "color": "gray"})
     ax.set_xlabel("cost per day")
     ax.set_ylabel("CO2 per day (kg)")
     ax.legend()

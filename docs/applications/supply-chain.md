@@ -3,8 +3,8 @@
 A company serves its customers from warehouses. Where should it open them, and how large? More warehouses mean shorter trips but higher fixed costs. Some sites run on green energy: they emit less CO2, but cost more. With cost and emissions as two goals, there is no single best network, but a front of trade-offs for the company to choose from.
 
 <figure markdown="span">
-  ![Candidate warehouse sites, some open and some closed, serving customers](../assets/figures/sketch-supply-chain.svg)
-  <figcaption>Each site is closed, small or large. Each customer is served by its nearest open site.</figcaption>
+  ![Candidate warehouse sites, closed, small or large, with green or grid energy, and one line from each customer to the open site that serves it](../assets/figures/sketch-supply-chain.svg)
+  <figcaption>Each site is closed, small or large, and some sites run on green energy. Each line joins a customer to its nearest open site.</figcaption>
 </figure>
 
 This instance has 12 candidate sites and 40 customers, generated from a seed:
@@ -107,8 +107,8 @@ Four multi-objective algorithms with native operators, each with 10 seeded runs 
 NSGA-III and NSGA-II find the whole front in about half the runs, and miss at most one or two designs in the others.
 
 <figure markdown="span">
-  ![The front of NSGA-III on the exact front](../assets/figures/supply-chain.svg)
-  <figcaption>The 13 designs of NSGA-III (blue) on the exact front (gray circles). From left to right, the networks cost more and emit less: the cheapest emits 365 kg of CO2 per day, and the cleanest 138 kg for about 47 percent more cost.</figcaption>
+  ![The front of NSGA-III with seed 1 on the exact front](../assets/figures/supply-chain.svg)
+  <figcaption>The 13 designs of NSGA-III with seed 1 (blue) on the exact front (gray circles). From left to right, the networks cost more and emit less: the cheapest emits 365 kg of CO2 per day, and the cleanest 138 kg for about 47 percent more cost.</figcaption>
 </figure>
 
 ## Try it on your own network

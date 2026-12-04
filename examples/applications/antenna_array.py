@@ -84,27 +84,30 @@ def plot_pattern(result):
     fig, (ax, strip) = plt.subplots(2, 1, figsize=(7, 4.8), height_ratios=[5, 1])
 
     designs = [
-        (full, "all 100 elements on", "gray", 0.8),
+        (full, f"all {N_ELEMENTS} elements on", "gray", 0.8),
         (best, f"thinned, {2 * int(best.sum())} on", "tab:blue", 1.2),
     ]
     for on, label, color, width in designs:
         af = array_factor(on[None, :])[0]
         level = 20 * np.log10(np.maximum(af / af[0], 1e-4))
-        ax.plot(U, level, color=color, linewidth=width, label=label)
-    ax.axhline(result.best.obj_value, color="tab:red", linewidth=0.8, linestyle="--")
-    ax.text(0.98, result.best.obj_value + 0.8, f"peak side lobe {result.best.obj_value:.2f} dB", color="tab:red",
-            ha="right", va="bottom", transform=ax.get_yaxis_transform())
+        peak = peak_side_lobe(on[None, :])[0]
+        ax.plot(U, level, color=color, linewidth=width, label=f"{label}: peak side lobe {peak:.2f} dB")
+        first_null = np.argmax(af[1:] > af[:-1])  # where the main beam ends, as in peak_side_lobe
+        ax.hlines(peak, U[first_null], 1, color=color, linewidth=1, linestyle="--")
     ax.set_xlim(0, 1)
     ax.set_ylim(-45, 2)
-    ax.set_xlabel("u = sin(angle from broadside), the other half is the mirror image")
+    ax.set_xlabel("u = sin(angle from broadside)")
     ax.set_ylabel("pattern (dB)")
     ax.legend(loc="upper right")
 
     elements = np.r_[best[::-1], best]  # the whole array, left edge to right edge
-    strip.bar(np.arange(N_ELEMENTS), elements, width=0.8, color="tab:blue")
-    strip.set_xlim(-1, N_ELEMENTS)
+    colors = np.where(elements == 1, "tab:blue", "lightgray")
+    strip.bar(np.arange(N_ELEMENTS), 1, width=1, color=colors)
+    strip.axvline(N_ELEMENTS / 2 - 0.5, color="black", linewidth=1)  # the center of the array
+    strip.set_xlim(-0.5, N_ELEMENTS - 0.5)
+    strip.set_xticks([0, N_ELEMENTS // 4, 3 * N_ELEMENTS // 4, N_ELEMENTS - 1])
     strip.set_yticks([])
-    strip.set_xlabel(f"element ({int(elements.sum())} of {N_ELEMENTS} on)")
+    strip.set_xlabel(f"element index ({int(elements.sum())} of {N_ELEMENTS} on)")
     fig.tight_layout()
     return fig
 

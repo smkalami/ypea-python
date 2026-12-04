@@ -3,8 +3,8 @@
 A fleet of vehicles leaves a depot, serves every customer once and comes back. Each vehicle carries a limited load, and each customer must be served inside a time window: a vehicle that comes early waits, and one that would come late cannot serve that customer. The goal is the shortest total distance. Delivery, waste collection and school bus routes all look like this.
 
 <figure markdown="span">
-  ![Three routes from a depot, each customer with its time window, and the giant tour they come from](../assets/figures/sketch-vrptw.svg)
-  <figcaption>Three vehicles serve eight customers, each inside its time window. Read one after another, the routes form a giant tour, which is how the model below stores a solution.</figcaption>
+  ![Three routes from a depot, each customer with the window in which its service may start, and the giant tour of customers that is split into these routes](../assets/figures/sketch-vrptw.svg)
+  <figcaption>Three vehicles serve eight customers. Each label gives the window in which service may start, and the arrows give the visit order. Read one after another, the routes form a giant tour, which is how the model below stores a solution. The tour is cut into routes where the vehicle capacity and the time windows allow.</figcaption>
 </figure>
 
 This example solves Solomon's instance C101 (1987), the classic benchmark of this problem: customers in clusters, vehicles of capacity 200, a service time of 90 at each customer, and travel time equal to the Euclidean distance. The 25 and 50 customer instances are the first 25 and 50 customers of the full instance.
@@ -172,8 +172,8 @@ Five algorithms, each with 10 seeded runs: 20 000 evaluations for 25 customers a
 | 100 | MMAS | 828.94 | 842.00 | 866.38 | 10 | 6 of 10 | 0.0% |
 
 <figure markdown="span">
-  ![The best routes for 50 customers, found by MMAS](../assets/figures/vrptw.svg)
-  <figcaption>The routes of MMAS with seed 1 for 50 customers: 363.25 with 5 vehicles, the best known plan. Each vehicle serves one cluster.</figcaption>
+  ![The routes of MMAS with seed 1 for 50 customers, five vehicles leaving the depot](../assets/figures/vrptw.svg)
+  <figcaption>The routes of MMAS with seed 1 for 50 customers: 363.25 with 5 vehicles, the best known plan. Each vehicle serves one cluster, and the arrow on its way out shows the direction of travel.</figcaption>
 </figure>
 
 MAX-MIN Ant System finds the best known plan in every run on 25 and 50 customers. ACS gets there too, but less often. The methods without the distance heuristic do much worse, and the gap grows with the size: [ILS](../algorithms/ils.md) finds the best known plan for 25 customers in 2 runs of 10, but its best plan for 50 customers is 29 percent longer and needs 8 vehicles. A random order is almost always a bad plan here, because a customer out of time order forces a new route, so a search that starts from random orders and changes them a little at a time is slow to find the clusters. The ants build each tour one close customer at a time, so their tours follow the clusters from the start. Without the heuristic, MMAS does no better than ILS: the knowledge of distances makes the difference.

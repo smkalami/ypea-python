@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+__all__ = ["Print"]
 
 class Print:
     """Print progress every ``every`` iterations."""

@@ -3,8 +3,8 @@
 A power system must meet the electricity demand at every hour. Each generating unit burns fuel at a cost that rises with its output, and the units differ in cost and limits. *Economic dispatch* decides how much each running unit produces, so that the total output meets the demand at the lowest total fuel cost.
 
 <figure markdown="span">
-  ![Four generators with rising cost curves feed a load through a bus](../assets/figures/sketch-economic-dispatch.svg)
-  <figcaption>Each unit has its own cost curve and limits. Together they must cover the demand and the transmission losses.</figcaption>
+  ![Four generators with different cost curves and output ranges feed a bus. The bus delivers power to the load, and part of the generation is lost](../assets/figures/sketch-economic-dispatch.svg)
+  <figcaption>Each unit has its own cost curve and output limits. Together they must cover the demand and the transmission losses (the losses apply to the 6-unit system below).</figcaption>
 </figure>
 
 This example solves two classic test systems:
@@ -14,7 +14,7 @@ This example solves two classic test systems:
 | Gaing (2003) | 6 | 1263 MW | transmission losses, ramp rate limits, prohibited operating zones | 15449.90 $/h |
 | Sinha et al. (2003) | 13 | 1800 MW | valve-point effects | 17963.83 $/h |
 
-The data are from the papers as reprinted in open sources, checked against the published solutions: both models give the published cost of the best known solution. Some papers report lower costs for the 6-unit system, but their solutions fall short of the demand plus losses.
+The 6-unit data were checked against Gaing's paper, with the loss constant B00 = 0.0056 of his 2004 correction. The 13-unit data are from the paper as reprinted in open sources. Both were checked against the published solutions: both models give the published cost of the best known solution. Some papers report lower costs for the 6-unit system, but their solutions fall short of the demand plus losses.
 
 ## 6 units with losses and prohibited zones
 
@@ -168,8 +168,8 @@ Five algorithms for continuous problems, each with 10 seeded runs. The gap is th
 L-SHADE is the most reliable on the 6-unit system. On the 13-unit system DE finds the best single dispatch, while L-SHADE and JADE have the best averages. Every algorithm ends within 1 percent of the best known cost.
 
 <figure markdown="span">
-  ![Output of each unit in the best dispatch of both systems, against its limits](../assets/figures/economic-dispatch.svg)
-  <figcaption>The dispatch found by L-SHADE (6 units) and DE (13 units). Gray bars are the limits of each unit, blue bars its output. In the 13-unit system most units sit at their lower limit or at a valve point.</figcaption>
+  ![Output of each unit in the dispatch of both systems with seed 1, against the range each unit may run in](../assets/figures/economic-dispatch.svg)
+  <figcaption>The dispatch found by L-SHADE (6 units) and DE (13 units) with seed 1. Gray bars are the range each unit may run in, and blue dots its output. For the 6 units, the range is narrowed by the ramp rates, and the gaps are the prohibited zones. In the 13-unit system, most units sit at their lower limit or at a valve point (black ticks).</figcaption>
 </figure>
 
 ## Try it on your own system

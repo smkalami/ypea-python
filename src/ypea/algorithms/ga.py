@@ -8,7 +8,7 @@ from ..algorithm import Algorithm, check, is_int, is_real
 from ..operators import NativeOperators, check_operator
 
 _SELECTION = {"random": "random", "rand": "random",
-              "roulettewheel": "roulettewheel", "roulette": "roulettewheel", "rw": "roulettewheel",
+              "roulette": "roulette", "roulettewheel": "roulette", "rw": "roulette",
               "tournament": "tournament"}
 
 
@@ -30,7 +30,8 @@ class GA(Algorithm):
     mutation_rate : fraction of components changed in a mutant. 0 turns mutation off, also in the native space
     mutation_step_size : standard deviation of the Gaussian mutation (in code units)
     mutation_step_size_damp : the step size is multiplied by this after every iteration
-    selection : "roulettewheel" (rank-based), "tournament" or "random"
+    selection : "roulette" (rank-based roulette wheel, also "roulettewheel" or "rw"), "tournament"
+        or "random"
     selection_pressure : roulette wheel probabilities are proportional to
         exp(-selection_pressure * r), with the rank r from 0 (best) to 1 (worst). Larger values
         favor the best solutions more.
@@ -65,7 +66,7 @@ class GA(Algorithm):
 
     def __init__(self, *, crossover_prob=0.7, crossover_inflation=0.5, mutation_prob=0.3,
                  mutation_rate=0.1, mutation_step_size=0.1, mutation_step_size_damp=0.99,
-                 selection="roulettewheel", selection_pressure=5.0, tournament_size=3, space="encoded",
+                 selection="roulette", selection_pressure=5.0, tournament_size=3, space="encoded",
                  operators=None, crossover=None, mutation=None, **kwargs):
         self.crossover_prob = crossover_prob
         self.crossover_inflation = crossover_inflation
@@ -92,7 +93,7 @@ class GA(Algorithm):
         check(is_real(self.mutation_step_size_damp, 0) and self.mutation_step_size_damp > 0,
               "mutation_step_size_damp must be positive")
         check(self.selection in _SELECTION.values(),
-              "selection must be 'roulettewheel', 'tournament' or 'random'")
+              "selection must be 'roulette', 'tournament' or 'random'")
         check(is_real(self.selection_pressure, 0), "selection_pressure must be nonnegative")
         check(is_int(self.tournament_size, 1),
               "tournament_size must be a positive integer")
@@ -120,7 +121,7 @@ class GA(Algorithm):
         n = len(self.pop)
         if self.selection == "random":
             return self.rng.integers(n, size=count)
-        if self.selection == "roulettewheel":
+        if self.selection == "roulette":
             return self.rng.choice(n, size=count, p=self.selection_probs(self.pop, self.selection_pressure))
         # tournament: the population is sorted, so the smallest index wins
         return self.rng.integers(n, size=(count, self.tournament_size)).min(axis=1)

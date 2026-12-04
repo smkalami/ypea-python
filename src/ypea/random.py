@@ -22,6 +22,8 @@ cases (tests/data/studio) together.
 
 import numpy as np
 
+__all__ = ["StudioRng", "derive_seed"]
+
 M = np.uint64(0xD256D193)
 W = np.uint64(0x9E3779B9)
 MASK = np.uint64(0xFFFFFFFF)

@@ -10,12 +10,15 @@ Guide: [Native operators](../guide/operators.md).
         - PolynomialMutation
         - NativeCrossover
         - NativeMutation
+        - Operator
         - Crossover
         - Mutation
+        - NativeOperators
         - check_operator
         - RealOperators
         - IntegerOperators
         - PermutationOperators
+        - PartitionOperators
         - SelectionOperators
         - BinarySelectionOperators
         - default_operators

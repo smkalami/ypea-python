@@ -76,12 +76,17 @@ def plot_front(result):
 
     _, _, frontier = ypea.problems.port1()
     values = result.front.obj_values
+    risk = values[:, 0]
+    mean_return = -100 * values[:, 1]  # in percent
     fig, ax = plt.subplots(figsize=(6.5, 4.5))
-    ax.plot(frontier[:, 1], frontier[:, 0], color="gray", linewidth=3, label="unconstrained frontier")
-    ax.scatter(values[:, 0], -values[:, 1], s=6, color="tab:blue", label=f"{N_ASSETS} assets, {result.algorithm}",
+    ax.plot(frontier[:, 1], 100 * frontier[:, 0], color="gray", linewidth=1.5, label="unconstrained frontier")
+    ax.scatter(risk, mean_return, s=4, color="tab:blue", label=f"{N_ASSETS} assets, {result.algorithm}",
                rasterized=True)
+    top = np.argmax(mean_return)
+    ax.annotate(f"highest return found\nwith {N_ASSETS} assets", (risk[top], mean_return[top]), xytext=(0, -30),
+                textcoords="offset points", ha="center", va="top", arrowprops={"arrowstyle": "-", "color": "gray"})
     ax.set_xlabel("risk (variance of the weekly return)")
-    ax.set_ylabel("mean weekly return")
+    ax.set_ylabel("mean weekly return (%)")
     ax.legend()
     fig.tight_layout()
     return fig

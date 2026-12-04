@@ -63,7 +63,7 @@ class LocalSearch(Algorithm):
         moves, codes = self.nb.candidates(code, values, self.candidate_size, self.rng, level, shuffle)
         return values, moves, codes
 
-    def chunks(self, pop, strategy, batch, level=None):
+    def chunks(self, pop, improvement, batch, level=None):
         """The neighbors of one pass, as code batches: the whole candidate list at once
         (``"best"``), or ``batch`` at a time in random order (``"first"``). A neighborhood
         larger than ``candidate_size`` is sampled batch by batch, so a pass that finds an
@@ -71,9 +71,9 @@ class LocalSearch(Algorithm):
         code = pop.X[0]
         values = self.nb.values(code)
         size = self.nb.pass_size(values, level)
-        if strategy == "best" or size <= self.candidate_size:
-            _, codes = self.nb.candidates(code, values, self.candidate_size, self.rng, level, strategy == "first")
-            step = max(len(codes), 1) if strategy == "best" else batch
+        if improvement == "best" or size <= self.candidate_size:
+            _, codes = self.nb.candidates(code, values, self.candidate_size, self.rng, level, improvement == "first")
+            step = max(len(codes), 1) if improvement == "best" else batch
             for start in range(0, len(codes), step):
                 yield codes[start:start + step]
             return
@@ -83,22 +83,22 @@ class LocalSearch(Algorithm):
             drawn += n
             yield self.nb.candidates(code, values, n, self.rng, level)[1]
 
-    def improve(self, pop, strategy, batch, level=None):
+    def improve(self, pop, improvement, batch, level=None):
         """One pass over the neighbors of ``pop``: the first improving one or the best one.
         None at a local optimum."""
-        for codes in self.chunks(pop, strategy, batch, level):
+        for codes in self.chunks(pop, improvement, batch, level):
             if self.stopped:
                 return None
             trial = self.evaluate(codes)
             i = self.argbest(trial)
             if self.better(trial[i], pop)[0]:
-                if strategy == "first":
+                if improvement == "first":
                     i = int(np.flatnonzero(self.better(trial, pop))[0])
                 return trial[i]
         return None
 
 
-    def descend(self, pop, strategy, batch, levels=(None,)):
+    def descend(self, pop, improvement, batch, levels=(None,)):
         """Local search from ``pop`` to a local optimum, or until the budget ends. With several
         ``levels`` (move kinds, VND), it goes back to the first level after each improvement.
         With Real variables, a local optimum halves the step down to ``step_min``."""
@@ -106,7 +106,7 @@ class LocalSearch(Algorithm):
         while True:
             level = 0
             while level < len(levels) and not self.stopped:
-                new = self.improve(pop, strategy, batch, levels[level])
+                new = self.improve(pop, improvement, batch, levels[level])
                 if new is None:
                     level += 1
                 else:
@@ -122,7 +122,7 @@ class HillClimbing(LocalSearch):
     """Hill climbing (local search) with random restarts.
 
     The current solution moves to an improving neighbor: the first one found
-    (``strategy="first"``, neighbors tried in random order, ``batch`` at a time) or the best
+    (``improvement="first"``, neighbors tried in random order, ``batch`` at a time) or the best
     of the candidate list (``"best"``). The candidate list is the whole neighborhood when it
     has at most ``candidate_size`` moves, otherwise a random sample of that size. With
     Real variables, a local optimum halves the step, down to ``step_min``. At a local
@@ -130,11 +130,11 @@ class HillClimbing(LocalSearch):
     stop reason "local_optimum". The best solution is kept across restarts.
 
     One iteration evaluates one batch of neighbors (the whole candidate list with
-    ``strategy="best"``).
+    ``improvement="best"``).
 
     Parameters
     ----------
-    strategy : "first" (default) or "best" improvement
+    improvement : "first" (default) or "best" improvement
     batch : neighbors evaluated together with first improvement (default 10). batch=1
         gives slightly better results per evaluation and suits expensive objectives, but
         is several times slower when evaluations are cheap
@@ -155,9 +155,10 @@ class HillClimbing(LocalSearch):
 
     name = "Hill Climbing"
     short_name = "HC"
+    renamed = {"strategy": ("improvement", None)}
 
-    def __init__(self, *, strategy="first", batch=10, step_min=1e-8, restart=True, **kwargs):
-        self.strategy = strategy
+    def __init__(self, *, improvement="first", batch=10, step_min=1e-8, restart=True, **kwargs):
+        self.improvement = improvement
         self.batch = batch
         self.step_min = step_min
         self.restart = restart
@@ -165,7 +166,7 @@ class HillClimbing(LocalSearch):
 
     def validate(self):
         super().validate()
-        check(self.strategy in ("first", "best"), "strategy must be 'first' or 'best'")
+        check(self.improvement in ("first", "best"), "improvement must be 'first' or 'best'")
         check(is_int(self.batch, 1), "batch must be a positive integer")
         check(is_real(self.step_min, 0) and 0 < self.step_min <= self.step, "step_min must be in (0, step]")
         check(isinstance(self.restart, bool), "restart must be True or False")
@@ -175,7 +176,7 @@ class HillClimbing(LocalSearch):
         self._scan()
 
     def _scan(self):
-        self._chunks = self.chunks(self.pop, self.strategy, self.batch)
+        self._chunks = self.chunks(self.pop, self.improvement, self.batch)
         self._next = next(self._chunks, None)
 
     def iterate(self):
@@ -195,7 +196,7 @@ class HillClimbing(LocalSearch):
         trial = self.evaluate(self._next)
         good = np.flatnonzero(self.better(trial, self.pop))
         if len(good):
-            self.pop = trial[self.argbest(trial) if self.strategy == "best" else int(good[0])]
+            self.pop = trial[self.argbest(trial) if self.improvement == "best" else int(good[0])]
             self._scan()
         elif self.lost and self.restart:  # no information around a non-finite solution
             self._next = None

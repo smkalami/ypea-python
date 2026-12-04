@@ -85,7 +85,8 @@ def plot_tours(problems, results):
     for ax, problem, result in zip(axes, problems, results, strict=True):
         ypea.problems.plot_tour(problem, result, ax=ax, color="tab:blue")
         length = result.best.obj_value
-        ax.set_title(f"{problem.name}: length {length:g}, optimum {problem.optimum}")
+        gap = 100 * (length - problem.optimum) / problem.optimum
+        ax.set_title(f"{problem.name}, length {length:g} ({gap:.1f}% above optimum)")
         ax.set_xticks([])
         ax.set_yticks([])
     fig.tight_layout()

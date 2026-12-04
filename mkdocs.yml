@@ -1,7 +1,7 @@
 site_name: YPEA for Python
 site_description: "Yarpiz Evolutionary Algorithms: define an optimization problem once, solve it with any metaheuristic."
 site_author: Mostapha Kalami Heris
-site_url: https://smkalami.github.io/ypea-python/
+site_url: https://smkalami.github.io/ypea-docs/
 repo_url: https://github.com/smkalami/ypea-python
 repo_name: smkalami/ypea-python
 copyright: Copyright 2026 Mostapha Kalami Heris, MIT license
@@ -148,9 +148,11 @@ nav:
       - Indicators: api/indicators.md
       - Test problems: api/problems.md
       - Experiments: api/experiment.md
+      - Tuning: api/tuning.md
       - Operators: api/operators.md
       - Neighborhoods: api/neighborhoods.md
       - Plots: api/plot.md
+  - Comparison with other libraries: comparison.md
   - Changes from the original toolbox: changes.md
   - Changelog: changelog.md
   - Citing: citing.md

@@ -229,7 +229,7 @@ The figures fit one column of a paper (3.5 by 2.6 inches, 8 point text).
 
 <figure markdown="span">
   ![Convergence band, box plot and rank bars of a small experiment](../assets/figures/experiment.svg)
-  <figcaption>The three report figures for a small experiment (DE, PSO and CMA-ES with default settings, shifted Rastrigin and Rosenbrock in 10 dimensions, 10 runs of 10 000 evaluations): <code>plot_convergence</code>, <code>plot_box</code> and <code>plot_ranks</code>.</figcaption>
+  <figcaption>The three report figures for a small experiment (DE, PSO and CMA-ES with default settings, shifted Rastrigin and Rosenbrock in 10 dimensions, 10 runs of 10 000 evaluations): <code>plot_convergence</code> and <code>plot_box</code> for Rastrigin (top), and <code>plot_ranks</code> over both problems (bottom). The ranks use each algorithm's mean final error on each problem, so PSO and CMA-ES can tie overall.</figcaption>
 </figure>
 
 ## Parameter sweeps

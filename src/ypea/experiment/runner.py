@@ -72,7 +72,7 @@ class Experiment:
     depend on ``n_jobs``.
     """
 
-    def __init__(self, algorithms, problems, runs=30, max_nfe=None, max_iter=None, seed=0,
+    def __init__(self, algorithms, problems, runs=30, *, max_nfe=None, max_iter=None, seed=0,
                  seeds="numpy", n_jobs=1, output=None, checkpoints=None):
         if not isinstance(algorithms, dict):
             algorithms = _label(algorithms)

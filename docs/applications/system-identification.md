@@ -3,8 +3,8 @@
 You have measured the input and the output of a machine, a process or a plant, and you want a model that predicts the output from past inputs and outputs. For a nonlinear system, a common model is a sum of simple terms: past outputs such as y(t-1), past inputs such as u(t-1), and their products and squares. Which terms belong in the model? With too few, the model misses the dynamics. With too many, it fits the noise and predicts badly. Choosing the terms is a combinatorial search: gradient methods cannot do it, because a term is either in the model or not.
 
 <figure markdown="span">
-  ![An unknown system with input u and output y, and a menu of candidate terms with a few chosen](../assets/figures/sketch-system-identification.svg)
-  <figcaption>The search chooses the terms of the model. For each choice, least squares gives the coefficients.</figcaption>
+  ![Measured input u and output y of an unknown system, and candidate terms built from earlier samples, with five of them selected](../assets/figures/sketch-system-identification.svg)
+  <figcaption>The search chooses the terms of the model. For each choice, least squares gives the coefficients. The five selected terms here are those of the true model below.</figcaption>
 </figure>
 
 This example uses data simulated from a known system, so the answer can be checked. The true model has five terms:
@@ -133,7 +133,7 @@ Five algorithms, each with 10 seeded runs: 1000 evaluations with 15 candidates (
 GA, tabu search and ILS find the true model in every run. SA always keeps the five true terms but adds one to three extra ones with 28 candidates, and PSO sometimes trades a true term for others. Each run takes well under a second.
 
 <figure markdown="span">
-  ![Free-run prediction of the best model on the validation data](../assets/figures/system-identification.svg)
+  ![Free-run prediction of the model selected by GA with seed 1 on the validation data](../assets/figures/system-identification.svg)
   <figcaption>On 300 new samples, the model of GA (blue) runs on the input alone, feeding back its own past outputs. It follows the measured output (gray) with an RMS error of 0.100. The true system with its exact coefficients does only a little better (0.085), because the rest is the noise that enters at each step.</figcaption>
 </figure>
 

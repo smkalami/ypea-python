@@ -180,7 +180,7 @@ class Evaluator:
             raw = p.objective(sols)
         else:
             raw = list(map(p.objective, sols)) if self.executor is None else list(self.executor.map(p.objective, sols))
-        F, V, constrained = parse_values(raw, len(X), p.vectorized, p.n_obj, p.equality_tolerance, self._parts)
+        F, V, constrained = parse_values(raw, len(X), p.vectorized, p.n_obj, p._equality_tolerance, self._parts)
         self.constrained |= constrained
         return F, V
 

@@ -14,20 +14,20 @@ class PSO(Algorithm):
     position and toward the best position of the swarm. A particle that leaves [0, 1] is
     clipped and the velocity components that left are reversed. The defaults, w from 0.9 to
     0.4 with ``max_velocity=0.15``, were chosen on benchmark tests. On random-key
-    combinatorial problems (TSP or knapsack in the encoded space) use ``w=1, wdamp=0.99,
+    combinatorial problems (TSP or knapsack in the encoded space) use ``w=1, w_damp=0.99,
     w_final=None, max_velocity=None``.
 
     Parameters
     ----------
     w : inertia weight at the start (default 0.9)
-    wdamp : the inertia weight is multiplied by this after every iteration, used only when
+    w_damp : the inertia weight is multiplied by this after every iteration, used only when
         ``w_final`` is None
     c1 : personal acceleration coefficient
     c2 : global acceleration coefficient
     w_final : if given, the inertia weight falls linearly from ``w`` to ``w_final`` over the
-        run (by the share of the run used, ``progress()``), and ``wdamp`` is ignored. The
+        run (by the share of the run used, ``progress()``), and ``w_damp`` is ignored. The
         default is 0.4, the common 0.9 to 0.4 schedule from the later work of Shi and
-        Eberhart. None damps w by ``wdamp`` instead.
+        Eberhart. None damps w by ``w_damp`` instead.
     max_velocity : if given, each velocity component is clamped to [-max_velocity,
         max_velocity] in code units (the search space is [0, 1], so 0.15 is 15% of the
         range). The default is 0.15. None gives no clamping.
@@ -42,16 +42,17 @@ class PSO(Algorithm):
 
     name = "Particle Swarm Optimization"
     short_name = "PSO"
+    renamed = {"wdamp": ("w_damp", None)}
 
-    def __init__(self, *, w=0.9, wdamp=0.99, c1=2.0, c2=2.0, w_final=0.4, max_velocity=0.15, **kwargs):
-        self.w, self.wdamp, self.c1, self.c2 = w, wdamp, c1, c2
+    def __init__(self, *, w=0.9, w_damp=0.99, c1=2.0, c2=2.0, w_final=0.4, max_velocity=0.15, **kwargs):
+        self.w, self.w_damp, self.c1, self.c2 = w, w_damp, c1, c2
         self.w_final, self.max_velocity = w_final, max_velocity
         super().__init__(**kwargs)
 
     def validate(self):
         super().validate()
         check(is_real(self.w, 0), "w must be nonnegative")
-        check(is_real(self.wdamp, 0, 1) and self.wdamp > 0, "wdamp must be in (0, 1]")
+        check(is_real(self.w_damp, 0, 1) and self.w_damp > 0, "w_damp must be in (0, 1]")
         check(is_real(self.c1, 0) and is_real(self.c2, 0), "c1 and c2 must be nonnegative")
         check(self.w_final is None or is_real(self.w_final, 0), "w_final must be nonnegative or None")
         check(self.max_velocity is None or (is_real(self.max_velocity, 0) and self.max_velocity > 0),
@@ -61,7 +62,7 @@ class PSO(Algorithm):
         """Set w, c1 and c2 to the Type 1'' constriction of Clerc and Kennedy (2002), kappa = 1.
 
         chi = 2 / (phi - 2 + sqrt(phi^2 - 4 phi)) with phi = phi1 + phi2 (about 0.7298 for
-        4.1), w = chi, c1 = chi phi1, c2 = chi phi2, wdamp = 1, and no ``w_final`` or
+        4.1), w = chi, c1 = chi phi1, c2 = chi phi2, w_damp = 1, and no ``w_final`` or
         ``max_velocity``. If phi1 + phi2 is below 4, both are scaled up so their sum is 4
         (the paper keeps phi and uses chi = kappa)."""
         check(is_real(phi1, 0) and is_real(phi2, 0) and phi1 + phi2 > 0, "phi1 and phi2 must be nonnegative "
@@ -70,7 +71,7 @@ class PSO(Algorithm):
         if phi < 4:
             phi1, phi2, phi = 4 * phi1 / phi, 4 * phi2 / phi, 4.0
         chi = float(2 / (phi - 2 + np.sqrt(phi**2 - 4 * phi)))
-        self.w, self.wdamp, self.c1, self.c2 = chi, 1.0, chi * phi1, chi * phi2
+        self.w, self.w_damp, self.c1, self.c2 = chi, 1.0, chi * phi1, chi * phi2
         self.w_final, self.max_velocity = None, None  # a constant w and no limit, as in the paper
         return self
 
@@ -95,4 +96,4 @@ class PSO(Algorithm):
         self.pop = self.evaluate(X)
         self.pbest.replace(self.better(self.pop, self.pbest), self.pop)
         if self.w_final is None:
-            self._w *= self.wdamp
+            self._w *= self.w_damp

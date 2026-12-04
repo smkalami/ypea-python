@@ -54,7 +54,7 @@ rastrigin_d10 0.0 [Real('x', shape=(10,))]
 
 <figure markdown="span">
   ![Contour plots of twelve classic functions in two dimensions](../assets/figures/benchmarks.png)
-  <figcaption>Twelve of the classic functions in two dimensions (darker is lower). Sphere, Rosenbrock and Griewank are shown on a log scale, and some functions are zoomed in to show their local minima.</figcaption>
+  <figcaption>Twelve of the classic functions in two dimensions (darker is lower, with the colors scaled separately for each function). Sphere, Rosenbrock and Griewank are shown on a log scale. Rosenbrock is zoomed in on its curved valley, and some other functions on their local minima.</figcaption>
 </figure>
 
 ### Shift and rotation

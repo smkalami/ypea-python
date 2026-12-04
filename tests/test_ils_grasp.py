@@ -80,7 +80,7 @@ def test_grasp_types_x0_and_errors(discrete_problem=None):
     assert r.evaluations.obj_values[0] == 0
     with pytest.raises(ValueError, match="ACOR"):
         ypea.GRASP().solve(ypea.Problem(ypea.Real("x", 2), lambda s: 0.0), seed=0)
-    for kw in [{"alpha": 2}, {"strategy": "all"}, {"heuristic": [1]}]:
+    for kw in [{"alpha": 2}, {"improvement": "all"}, {"heuristic": [1]}]:
         with pytest.raises(ValueError):
             ypea.GRASP(**kw)
 

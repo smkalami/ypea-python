@@ -123,22 +123,34 @@ def plot_gantt(problem, result):
     n_jobs, n_machines = machines.shape
     colors = plt.colormaps["tab10"]
 
+    makespan = result.best.obj_value
     fig, ax = plt.subplots(figsize=(9, 0.45 * n_machines + 1.2))
     for job in range(n_jobs):
         for op in range(n_machines):
             machine = machines[job, op]
-            label = f"J{job + 1}" if op == 0 else None  # one legend entry per job
-            ax.barh(machine, times[job, op], left=starts[job, op], color=colors(job % 10), edgecolor="white",
-                    label=label)
+            start = starts[job, op]
+            fill = colors(job % 10)
+            ax.barh(machine, times[job, op], left=start, color=fill, edgecolor="white", linewidth=0.5)
+            if times[job, op] >= 0.03 * makespan:  # the job ID only where it fits
+                brightness = 0.299 * fill[0] + 0.587 * fill[1] + 0.114 * fill[2]
+                text_color = "black" if brightness > 0.5 else "white"
+                ax.text(start + times[job, op] / 2, machine, f"J{job + 1}", ha="center", va="center", fontsize=8,
+                        color=text_color)
+            if start + times[job, op] == makespan:
+                last_job = job
+                last_machine = machine
+
+    ax.axvline(makespan, color="gray", linewidth=1, linestyle="--")
+    label = f"J{last_job + 1} on M{last_machine + 1} finishes at {makespan:g}"
+    ax.annotate(label, (makespan, 0), xytext=(-6, 0), textcoords="offset points", ha="right", va="center")
 
     machine_names = []
     for m in range(n_machines):
         machine_names.append(f"M{m + 1}")
     ax.set_yticks(range(n_machines), machine_names)
     ax.invert_yaxis()
-    ax.legend(loc="upper left", bbox_to_anchor=(1.0, 1.0), frameon=False)
     ax.set_xlabel("time")
-    ax.set_title(f"{problem.name}: makespan {result.best.obj_value:g}")
+    ax.set_title(f"{problem.name}: makespan {makespan:g}")
     fig.tight_layout()
     return fig
 

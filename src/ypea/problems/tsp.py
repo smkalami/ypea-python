@@ -78,7 +78,7 @@ def random_tsp(n, seed=None, *, size=100.0):
     return tsp(rng.uniform(0, size, (int(n), 2)), name=f"random_tsp{n}", source="random")
 
 
-def circle_tsp(n=30, radius=40.0, seed=None, *, center=(50.0, 50.0)):
+def circle_tsp(n=30, *, radius=40.0, seed=None, center=(50.0, 50.0)):
     """A TSP with ``n`` cities evenly spaced on a circle, in shuffled order.
 
     The optimal tour follows the circle, so the optimum is the perimeter of the regular

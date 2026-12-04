@@ -213,6 +213,8 @@ INSTANCES = {
 }
 RESERVOIR = 1  # node 1 is the reservoir in both networks
 MIN_PRESSURE = 30.0  # m above ground, at every demand node
+# Hanoi pipes whose diameter label would touch the label of a joining pipe
+LABEL_SIDE = {(9, 10): "below", (3, 4): "below", (2, 3): "left"}
 ROUGHNESS = 130.0  # Hazen-Williams C of every pipe
 
 
@@ -318,7 +320,7 @@ def make_problem(name):
 
 
 def plot_network(problem, result):
-    """The best design: line width by pipe diameter, node color by pressure head."""
+    """The best design: line width by pipe diameter, node color by pressure head, the lowest node ringed."""
     import matplotlib.pyplot as plt
 
     net = problem.info["network"]
@@ -335,20 +337,39 @@ def plot_network(problem, result):
         inches = net.diameters_inch[choice[k]]
         ax.plot([x1, x2], [y1, y2], color="tab:blue", linewidth=1 + 9 * inches / largest, solid_capstyle="round",
                 zorder=1)
-        ax.text((x1 + x2) / 2, (y1 + y2) / 2, f'{inches:g}"', fontsize=8, ha="center", va="center",
-                bbox={"boxstyle": "round,pad=0.15", "facecolor": "white", "edgecolor": "none"}, zorder=3)
+        # the diameter beside the pipe: above a level pipe, right of a steep one,
+        # and with a leader line below the short pipe from the reservoir
+        # (LABEL_SIDE moves three Hanoi labels away from a joining pipe's label)
+        if RESERVOIR in (net.start[k], net.end[k]):
+            offset, align, leader = (-6, -22), "right", {"arrowstyle": "-", "color": "gray"}
+        elif LABEL_SIDE.get((net.start[k], net.end[k])) == "below":
+            offset, align, leader = (0, -8), "center", None
+        elif LABEL_SIDE.get((net.start[k], net.end[k])) == "left":
+            offset, align, leader = (-8, 0), "right", None
+        elif abs(x2 - x1) > abs(y2 - y1):
+            offset, align, leader = (0, 7), "center", None
+        else:
+            offset, align, leader = (8, 0), "left", None
+        ax.annotate(f'{inches:g}"', ((x1 + x2) / 2, (y1 + y2) / 2), xytext=offset, textcoords="offset points",
+                    fontsize=8, ha=align, va="center", arrowprops=leader)
 
     x, y = position[RESERVOIR]
     ax.plot(x, y, "s", markersize=14, color="tab:gray", zorder=5)
+    ax.annotate("reservoir", (x, y), xytext=(12, 0), textcoords="offset points", va="center")
     xs = []
     ys = []
     for node in net.node_ids:
         xs.append(position[node][0])
         ys.append(position[node][1])
-    dots = ax.scatter(xs, ys, c=pressure, cmap="RdYlGn", vmin=MIN_PRESSURE - 5, vmax=MIN_PRESSURE + 25, s=60,
+    dots = ax.scatter(xs, ys, c=pressure, cmap="viridis", vmin=MIN_PRESSURE, vmax=MIN_PRESSURE + 25, s=60,
                       edgecolors="black", linewidths=0.5, zorder=4)
-    fig.colorbar(dots, ax=ax, label="pressure head (m)", shrink=0.8)
-    ax.set_title(f"{net.name}: cost {result.best.obj_value:,.0f} $, lowest pressure {pressure.min():.2f} m")
+    fig.colorbar(dots, ax=ax, label=f"pressure head (m), at least {MIN_PRESSURE:g}", shrink=0.8)
+
+    lowest = np.argmin(pressure)
+    ax.scatter(xs[lowest], ys[lowest], s=250, facecolors="none", edgecolors="red", linewidths=1.5, zorder=4)
+    ax.annotate(f"lowest {pressure[lowest]:.2f} m", (xs[lowest], ys[lowest]), xytext=(0, -14),
+                textcoords="offset points", ha="center", va="top", color="red")
+    ax.set_title(f"{net.name}: cost {result.best.obj_value:,.0f} $")
     ax.set_aspect("equal")
     ax.axis("off")
     fig.tight_layout()

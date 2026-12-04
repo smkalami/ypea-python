@@ -140,9 +140,11 @@ def plot_coloring(problem, result):
     for v in range(n * n):
         row, col = divmod(v, n)
         edge = "red" if bad[v] else "white"
-        ax.add_patch(plt.Rectangle((col, n - 1 - row), 1, 1, facecolor=palette(color[v] % palette.N), edgecolor=edge,
-                                   linewidth=2))
-        ax.text(col + 0.5, n - 0.5 - row, str(color[v] + 1), ha="center", va="center", fontsize=11)
+        fill = palette(color[v] % palette.N)
+        ax.add_patch(plt.Rectangle((col, n - 1 - row), 1, 1, facecolor=fill, edgecolor=edge, linewidth=2))
+        brightness = 0.299 * fill[0] + 0.587 * fill[1] + 0.114 * fill[2]
+        text_color = "black" if brightness > 0.5 else "white"
+        ax.text(col + 0.5, n - 0.5 - row, str(color[v] + 1), ha="center", va="center", fontsize=11, color=text_color)
     ax.set_xlim(0, n)
     ax.set_ylim(0, n)
     ax.set_aspect("equal")

@@ -30,6 +30,8 @@ Guide: [Benchmarks](../guide/benchmarks.md).
 
 Guide: [Multi-objective benchmarks](../guide/multi-objective-problems.md).
 
+::: ypea.benchmarks.problems.multi_problem
+
 ::: ypea.benchmarks.multi.pareto_front
 
 ::: ypea.benchmarks.multi.das_dennis

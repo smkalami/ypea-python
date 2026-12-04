@@ -30,5 +30,5 @@ NM on sphere
 
 <figure markdown="span">
   ![Nelder-Mead solutions on Rastrigin at four iterations, and its convergence](../assets/figures/algorithm-nelder-mead.png)
-  <figcaption>Nelder-Mead with default settings on Rastrigin in two dimensions.</figcaption>
+  <figcaption>Nelder-Mead with default settings, 50 iterations on Rastrigin in two dimensions (seed 1). The red points are the three vertices of the simplex, joined by its outline. It contracts near a neighboring minimum, so the last two maps are close-ups around the best vertex. The open diamond is the best solution so far, and the plus sign the global minimum.</figcaption>
 </figure>

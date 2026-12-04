@@ -20,6 +20,8 @@ All random numbers come from the ``rng`` argument, and only from the methods tha
 
 from __future__ import annotations
 
+import inspect
+
 import numpy as np
 
 
@@ -58,6 +60,17 @@ class Mutation(Operator):
         raise NotImplementedError
 
 
+def _check_call(fn, n, form):
+    """Fail early, with a clear message, when ``fn`` cannot be called as ``form``."""
+    try:
+        inspect.signature(fn).bind(*range(n))
+    except TypeError:
+        raise TypeError(f"{getattr(fn, '__name__', fn)} cannot be called as {form}. The row operators "
+                        "(pmx, swap and the like) go in PermutationOperators(crossovers=..., mutations=...)") from None
+    except ValueError:  # no signature available: leave it to the call
+        pass
+
+
 class NativeCrossover(Crossover):
     """A crossover on the decoded values of the variables whose type is in ``types``.
 
@@ -68,6 +81,7 @@ class NativeCrossover(Crossover):
     space = "native"
 
     def __init__(self, fn, types):
+        _check_call(fn, 3, "fn(x1, x2, rng)")
         self.fn = fn
         self.types = tuple(types) if isinstance(types, (tuple, list)) else (types,)
 
@@ -82,6 +96,7 @@ class NativeMutation(Mutation):
     space = "native"
 
     def __init__(self, fn, types):
+        _check_call(fn, 2, "fn(x, rng)")
         self.fn = fn
         self.types = tuple(types) if isinstance(types, (tuple, list)) else (types,)
 

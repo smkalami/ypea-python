@@ -49,8 +49,8 @@ class CA(Algorithm):
         the paper's value). Type 4 was chosen on benchmark tests. With very small
         populations (about 5) it can stall as the intervals shrink, and type 3 keeps
         moving toward the best solution.
-    selection : True (default) keeps the best ``pop_size`` of parents and offspring.
-        False replaces every individual by its offspring.
+    survival : "best" (default) keeps the best ``pop_size`` of parents and offspring.
+        "offspring" replaces every individual by its offspring.
 
     Every individual makes one offspring per iteration (``pop_size`` evaluations), and
     the culture is then updated from the survivors.
@@ -67,10 +67,11 @@ class CA(Algorithm):
 
     name = "Cultural Algorithm"
     short_name = "CA"
+    renamed = {"selection": ("survival", {True: "best", False: "offspring"})}
 
-    def __init__(self, *, accept_rate=0.2, influence_type=4, alpha=0.9, beta=0.2, selection=True, **kwargs):
+    def __init__(self, *, accept_rate=0.2, influence_type=4, alpha=0.9, beta=0.2, survival="best", **kwargs):
         self.accept_rate = accept_rate
-        self.selection = selection
+        self.survival = survival
         self.influence_type = influence_type
         self.alpha = alpha
         self.beta = beta
@@ -82,7 +83,7 @@ class CA(Algorithm):
         check(is_int(self.influence_type) and 1 <= self.influence_type <= 4, "influence_type must be 1, 2, 3 or 4")
         check(is_real(self.alpha, 0), "alpha must be nonnegative")
         check(is_real(self.beta, 0), "beta must be nonnegative")
-        check(isinstance(self.selection, bool), "selection must be True or False")
+        check(self.survival in ("best", "offspring"), "survival must be 'best' or 'offspring'")
 
     def initialize(self):
         # halves round up, and at least two, or the normative intervals have zero width
@@ -122,6 +123,6 @@ class CA(Algorithm):
             dx = np.where(X < self.xmin, np.abs(dx), np.where(X > self.xmax, -np.abs(dx), self.beta * dx))
         # survivors from parents and offspring (as in CAEP), or offspring only
         offspring = self.evaluate(X + dx)
-        merged = self.pop.concat(self.pop, offspring) if self.selection else offspring
+        merged = self.pop.concat(self.pop, offspring) if self.survival == "best" else offspring
         self.pop = self.sort(merged)[: self.pop_size]
         self.adjust_culture()

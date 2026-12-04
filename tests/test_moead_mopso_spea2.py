@@ -14,11 +14,11 @@ from ypea.algorithms.mopso import hypercubes, leader_probabilities, mutate, muta
 from ypea.algorithms.spea2 import spea2_fitness, truncate
 from ypea.benchmarks.multi import dtlz2, pareto_front, zdt1
 from ypea.indicators import igd
-from ypea.operators import NativeMutation, swap
+from ypea.operators import NativeMutation
 
 CASES = {
     "MOEAD": lambda **k: ypea.MOEAD(**k),
-    "MOEAD-batch": lambda **k: ypea.MOEAD(batch=True, **k),
+    "MOEAD-batch": lambda **k: ypea.MOEAD(update="generational", **k),
     "MOPSO": lambda **k: ypea.MOPSO(**k),
     "SPEA2": lambda **k: ypea.SPEA2(**k),
 }
@@ -127,16 +127,16 @@ def test_mopso_mutation_operator():
     assert (mutate(X.copy(), 0.0, np.random.default_rng(1)) == X).all()
 
 
-def test_mopso_mutation_rate_schedule_over_the_run(monkeypatch):
+def test_mopso_mutation_decay_schedule_over_the_run(monkeypatch):
     # (1 - t) ** (5 / rate), with t the share of the run used before the iteration
     assert mutation_probability(0.0, 0.5) == 1 and mutation_probability(0.5, 0.5) == 0.5**10
     assert mutation_probability(0.5, 1.0) == 0.5**5 and mutation_probability(0.0, 0) == 0
     used = []
     monkeypatch.setattr(mopso, "mutate", lambda X, p, rng: used.append(p) or X)
-    ypea.MOPSO(pop_size=10, max_iter=5, mutation_rate=0.5).solve(TWO, seed=0)
+    ypea.MOPSO(pop_size=10, max_iter=5, mutation_decay=0.5).solve(TWO, seed=0)
     assert used == pytest.approx([(1 - t) ** 10 for t in (0, 0.25, 0.5, 0.75, 1.0)])
     used.clear()
-    ypea.MOPSO(pop_size=10, max_nfe=50, mutation_rate=0.25).solve(TWO, seed=0)
+    ypea.MOPSO(pop_size=10, max_nfe=50, mutation_decay=0.25).solve(TWO, seed=0)
     assert used == pytest.approx([(1 - t) ** 20 for t in (0.2, 0.4, 0.6, 0.8)])  # nfe / max_nfe
 
 
@@ -174,7 +174,7 @@ def test_mopso_repository_and_mutation_schedule():
     assert len(r.front) > len(rep)  # the front of the run is kept apart and is not truncated
 
 
-def test_moead_batch_evaluates_a_generation_at_once():
+def test_moead_generational_update_evaluates_a_generation_at_once():
     sizes = []
 
     def counted(sol):
@@ -182,14 +182,14 @@ def test_moead_batch_evaluates_a_generation_at_once():
         return two_obj(sol)
 
     p = ypea.Problem(TWO.vars, counted, vectorized=True, n_obj=2)
-    r = ypea.MOEAD(pop_size=20, max_nfe=130, batch=True).solve(p, seed=0)
+    r = ypea.MOEAD(pop_size=20, max_nfe=130, update="generational").solve(p, seed=0)
     # the initial population, then one call per generation, and the last one cut at max_nfe
     assert sizes == [20] * 6 + [10] and r.nfe == 130
     sizes.clear()
     ypea.MOEAD(pop_size=20, max_nfe=130).solve(p, seed=0)
     assert sizes == [20] + [1] * 110  # the paper: one child at a time
-    with pytest.raises(ValueError, match="batch"):
-        ypea.MOEAD(batch=1)
+    with pytest.raises(ValueError, match="update"):
+        ypea.MOEAD(update=1)
 
 
 def test_spea2_fitness_by_hand():
@@ -307,6 +307,11 @@ def test_ask_tell_matches_solve(name):
     same_front(run.result(), alg.solve(TWO, seed=4))
 
 
+def keep(x, rng):
+    """A native mutation that changes nothing."""
+    return x
+
+
 @pytest.mark.parametrize("name", NAMES)
 def test_wrong_use(name):
     with pytest.raises(ValueError, match="multi-objective"):
@@ -315,7 +320,7 @@ def test_wrong_use(name):
         make(name, max_archive=0)
     if name != "MOPSO":
         with pytest.raises(ValueError, match="native"):
-            make(name, mutation=NativeMutation(swap, ypea.Permutation))
+            make(name, mutation=NativeMutation(keep, ypea.Permutation))
         with pytest.raises(TypeError, match="crossover"):
             make(name, crossover="sbx")
 

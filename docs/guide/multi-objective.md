@@ -118,7 +118,7 @@ The front grows without limit by default. Multi-objective algorithms take `max_a
 
 <figure markdown="span">
   ![Front found by NSGA-II on ZDT1](../assets/figures/front.svg)
-  <figcaption>The front of NSGA-II with default settings on ZDT1 (30 variables) after 20 000 evaluations, with the true front in gray, drawn with <code>ypea.plot.front</code>.</figcaption>
+  <figcaption>The front of NSGA-II with default settings on ZDT1 (30 variables) after 20 000 evaluations, with the true front as a dashed line.</figcaption>
 </figure>
 
 ## History and trace
@@ -161,5 +161,5 @@ An operator creates new solutions from existing ones: crossover mixes two parent
 
 <figure markdown="span">
   ![Distributions of SBX children and mutants](../assets/figures/operators.svg)
-  <figcaption>Where the children of SBX (left) and the mutants of polynomial mutation (right) land, from 20 000 draws. A larger eta keeps them closer to the parents.</figcaption>
+  <figcaption>Where the children of SBX (left) and the mutants of polynomial mutation (right) land, with the operator applied on every draw: 20 000 parent pairs give 40 000 SBX children, and 20 000 mutations of 0.3. A larger eta (solid) keeps them closer to the parents.</figcaption>
 </figure>

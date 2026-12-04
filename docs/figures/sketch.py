@@ -107,10 +107,10 @@ class Sketch:
         return (f"M{a2[0]:.1f},{a2[1]:.1f} C{c1[0]:.1f},{c1[1]:.1f} "
                 f"{c2[0]:.1f},{c2[1]:.1f} {b2[0]:.1f},{b2[1]:.1f}")
 
-    def line(self, x1, y1, x2, y2, stroke=INK, width=2.0, color=None):
-        """A rough straight line, drawn as two strokes."""
+    def line(self, x1, y1, x2, y2, stroke=INK, width=2.0, color=None, strokes=2):
+        """A rough straight line, drawn as two strokes (strokes=1 for a single clean one)."""
         stroke = _colors(color, None, None)[1] if color else stroke
-        for _ in range(2):
+        for _ in range(strokes):
             self._stroke(self._rough_segment((x1, y1), (x2, y2)), stroke, width)
 
     def polyline(self, points, color=None, fill=None, stroke=None, width=2.0, closed=False):

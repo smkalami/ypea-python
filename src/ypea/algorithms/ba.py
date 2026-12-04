@@ -37,7 +37,7 @@ class BA(Algorithm):
     Parameters
     ----------
     pop_size : number of scout bees, which is also the number of sites
-    type : "standard" (or "std") or "probabilistic" (or "prob")
+    variant : "standard" (or "std") or "probabilistic" (or "prob")
     selected_site_ratio : selected sites as a fraction of the scout bees (standard mode)
     selected_site_bee_ratio : bees per selected site as a fraction of the scout bees (standard mode)
     elite_site_ratio : elite sites as a fraction of the selected sites (standard mode)
@@ -53,7 +53,8 @@ class BA(Algorithm):
 
     Each site gets at least one bee, so small populations still search their sites.
 
-    The papers have no probabilistic mode and no rule for shrinking r. Their fewer
+    The papers have no probabilistic mode and no rule for shrinking r. The probabilistic
+    mode and its rejection thresholds are the original toolbox author's own design. Their fewer
     selected sites and smaller patch are an alternative, and the defaults were chosen on
     benchmark tests.
 
@@ -66,12 +67,13 @@ class BA(Algorithm):
 
     name = "Bees Algorithm"
     short_name = "BA"
+    renamed = {"type": ("variant", None)}
 
-    def __init__(self, *, type="standard", selected_site_ratio=0.5, selected_site_bee_ratio=0.1,  # noqa: A002
+    def __init__(self, *, variant="standard", selected_site_ratio=0.5, selected_site_bee_ratio=0.1,
                  elite_site_ratio=0.4, elite_site_bee_ratio=2.0, recruited_bee_ratio=0.1,
                  dance_radius=0.1, dance_radius_damp=0.99, neighborhood="patch", **kwargs):
         self.neighborhood = neighborhood
-        self.type = _TYPES.get(str(type).lower(), type)
+        self.variant = _TYPES.get(str(variant).lower(), variant)
         self.selected_site_ratio = selected_site_ratio
         self.selected_site_bee_ratio = selected_site_bee_ratio
         self.elite_site_ratio = elite_site_ratio
@@ -83,7 +85,7 @@ class BA(Algorithm):
 
     def validate(self):
         super().validate()
-        check(self.type in ("standard", "probabilistic"), "type must be 'standard' or 'probabilistic'")
+        check(self.variant in ("standard", "probabilistic"), "variant must be 'standard' or 'probabilistic'")
         check(self.neighborhood in ("patch", "component"), "neighborhood must be 'patch' or 'component'")
         for name in ("selected_site_ratio", "selected_site_bee_ratio", "elite_site_ratio", "recruited_bee_ratio"):
             v = getattr(self, name)
@@ -124,7 +126,7 @@ class BA(Algorithm):
         self._r = self.dance_radius
 
     def iterate(self):
-        if self.type == "standard":
+        if self.variant == "standard":
             m, e = self.selected_site_count, self.elite_site_count
             counts = np.r_[np.full(e, self.elite_site_bee_count), np.full(m - e, self.selected_site_bee_count)]
             self._recruit(counts, patch=self.neighborhood == "patch")

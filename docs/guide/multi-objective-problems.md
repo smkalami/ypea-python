@@ -131,7 +131,7 @@ The indicators assume minimization. For a maximized objective, multiply its colu
 
 <figure markdown="span">
   ![Hypervolume and IGD of a small front](../assets/figures/indicators.svg)
-  <figcaption>Two views of the same eight points. The hypervolume is the area they dominate up to the reference point (larger is better). IGD is the mean distance from the true front to the nearest point found (smaller is better).</figcaption>
+  <figcaption>Two views of the same eight points. The hypervolume is the area they dominate up to the reference point (larger is better). IGD is the mean distance from each of 200 true front points to the nearest point found (smaller is better). Ten of those distances are drawn as dashed lines.</figcaption>
 </figure>
 
 ## Plots
