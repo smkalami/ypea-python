@@ -1,0 +1,7 @@
+[
+  {"python_index": 1, "block": "functions_example", "differs": "points are rows: a batch is n by d"},
+  {"python_index": 2, "block": "problem_example"},
+  {"python_index": 3, "block": "shifted_example", "differs": "MATLAB draws its own shift and rotation for a seed, so this instance is not Python's"},
+  {"python_index": 4, "block": "cec2017_example"},
+  {"python_index": 5, "block": "cec2022_example"}
+]

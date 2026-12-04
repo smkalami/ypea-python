@@ -1,0 +1,5 @@
+DE on rastrigin
+  best objective value: 0
+  feasible: true (violation 0)
+  evaluations: 30000, iterations: 599, time: 2.03 s, stopped by: max_nfe
+     0     0     0     0     0     0     0     0     0     0

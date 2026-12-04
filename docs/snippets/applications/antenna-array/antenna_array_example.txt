@@ -1,0 +1,5 @@
+ILS on thinned array
+  best objective value: -20.8604
+  feasible: true (violation 0)
+  evaluations: 50000, iterations: 339, time: 11.7 s, stopped by: max_nfe
+elements on: 78 of 100

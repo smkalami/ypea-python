@@ -1,0 +1,7 @@
+[
+  {
+    "python_index": 1,
+    "block": "water_network_example",
+    "differs": "MATLAB draws its own random numbers, so the results differ from Python's. Each pipe takes a catalog position from 1 to 14"
+  }
+]

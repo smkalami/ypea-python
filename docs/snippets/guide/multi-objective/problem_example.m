@@ -1,0 +1,13 @@
+problem = ypea.Problem( ...
+    vars=ypea.Real("x", shape=5, lb=0, ub=1), ...
+    objective=@zdt1_like, ...
+    n_obj=2, ...
+    name="zdt1_like");
+result = ypea.RandomSearch(max_nfe=5000).solve(problem, seed=1);
+disp(result.summary())
+
+function f = zdt1_like(sol)
+x = sol.x;
+g = 1 + 9 * mean(x(2:end));
+f = [x(1), g * (1 - sqrt(x(1) / g))];
+end

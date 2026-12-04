@@ -1,0 +1,4 @@
+GRASP on random_tsp50
+  best objective value: 573.962
+  feasible: true (violation 0)
+  evaluations: 50000, iterations: 8, time: 3.99 s, stopped by: max_nfe

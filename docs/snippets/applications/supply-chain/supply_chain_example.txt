@@ -1,0 +1,4 @@
+NSGA-III on supply chain
+  front: 20 solutions, 20 feasible
+  objective ranges: [4408.78, 9048.28], [187.916, 537.776]
+  evaluations: 20000, iterations: 199, time: 2.35 s, stopped by: max_nfe

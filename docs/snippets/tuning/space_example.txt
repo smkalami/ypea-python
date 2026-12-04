@@ -1,0 +1,4 @@
+Tuning ypea.DE
+  best setting: {"crossover_prob":0.6961,"pop_size":63,"base_vector":"best"}
+  runs used: 967 of 1000
+  (the rest is too few for one more race step, which runs every remaining setting once)

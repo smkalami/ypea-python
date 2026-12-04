@@ -1,0 +1,5 @@
+MMAS on eil51
+  best objective value: 430
+  error: 4
+  feasible: true (violation 0)
+  evaluations: 20000, iterations: 393, time: 2.77 s, stopped by: max_nfe

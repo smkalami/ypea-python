@@ -1,0 +1,22 @@
+| Problem | Statistic | NSGA-II | MOEA/D | SPEA2 |
+|:---|:---|---:|---:|---:|
+| zdt1_m2_d30 | Mean | **1.379e-01** = | 1.652e-01 | 1.396e-01 = |
+| dtlz2_m3_d12 | Mean | 3.709e-02 − | **2.632e-02** | 3.939e-02 − |
+| wfg4_m3_d24 | Mean | 2.450e-01 − | **1.875e-01** | 2.404e-01 − |
+| +/=/− | vs MOEA/D | 0/1/2 | control | 0/1/2 |
+| Friedman | Avg. rank | 2.00 | **1.67** | 2.33 |
+|  | Holm APV | 0.828 | control | 0.828 |
+
+Wilcoxon rank sum test against MOEA/D at alpha = 0.05: + better, = no significant difference, − worse.
+Friedman test on the mean IGD over 3 problems: chi2 = 0.6667, p = 0.717. Iman and Davenport: F = 0.25, p = 0.79. Post hoc z test against MOEA/D with Holm adjusted p values (Derrac et al. 2011).
+| Problem | Statistic | NSGA-II | MOEA/D | SPEA2 |
+|:---|:---|---:|---:|---:|
+| zdt1_m2_d30 | Mean | 6.633e-01 = | **6.810e-01** | 6.500e-01 = |
+| dtlz2_m3_d12 | Mean | 7.466e-01 − | **7.716e-01** | 7.443e-01 − |
+| wfg4_m3_d24 | Mean | 6.198e-01 − | **6.720e-01** | 6.233e-01 − |
+| +/=/− | vs MOEA/D | 0/1/2 | control | 0/1/2 |
+| Friedman | Avg. rank | 2.33 | **1.00** | 2.67 |
+|  | Holm APV | 0.102 | control | 0.0825 |
+
+Wilcoxon rank sum test against MOEA/D at alpha = 0.05: + better, = no significant difference, − worse.
+Friedman test on the mean hypervolume over 3 problems: chi2 = 4.667, p = 0.097. Iman and Davenport: F = 7, p = 0.0494. Post hoc z test against MOEA/D with Holm adjusted p values (Derrac et al. 2011).

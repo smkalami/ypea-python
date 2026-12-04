@@ -1,0 +1,16 @@
+[
+  {
+    "python_index": 1,
+    "block": "settings_example",
+    "differs": "disp shows every property, including the run state, where Python prints the settings in one line"
+  },
+  {
+    "python_index": 2,
+    "block": "target_example",
+    "differs": "MATLAB draws its own random numbers, so the counts and values differ from Python's"
+  },
+  {
+    "python_index": 3,
+    "skip": "the Studio generator exists only in Python: MATLAB uses its own random numbers"
+  }
+]

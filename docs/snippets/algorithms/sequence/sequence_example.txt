@@ -1,0 +1,7 @@
+Sequence on rastrigin_d10
+  best objective value: 14.9244
+  error: 14.9244
+  feasible: true (violation 0)
+  evaluations: 50000, iterations: 1849, time: 2.18 s, stopped by: max_nfe
+DE 0 35000 max_nfe
+CMA-ES 35000 50000 max_nfe

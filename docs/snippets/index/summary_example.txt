@@ -1,0 +1,4 @@
+L-SHADE on sphere
+  best objective value: 6.02505e-08
+  feasible: true (violation 0)
+  evaluations: 20000, iterations: 250, time: 1.41 s, stopped by: max_nfe

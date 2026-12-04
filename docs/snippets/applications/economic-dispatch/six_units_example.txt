@@ -1,0 +1,5 @@
+L-SHADE on 6 units
+  best objective value: 15454.9
+  feasible: true (violation 0)
+  evaluations: 30000, iterations: 950, time: 4.23 s, stopped by: max_nfe
+  458.9200  183.1900  262.2100  120.9800  165.9900   85.0000

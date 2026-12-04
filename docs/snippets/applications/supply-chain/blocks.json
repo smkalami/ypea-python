@@ -1,0 +1,7 @@
+[
+  {
+    "python_index": 1,
+    "block": "supply_chain_example",
+    "differs": "MATLAB draws its own random numbers and its own instance from the seed, so the results differ from Python's"
+  }
+]

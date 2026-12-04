@@ -1,0 +1,4 @@
+IWO on sphere
+  best objective value: 0.00357754
+  feasible: true (violation 0)
+  evaluations: 20000, iterations: 803, time: 0.221 s, stopped by: max_nfe

@@ -1,0 +1,11 @@
+TS on queen6_6, 7 colors
+  best objective value: 0
+  error: 0
+  feasible: true (violation 0)
+  evaluations: 36289, iterations: 168, time: 0.923 s, stopped by: target
+     2     1     7     4     5     6
+     3     5     6     1     7     2
+     6     7     3     2     4     1
+     1     2     4     7     3     5
+     4     3     1     5     6     7
+     5     6     2     3     1     4

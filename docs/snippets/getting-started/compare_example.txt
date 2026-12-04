@@ -1,0 +1,4 @@
+PSO               10.36
+GA               0.9969
+L-SHADE           1.333
+IPOP-CMA-ES        5.97

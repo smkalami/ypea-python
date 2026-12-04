@@ -1,0 +1,4 @@
+AS on random_tsp50
+  best objective value: 559.549
+  feasible: true (violation 0)
+  evaluations: 50000, iterations: 1000, time: 1.9 s, stopped by: max_nfe

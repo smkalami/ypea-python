@@ -1,0 +1,4 @@
+ACOR on sphere
+  best objective value: 4.36762
+  feasible: true (violation 0)
+  evaluations: 20000, iterations: 398, time: 0.246 s, stopped by: max_nfe

@@ -1,7 +1,7 @@
 """CEC 2017 single-objective bound-constrained benchmark suite.
 
-A port of the official C code ``cec17_test_func.cpp`` (Awad, Ali, Liang, Qu and
-Suganthan, 2016), with the official shift vectors, rotation matrices and shuffle data.
+A port of the official C code ``cec17_test_func.cpp`` (Awad, Ali, Suganthan, Liang
+and Qu, 2016), with the official shift vectors, rotation matrices and shuffle data.
 The search range is [-100, 100] in every dimension, and function ``f`` has the optimal
 value ``100 * f``.
 

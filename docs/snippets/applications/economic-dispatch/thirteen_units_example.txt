@@ -1,0 +1,4 @@
+DE on 13 units
+  best objective value: 17972.8
+  feasible: true (violation 0)
+  evaluations: 100000, iterations: 999, time: 8.09 s, stopped by: max_nfe

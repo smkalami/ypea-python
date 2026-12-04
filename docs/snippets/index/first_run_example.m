@@ -1,0 +1,9 @@
+problem = ypea.Problem( ...
+    vars=ypea.Real("x", shape=20, lb=-10, ub=10), ...
+    objective=@(sol) ypea.benchmarks.sphere(sol.x), ...
+    name="sphere");
+
+result = ypea.GA(max_nfe=20000).solve(problem, seed=1);
+
+disp(result.best.obj_value)
+disp(result.best.solution.x(1:3))

@@ -1,0 +1,2 @@
+encoded  shortest tours [690.7 907.5]
+native   shortest tours [633.9 654.4]

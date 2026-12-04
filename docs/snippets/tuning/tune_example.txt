@@ -1,0 +1,9 @@
+              pop_size: 36
+           base_vector: "best"
+    diff_vectors_count: 1
+      crossover_method: "exp"
+        crossover_prob: 0.6938
+              beta_min: 0.3656
+              beta_max: 0.7780
+
+83 6 474 36

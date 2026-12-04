@@ -1,0 +1,7 @@
+[
+  {
+    "python_index": 1,
+    "block": "inventory_example",
+    "differs": "MATLAB draws its own random numbers, so the demand scenarios and the results differ from Python's. Core MATLAB has no Poisson generator, so the block draws the demand by Knuth's method"
+  }
+]

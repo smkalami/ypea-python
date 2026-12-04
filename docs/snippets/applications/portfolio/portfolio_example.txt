@@ -1,0 +1,4 @@
+NSGA-II on port1
+  front: 2577 solutions, 2577 feasible
+  objective ranges: [0.000655206, 0.00411934], [-0.0103153, -0.00319658]
+  evaluations: 100000, iterations: 999, time: 12.9 s, stopped by: max_nfe

@@ -2,26 +2,39 @@
 
 ## Install
 
-```text
-pip install ypea
-```
+=== "Python"
 
-NumPy is the only required dependency. Two optional groups add more, for example `pip install "ypea[plot]"`, and `"ypea[all]"` installs both:
+    ```text
+    pip install ypea
+    ```
 
-| Group | Adds | Needed for |
-|---|---|---|
-| `ypea[plot]` | matplotlib | `ypea.plot`, the figures of experiment reports, `plot_tour` and `plot_routes` |
-| `ypea[stats]` | SciPy | the Wilcoxon rank sum marks and the Friedman p values in experiment tables |
+    NumPy is the only required dependency. Two optional groups add more, for example `pip install "ypea[plot]"`, and `"ypea[all]"` installs both:
+
+    | Group | Adds | Needed for |
+    |---|---|---|
+    | `ypea[plot]` | matplotlib | `ypea.plot`, the figures of experiment reports, `plot_tour` and `plot_routes` |
+    | `ypea[stats]` | SciPy | the Wilcoxon rank sum marks and the Friedman p values in experiment tables |
+
+=== "MATLAB"
+
+    Download `ypea-2.0.0.mltbx` from the [latest release](https://github.com/smkalami/ypea/releases/latest) and open it in MATLAB, which installs it as an add-on. Or clone [smkalami/ypea](https://github.com/smkalami/ypea) and add its folder (the one that holds `+ypea`) to the path:
+
+    ```matlab
+    addpath("path/to/ypea")
+    ```
+
+    YPEA for MATLAB needs R2021a or newer and no other toolbox. With the Parallel Computing Toolbox, experiments, tuning and `solve(..., parallel=true)` run in parallel.
 
 ## Three steps
 
 Define the problem, choose an algorithm, and call `solve`.
 
 ```mermaid
+%%{init: {"flowchart": {"curve": "monotoneY"}}}%%
 flowchart LR
-    A["1. Problem<br>variables and objective"] --> B["2. Algorithm<br>settings and stopping rule"]
-    B --> C["3. solve(problem, seed)"]
-    C --> D["Result<br>best solution, history"]
+    A("1. Problem<br>variables and objective") --> B("2. Algorithm<br>settings and stopping rule")
+    B --> C("3. solve(problem, seed)")
+    C --> D("Result<br>best solution, history")
 ```
 
 **1. Define the problem.** A problem has decision variables and an objective. Here the variable is `x`, ten real numbers in [-5.12, 5.12]. The objective gets a decoded solution, with one attribute per variable (so `sol.x` is the array of ten numbers), and returns a number. The default sense is minimization. Use `sense="max"` to maximize.

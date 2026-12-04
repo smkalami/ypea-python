@@ -1,0 +1,27 @@
+[
+  {
+    "python_index": 1,
+    "block": "spaces_example",
+    "differs": "MATLAB draws its own cities for seed=3, so the tour lengths differ from Python's"
+  },
+  {
+    "python_index": 2,
+    "block": "multi_tsp_example",
+    "differs": "MATLAB draws its own maps, so the lengths differ from Python's; outputs=1 says the one-line objective returns only f"
+  },
+  {
+    "python_index": 3,
+    "block": "sbx_example",
+    "differs": "MATLAB draws its own random numbers, so the value differs from Python's"
+  },
+  {
+    "python_index": 4,
+    "block": "permutation_ops_example",
+    "differs": "MATLAB draws its own cities for seed=3, so the tour length differs from Python's"
+  },
+  {
+    "python_index": 5,
+    "block": "custom_example",
+    "differs": "a cell {crossover, mutation} with [] keeps the default crossover; MATLAB draws its own cities for seed=3"
+  }
+]

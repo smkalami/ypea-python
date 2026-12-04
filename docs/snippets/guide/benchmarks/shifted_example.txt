@@ -1,0 +1,2 @@
+rastrigin_d10_shifted_rotated_s3
+     0

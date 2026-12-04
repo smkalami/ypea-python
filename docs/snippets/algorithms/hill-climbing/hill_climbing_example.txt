@@ -1,0 +1,4 @@
+HC on random_tsp50
+  best objective value: 598.723
+  feasible: true (violation 0)
+  evaluations: 50000, iterations: 5013, time: 3.15 s, stopped by: max_nfe

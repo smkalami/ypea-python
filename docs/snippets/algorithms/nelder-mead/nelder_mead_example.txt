@@ -1,0 +1,4 @@
+NM on sphere
+  best objective value: 3.38126e-17
+  feasible: true (violation 0)
+  evaluations: 20000, iterations: 15781, time: 4.49 s, stopped by: max_nfe

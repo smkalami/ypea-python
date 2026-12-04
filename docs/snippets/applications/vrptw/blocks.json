@@ -1,0 +1,7 @@
+[
+  {
+    "python_index": 1,
+    "block": "vrptw_example",
+    "differs": "MATLAB draws its own random numbers, so the results differ from Python's. Customers are numbered from 1, and the objective returns only the distance (outputs=1)"
+  }
+]

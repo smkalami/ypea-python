@@ -1,0 +1,4 @@
+RS on zdt1_like
+  front: 22 solutions, 22 feasible
+  objective ranges: [4.71292e-05, 0.840833], [0.592926, 5.06194]
+  evaluations: 5000, iterations: 49, time: 0.325 s, stopped by: max_nfe

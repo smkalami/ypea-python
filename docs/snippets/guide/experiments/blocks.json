@@ -1,0 +1,35 @@
+[
+  {
+    "python_index": 1,
+    "block": "run_example",
+    "differs": "algorithms go in braces, with their labels in labels="
+  },
+  {
+    "python_index": 2,
+    "block": "resume_example"
+  },
+  {
+    "python_index": 3,
+    "block": "table_example",
+    "differs": "MATLAB draws its own random numbers, so the values differ from Python's"
+  },
+  {
+    "python_index": 4,
+    "block": "export_example"
+  },
+  {
+    "python_index": 5,
+    "block": "figures_example",
+    "differs": "figures are saved with exportgraphics"
+  },
+  {
+    "python_index": 6,
+    "block": "sweep_example",
+    "differs": "the values of each setting are fields of a struct"
+  },
+  {
+    "python_index": 7,
+    "block": "multi_example",
+    "differs": "MATLAB draws its own random numbers, so the values differ from Python's; this block takes 2 to 3 minutes"
+  }
+]

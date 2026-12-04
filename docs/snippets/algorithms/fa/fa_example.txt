@@ -1,0 +1,4 @@
+FA on sphere
+  best objective value: 0.00746448
+  feasible: true (violation 0)
+  evaluations: 20000, iterations: 199, time: 0.582 s, stopped by: max_nfe

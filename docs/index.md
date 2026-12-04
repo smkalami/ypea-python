@@ -6,6 +6,8 @@
 
 Yarpiz Evolutionary Algorithms (YPEA) puts genetic algorithms, particle swarms, CMA-ES, L-SHADE, NSGA-II, ant colonies, tabu search and more behind one problem definition and one result. Switching methods is one line, so you can find what works for your problem and compare methods fairly. It replaces the [original YPEA toolbox](https://github.com/smkalami/ypea), redesigned, with known defects fixed and each algorithm checked against its paper.
 
+YPEA is available for Python and, from version 2.0, for MATLAB, with the same algorithms, settings and problems. Every example on this site has a Python tab and a MATLAB tab.
+
 ## Start here
 
 <div class="grid cards" markdown>
@@ -52,11 +54,23 @@ Yarpiz Evolutionary Algorithms (YPEA) puts genetic algorithms, particle swarms, 
 
 ## Install
 
-```text
-pip install ypea
-```
+=== "Python"
 
-YPEA needs Python 3.12 or newer. The optional extras for plots and statistics are in [Getting started](getting-started.md).
+    ```text
+    pip install ypea
+    ```
+
+    YPEA needs Python 3.12 or newer. The optional extras for plots and statistics are in [Getting started](getting-started.md).
+
+=== "MATLAB"
+
+    Download `ypea-2.0.0.mltbx` from the [latest release](https://github.com/smkalami/ypea/releases/latest) and open it in MATLAB, which installs it as an add-on. Or clone [smkalami/ypea](https://github.com/smkalami/ypea) and add its folder (the one that holds `+ypea`) to the path:
+
+    ```matlab
+    addpath("path/to/ypea")
+    ```
+
+    YPEA for MATLAB needs R2021a or newer and no other toolbox. With the Parallel Computing Toolbox, experiments, tuning and `solve(..., parallel=true)` run in parallel.
 
 ## A 30-second example
 
@@ -111,18 +125,23 @@ The sphere has no constraints, so every solution is feasible with violation 0. T
 ## How it fits together
 
 ```mermaid
+%%{init: {"flowchart": {"curve": "monotoneY"}}}%%
 flowchart TB
-    P["Problem: variables, objective, sense, constraints"] --> A["Algorithm: GA, PSO, DE, CMA-ES, NSGA-II, ..."]
-    A -- "codes in [0, 1]" --> E["Evaluator: decodes, evaluates, counts, keeps the best"]
+    P("Problem: variables, objective, sense, constraints") --> A("Algorithm: GA, PSO, DE, CMA-ES, NSGA-II, ...")
+    A -- "codes in [0, 1]" --> E("Evaluator: decodes, evaluates, counts, keeps the best")
     E -- "values and violations" --> A
-    C["Comparator: min or max, constraint rules, Pareto dominance"] -.- A
-    E --> R["Result: best, front, history"]
-    R --> X["Plots, experiments, statistics, tuning"]
+    C("Comparator: min or max, constraint rules, Pareto dominance") -.- A
+    E --> R("Result: best, front, history")
+    R --> X("Plots, experiments, statistics, tuning")
 ```
 
 You describe the problem. The algorithm never sees your variable types. It searches over codes, plain numbers in [0, 1] that stand for a solution. The evaluator decodes the codes into your variables, calls your objective, counts the evaluations and keeps the best solution.
 
 Next: [Getting started](getting-started.md), then the [user guide](guide/problems.md) or an [algorithm](algorithms/index.md).
+
+## Author
+
+YPEA was created and is maintained by Mostapha Kalami Heris ([ORCID](https://orcid.org/0000-0002-2425-3796), [Yarpiz](https://yarpiz.com)), for Python, MATLAB and the browser (YPEA Studio).
 
 ## Citing
 

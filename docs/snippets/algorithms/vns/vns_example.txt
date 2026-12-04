@@ -1,0 +1,4 @@
+VNS on random_tsp50
+  best objective value: 570.198
+  feasible: true (violation 0)
+  evaluations: 50000, iterations: 10, time: 15.7 s, stopped by: max_nfe

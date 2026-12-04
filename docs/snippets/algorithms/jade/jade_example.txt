@@ -1,0 +1,4 @@
+JADE on sphere
+  best objective value: 4.4962e-07
+  feasible: true (violation 0)
+  evaluations: 20000, iterations: 199, time: 0.18 s, stopped by: max_nfe

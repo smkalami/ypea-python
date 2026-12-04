@@ -4,12 +4,22 @@
   --md-primary-fg-color--light: #3b6fd1;
   --md-primary-fg-color--dark: #0f172a;
   --md-accent-fg-color: #f2a93b;
+  --md-accent-fg-color--transparent: rgba(242, 169, 59, 0.1);
 }
 [data-md-color-scheme="default"] {
   --md-typeset-a-color: #3b6fd1;
+  /* diagrams: light blue boxes with a brand-blue outline, slate arrows */
+  --md-mermaid-node-bg-color: #eef3fc;
+  --md-mermaid-node-fg-color: #3b6fd1;
+  --md-mermaid-edge-color: #475569;
+  --md-mermaid-label-fg-color: #0f172a;
 }
 [data-md-color-scheme="slate"] {
   --md-typeset-a-color: #8fb0ee;
+  --md-mermaid-node-bg-color: rgba(59, 111, 209, 0.18);
+  --md-mermaid-node-fg-color: #8fb0ee;
+  --md-mermaid-edge-color: #9aa7bd;
+  --md-mermaid-label-fg-color: #e2e8f0;
 }
 /* the home page title stays for screen readers and search, the hero image shows it */
 .md-typeset h1.hero-title {

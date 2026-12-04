@@ -1,0 +1,27 @@
+[
+  {
+    "python_index": 1,
+    "block": "knapsack_example",
+    "differs": "a constrained objective returns [value, g] as two outputs, and outputs=2 says that the one-line function @(sol) knapsack(sol, v, w) returns [value, g]"
+  },
+  {
+    "python_index": 2,
+    "block": "equality_example",
+    "differs": "equality constraints are the third output, with g = [] when there are none; MATLAB draws its own random numbers, and this run stops at -1.364 where Python's reaches -1.414"
+  },
+  {
+    "python_index": 3,
+    "block": "penalty_example",
+    "differs": "outputs=2 says that the one-line function @(sol) knapsack(sol, v, w) returns [value, g]"
+  },
+  {
+    "python_index": 4,
+    "block": "vectorized_example",
+    "differs": "outputs=2 says that the one-line function @(sol) knapsack(sol, v, w) returns [value, g]"
+  },
+  {
+    "python_index": 5,
+    "block": "parallel_example",
+    "differs": "parallel=true evaluates each batch with parfor on a parallel pool (Parallel Computing Toolbox), where Python takes an executor; outputs=2 says that the one-line function returns [value, g]"
+  }
+]

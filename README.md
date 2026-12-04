@@ -156,6 +156,11 @@ and research. This Python version replaces it: redesigned, with every known defe
 algorithm checked against its paper. Coming from the original? Read the
 [changes from the original toolbox](https://smkalami.github.io/ypea-docs/changes/).
 
+## Author
+
+YPEA was created and is maintained by Mostapha Kalami Heris
+([ORCID](https://orcid.org/0000-0002-2425-3796), [Yarpiz](https://yarpiz.com)).
+
 ## Citing
 
 If YPEA helps your research, please cite it (see `CITATION.cff`):

@@ -1,0 +1,5 @@
+Starting parallel pool (parpool) using the 'Processes' profile ...
+Connected to parallel pool with 2 workers.
+    73
+
+Parallel pool using the 'Processes' profile is shutting down.

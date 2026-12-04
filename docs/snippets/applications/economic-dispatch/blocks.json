@@ -1,0 +1,12 @@
+[
+  {
+    "python_index": 1,
+    "block": "six_units_example",
+    "differs": "MATLAB draws its own random numbers, so the results differ from Python's. The objective returns cost, inequalities and equalities as three outputs (outputs=3)"
+  },
+  {
+    "python_index": 2,
+    "block": "thirteen_units_example",
+    "differs": "MATLAB draws its own random numbers, so the results differ from Python's. The objective returns cost and inequalities as two outputs (outputs=2)"
+  }
+]

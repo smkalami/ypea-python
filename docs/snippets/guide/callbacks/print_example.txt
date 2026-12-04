@@ -1,0 +1,5 @@
+Differential Evolution (DE) started on sphere
+Iteration 10: Best Obj. Value = 13.8199, NFE = 1100
+Iteration 20: Best Obj. Value = 4.56594, NFE = 2100
+Iteration 30: Best Obj. Value = 1.00748, NFE = 3100
+Finished: max_iter, best = 1.00748

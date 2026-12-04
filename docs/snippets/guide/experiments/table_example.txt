@@ -1,0 +1,23 @@
+| Problem | Statistic | DE | PSO | L-SHADE |
+|:---|:---|---:|---:|---:|
+| cec2017_f1_d10 | Mean | 5.971e+08 − | 1.886e+07 − | **7.861e+06** |
+|  | Std | 1.645e+08 | 7.106e+06 | 3.502e+06 |
+|  | Best | 3.226e+08 | 1.043e+07 | **3.972e+06** |
+|  | Worst | 7.396e+08 | 2.886e+07 | **1.172e+07** |
+|  | Median | 6.366e+08 | 1.618e+07 | **8.768e+06** |
+| cec2017_f5_d10 | Mean | 5.842e+01 − | 4.260e+01 = | **3.362e+01** |
+|  | Std | 1.094e+01 | 1.246e+01 | 6.718e+00 |
+|  | Best | 4.285e+01 | **2.542e+01** | 2.715e+01 |
+|  | Worst | 6.926e+01 | 5.626e+01 | **4.350e+01** |
+|  | Median | 5.650e+01 | 4.789e+01 | **3.375e+01** |
+| cec2017_f11_d10 | Mean | 1.140e+02 − | 5.664e+01 − | **2.908e+01** |
+|  | Std | 1.483e+01 | 2.522e+01 | 8.400e+00 |
+|  | Best | 9.926e+01 | 3.164e+01 | **1.899e+01** |
+|  | Worst | 1.343e+02 | 9.777e+01 | **3.728e+01** |
+|  | Median | 1.106e+02 | 4.669e+01 | **3.156e+01** |
+| +/=/− | vs L-SHADE | 0/0/3 | 0/1/2 | control |
+| Friedman | Avg. rank | 3.00 | 2.00 | **1.00** |
+|  | Holm APV | 0.0286 | 0.221 | control |
+
+Wilcoxon rank sum test against L-SHADE at alpha = 0.05: + better, = no significant difference, − worse.
+Friedman test on the mean error over 3 problems: chi2 = 6, p = 0.0498. Post hoc z test against L-SHADE with Holm adjusted p values (Derrac et al. 2011).

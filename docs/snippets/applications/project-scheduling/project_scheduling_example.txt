@@ -1,0 +1,5 @@
+GA on j6021_4
+  best objective value: 98
+  error: 3
+  feasible: true (violation 0)
+  evaluations: 20000, iterations: 199, time: 98.6 s, stopped by: max_nfe

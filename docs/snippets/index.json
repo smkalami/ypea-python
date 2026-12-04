@@ -1,0 +1,831 @@
+[
+  {
+    "page": "algorithms/abc",
+    "python_index": 1,
+    "block": "abc_example",
+    "differs": "MATLAB draws its own random numbers, so the best value differs from Python's",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "algorithms/acor",
+    "python_index": 1,
+    "block": "acor_example",
+    "differs": "MATLAB draws its own random numbers, so the best value differs from Python's",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "algorithms/ant-colony-system",
+    "python_index": 1,
+    "block": "ant_colony_system_example",
+    "differs": "MATLAB draws its own cities and random numbers, so the tour length differs from Python's. The heuristic is a struct keyed by the variable name",
+    "python_first_line": "import numpy as np"
+  },
+  {
+    "page": "algorithms/ant-system",
+    "python_index": 1,
+    "block": "ant_system_example",
+    "differs": "MATLAB draws its own cities and random numbers, so the tour length differs from Python's. The heuristic is a struct keyed by the variable name",
+    "python_first_line": "import numpy as np"
+  },
+  {
+    "page": "algorithms/ba",
+    "python_index": 1,
+    "block": "ba_example",
+    "differs": "MATLAB draws its own random numbers, so the best value differs from Python's",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "algorithms/bbo",
+    "python_index": 1,
+    "block": "bbo_example",
+    "differs": "MATLAB draws its own random numbers, so the best value differs from Python's",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "algorithms/ca",
+    "python_index": 1,
+    "block": "ca_example",
+    "differs": "MATLAB draws its own random numbers, so the best value differs from Python's",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "algorithms/cmaes",
+    "python_index": 1,
+    "block": "cmaes_example",
+    "differs": "MATLAB draws its own random numbers, so the best value differs from Python's",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "algorithms/de",
+    "python_index": 1,
+    "block": "de_example",
+    "differs": "MATLAB draws its own random numbers, so the best value differs from Python's",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "algorithms/fa",
+    "python_index": 1,
+    "block": "fa_example",
+    "differs": "MATLAB draws its own random numbers, so the best value differs from Python's",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "algorithms/ga",
+    "python_index": 1,
+    "block": "ga_example",
+    "differs": "MATLAB draws its own random numbers, so the best value differs from Python's",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "algorithms/grasp",
+    "python_index": 1,
+    "block": "grasp_example",
+    "differs": "MATLAB draws its own cities and random numbers, so the tour length differs from Python's. The heuristic is a struct keyed by the variable name",
+    "python_first_line": "import numpy as np"
+  },
+  {
+    "page": "algorithms/hill-climbing",
+    "python_index": 1,
+    "block": "hill_climbing_example",
+    "differs": "MATLAB draws its own cities and random numbers, so the tour length differs from Python's",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "algorithms/hs",
+    "python_index": 1,
+    "block": "hs_example",
+    "differs": "MATLAB draws its own random numbers, so the best value differs from Python's",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "algorithms/ica",
+    "python_index": 1,
+    "block": "ica_example",
+    "differs": "MATLAB draws its own random numbers, so the best value differs from Python's",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "algorithms/ils",
+    "python_index": 1,
+    "block": "ils_example",
+    "differs": "MATLAB draws its own cities and random numbers, so the tour length differs from Python's",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "algorithms/ipop-cmaes",
+    "python_index": 1,
+    "block": "ipop_cmaes_example",
+    "differs": "MATLAB draws its own random numbers, so the best value differs from Python's",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "algorithms/iwo",
+    "python_index": 1,
+    "block": "iwo_example",
+    "differs": "MATLAB draws its own random numbers, so the best value differs from Python's",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "algorithms/jade",
+    "python_index": 1,
+    "block": "jade_example",
+    "differs": "MATLAB draws its own random numbers, so the best value differs from Python's",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "algorithms/lshade",
+    "python_index": 1,
+    "block": "lshade_example",
+    "differs": "MATLAB draws its own random numbers, so the best value differs from Python's",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "algorithms/max-min-ant-system",
+    "python_index": 1,
+    "block": "max_min_ant_system_example",
+    "differs": "MATLAB draws its own cities and random numbers, so the tour length differs from Python's. The heuristic is a struct keyed by the variable name",
+    "python_first_line": "import numpy as np"
+  },
+  {
+    "page": "algorithms/memetic",
+    "python_index": 1,
+    "block": "memetic_example",
+    "differs": "MATLAB draws its own cities and random numbers, so the tour length differs from Python's. The moves setting is a struct keyed by the type name",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "algorithms/moead",
+    "python_index": 1,
+    "block": "moead_example",
+    "differs": "MATLAB draws its own random numbers, so the front size and IGD differ from Python's",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "algorithms/mopso",
+    "python_index": 1,
+    "block": "mopso_example",
+    "differs": "MATLAB draws its own random numbers, so the front size and IGD differ from Python's",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "algorithms/nelder-mead",
+    "python_index": 1,
+    "block": "nelder_mead_example",
+    "differs": "MATLAB draws its own random numbers, so the best value differs from Python's",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "algorithms/nsga2",
+    "python_index": 1,
+    "block": "nsga2_example",
+    "differs": "MATLAB draws its own random numbers, so the front size and IGD differ from Python's",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "algorithms/nsga3",
+    "python_index": 1,
+    "block": "nsga3_example",
+    "differs": "MATLAB draws its own random numbers, so the front size and IGD differ from Python's",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "algorithms/pso",
+    "python_index": 1,
+    "block": "pso_example",
+    "differs": "MATLAB draws its own random numbers, so the best value differs from Python's",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "algorithms/random-search",
+    "python_index": 1,
+    "block": "random_search_example",
+    "differs": "MATLAB draws its own random numbers, so the best value differs from Python's",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "algorithms/sa",
+    "python_index": 1,
+    "block": "sa_example",
+    "differs": "MATLAB draws its own random numbers, so the best value differs from Python's",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "algorithms/sequence",
+    "python_index": 1,
+    "block": "sequence_example",
+    "differs": "MATLAB draws its own random numbers, so the best value differs from Python's. The stages go in braces",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "algorithms/shade",
+    "python_index": 1,
+    "block": "shade_example",
+    "differs": "MATLAB draws its own random numbers, so the best value differs from Python's",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "algorithms/spea2",
+    "python_index": 1,
+    "block": "spea2_example",
+    "differs": "MATLAB draws its own random numbers, so the front size and IGD differ from Python's",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "algorithms/tabu-search",
+    "python_index": 1,
+    "block": "tabu_search_example",
+    "differs": "MATLAB draws its own cities and random numbers, so the tour length differs from Python's",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "algorithms/tlbo",
+    "python_index": 1,
+    "block": "tlbo_example",
+    "differs": "MATLAB draws its own random numbers, so the best value differs from Python's",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "algorithms/vns",
+    "python_index": 1,
+    "block": "vns_example",
+    "differs": "MATLAB draws its own cities and random numbers, so the tour length differs from Python's",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "applications/antenna-array",
+    "python_index": 1,
+    "block": "antenna_array_example",
+    "differs": "MATLAB draws its own random numbers, so the results differ from Python's",
+    "python_first_line": "import numpy as np"
+  },
+  {
+    "page": "applications/economic-dispatch",
+    "python_index": 1,
+    "block": "six_units_example",
+    "differs": "MATLAB draws its own random numbers, so the results differ from Python's. The objective returns cost, inequalities and equalities as three outputs (outputs=3)",
+    "python_first_line": "import numpy as np"
+  },
+  {
+    "page": "applications/economic-dispatch",
+    "python_index": 2,
+    "block": "thirteen_units_example",
+    "differs": "MATLAB draws its own random numbers, so the results differ from Python's. The objective returns cost and inequalities as two outputs (outputs=2)",
+    "python_first_line": "import numpy as np"
+  },
+  {
+    "page": "applications/graph-coloring",
+    "python_index": 1,
+    "block": "tabu_search_example",
+    "differs": "MATLAB draws its own random numbers, so the results differ from Python's. Colors run from 1 to 7, and moves is a struct keyed by the variable name",
+    "python_first_line": "import numpy as np"
+  },
+  {
+    "page": "applications/graph-coloring",
+    "python_index": 2,
+    "block": "dsatur_example",
+    "differs": "Squares and colors are numbered from 1",
+    "python_first_line": "n = 6"
+  },
+  {
+    "page": "applications/inventory",
+    "python_index": 1,
+    "block": "inventory_example",
+    "differs": "MATLAB draws its own random numbers, so the demand scenarios and the results differ from Python's. Core MATLAB has no Poisson generator, so the block draws the demand by Knuth's method",
+    "python_first_line": "import numpy as np"
+  },
+  {
+    "page": "applications/job-shop",
+    "python_index": 1,
+    "block": "job_shop_example",
+    "differs": "MATLAB draws its own random numbers, so the results differ from Python's. Machines and jobs are numbered from 1",
+    "python_first_line": "import numpy as np"
+  },
+  {
+    "page": "applications/pid-tuning",
+    "python_index": 1,
+    "block": "pid_tuning_example",
+    "differs": "MATLAB draws its own random numbers, so the results differ from Python's. The objective returns ITAE and the limits as two outputs (outputs=2)",
+    "python_first_line": "import numpy as np"
+  },
+  {
+    "page": "applications/portfolio",
+    "python_index": 1,
+    "block": "portfolio_example",
+    "differs": "MATLAB draws its own random numbers, so the results differ from Python's. The selected assets are numbered from 1",
+    "python_first_line": "import numpy as np"
+  },
+  {
+    "page": "applications/project-scheduling",
+    "python_index": 1,
+    "block": "project_scheduling_example",
+    "differs": "MATLAB draws its own random numbers, so the 100 starting orders and the result differ from Python's. Activities are numbered from 1",
+    "python_first_line": "import heapq"
+  },
+  {
+    "page": "applications/supply-chain",
+    "python_index": 1,
+    "block": "supply_chain_example",
+    "differs": "MATLAB draws its own random numbers and its own instance from the seed, so the results differ from Python's",
+    "python_first_line": "import numpy as np"
+  },
+  {
+    "page": "applications/system-identification",
+    "python_index": 1,
+    "block": "system_identification_example",
+    "differs": "MATLAB draws its own random numbers and its own data from the seed, so the results differ from Python's",
+    "python_first_line": "import numpy as np"
+  },
+  {
+    "page": "applications/tsp",
+    "python_index": 1,
+    "block": "tsp_example",
+    "differs": "MATLAB draws its own random numbers, so the results differ from Python's. The heuristic is a struct keyed by the variable name",
+    "python_first_line": "import numpy as np"
+  },
+  {
+    "page": "applications/vrptw",
+    "python_index": 1,
+    "block": "vrptw_example",
+    "differs": "MATLAB draws its own random numbers, so the results differ from Python's. Customers are numbered from 1, and the objective returns only the distance (outputs=1)",
+    "python_first_line": "import numpy as np"
+  },
+  {
+    "page": "applications/water-network",
+    "python_index": 1,
+    "block": "water_network_example",
+    "differs": "MATLAB draws its own random numbers, so the results differ from Python's. Each pipe takes a catalog position from 1 to 14",
+    "python_first_line": "import numpy as np"
+  },
+  {
+    "page": "getting-started",
+    "python_index": 1,
+    "block": "first_problem_example",
+    "python_first_line": "import numpy as np"
+  },
+  {
+    "page": "getting-started",
+    "python_index": 2,
+    "block": "compare_example",
+    "differs": "MATLAB draws its own random numbers, so the values differ from Python's",
+    "python_first_line": "import numpy as np"
+  },
+  {
+    "page": "getting-started",
+    "python_index": 3,
+    "block": "constraint_example",
+    "differs": "a constrained objective returns [f, g] as two outputs",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "getting-started",
+    "python_index": 4,
+    "block": "tsp_example",
+    "differs": "MATLAB draws its own cities, and tours count cities from 1",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "getting-started",
+    "python_index": 5,
+    "block": "plots_example",
+    "differs": "figures are saved with exportgraphics, here to tempdir",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "guide/algorithms",
+    "python_index": 1,
+    "block": "settings_example",
+    "differs": "disp shows every property, including the run state, where Python prints the settings in one line",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "guide/algorithms",
+    "python_index": 2,
+    "block": "target_example",
+    "differs": "MATLAB draws its own random numbers, so the counts and values differ from Python's",
+    "python_first_line": "import numpy as np"
+  },
+  {
+    "page": "guide/algorithms",
+    "python_index": 3,
+    "skip": "the Studio generator exists only in Python: MATLAB uses its own random numbers",
+    "python_first_line": "import numpy as np"
+  },
+  {
+    "page": "guide/ask-tell",
+    "python_index": 1,
+    "block": "loop_example",
+    "differs": "a problem with no objective omits objective=",
+    "python_first_line": "import numpy as np"
+  },
+  {
+    "page": "guide/ask-tell",
+    "python_index": 2,
+    "block": "vectorized_example",
+    "differs": "tell takes the outputs as separate arguments, run.tell(f, g)",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "guide/ask-tell",
+    "python_index": 3,
+    "block": "stop_example",
+    "python_first_line": "import numpy as np"
+  },
+  {
+    "page": "guide/benchmarks",
+    "python_index": 1,
+    "block": "functions_example",
+    "differs": "points are rows: a batch is n by d",
+    "python_first_line": "import numpy as np"
+  },
+  {
+    "page": "guide/benchmarks",
+    "python_index": 2,
+    "block": "problem_example",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "guide/benchmarks",
+    "python_index": 3,
+    "block": "shifted_example",
+    "differs": "MATLAB draws its own shift and rotation for a seed, so this instance is not Python's",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "guide/benchmarks",
+    "python_index": 4,
+    "block": "cec2017_example",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "guide/benchmarks",
+    "python_index": 5,
+    "block": "cec2022_example",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "guide/callbacks",
+    "python_index": 1,
+    "block": "record_example",
+    "differs": "the callback is a nested function, so it can add to values; during a run alg.best holds the population form, so the value is alg.best.F(1)",
+    "python_first_line": "import numpy as np"
+  },
+  {
+    "page": "guide/callbacks",
+    "python_index": 2,
+    "block": "stop_example",
+    "python_first_line": "import numpy as np"
+  },
+  {
+    "page": "guide/callbacks",
+    "python_index": 3,
+    "block": "print_example",
+    "differs": "MATLAB draws its own random numbers, so the values differ from Python's",
+    "python_first_line": "import numpy as np"
+  },
+  {
+    "page": "guide/experiments",
+    "python_index": 1,
+    "block": "run_example",
+    "differs": "algorithms go in braces, with their labels in labels=",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "guide/experiments",
+    "python_index": 2,
+    "block": "resume_example",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "guide/experiments",
+    "python_index": 3,
+    "block": "table_example",
+    "differs": "MATLAB draws its own random numbers, so the values differ from Python's",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "guide/experiments",
+    "python_index": 4,
+    "block": "export_example",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "guide/experiments",
+    "python_index": 5,
+    "block": "figures_example",
+    "differs": "figures are saved with exportgraphics",
+    "python_first_line": "import matplotlib.pyplot as plt"
+  },
+  {
+    "page": "guide/experiments",
+    "python_index": 6,
+    "block": "sweep_example",
+    "differs": "the values of each setting are fields of a struct",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "guide/experiments",
+    "python_index": 7,
+    "block": "multi_example",
+    "differs": "MATLAB draws its own random numbers, so the values differ from Python's; this block takes 2 to 3 minutes",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "guide/multi-objective",
+    "python_index": 1,
+    "block": "problem_example",
+    "differs": "MATLAB draws its own random numbers, so the front differs from Python's",
+    "python_first_line": "import numpy as np"
+  },
+  {
+    "page": "guide/multi-objective",
+    "python_index": 2,
+    "block": "scalarize_example",
+    "python_first_line": "import numpy as np"
+  },
+  {
+    "page": "guide/multi-objective",
+    "python_index": 3,
+    "block": "front_example",
+    "differs": "front.at(i) gives one solution, where Python indexes front[i]; MATLAB draws its own random numbers",
+    "python_first_line": "import numpy as np"
+  },
+  {
+    "page": "guide/multi-objective",
+    "python_index": 4,
+    "block": "front_at_example",
+    "differs": "MATLAB draws its own random numbers, so the fronts differ from Python's",
+    "python_first_line": "import numpy as np"
+  },
+  {
+    "page": "guide/multi-objective-problems",
+    "python_index": 1,
+    "block": "function_example",
+    "python_first_line": "import numpy as np"
+  },
+  {
+    "page": "guide/multi-objective-problems",
+    "python_index": 2,
+    "block": "registry_example",
+    "differs": "multi_registry() returns a row of MultiBenchmark objects, where Python has a dict",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "guide/multi-objective-problems",
+    "python_index": 3,
+    "block": "multi_problem_example",
+    "python_first_line": "from ypea.benchmarks import multi_problem"
+  },
+  {
+    "page": "guide/multi-objective-problems",
+    "python_index": 4,
+    "block": "pareto_front_example",
+    "python_first_line": "from ypea.benchmarks import pareto_front"
+  },
+  {
+    "page": "guide/multi-objective-problems",
+    "python_index": 5,
+    "block": "indicators_example",
+    "python_first_line": "from ypea import indicators as ind"
+  },
+  {
+    "page": "guide/multi-objective-problems",
+    "python_index": 6,
+    "block": "plot_example",
+    "differs": "figures are saved with exportgraphics, here to tempdir",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "guide/objectives",
+    "python_index": 1,
+    "block": "knapsack_example",
+    "differs": "a constrained objective returns [value, g] as two outputs, and outputs=2 says that the one-line function @(sol) knapsack(sol, v, w) returns [value, g]",
+    "python_first_line": "import numpy as np"
+  },
+  {
+    "page": "guide/objectives",
+    "python_index": 2,
+    "block": "equality_example",
+    "differs": "equality constraints are the third output, with g = [] when there are none; MATLAB draws its own random numbers, and this run stops at -1.364 where Python's reaches -1.414",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "guide/objectives",
+    "python_index": 3,
+    "block": "penalty_example",
+    "differs": "outputs=2 says that the one-line function @(sol) knapsack(sol, v, w) returns [value, g]",
+    "python_first_line": "import numpy as np"
+  },
+  {
+    "page": "guide/objectives",
+    "python_index": 4,
+    "block": "vectorized_example",
+    "differs": "outputs=2 says that the one-line function @(sol) knapsack(sol, v, w) returns [value, g]",
+    "python_first_line": "import numpy as np"
+  },
+  {
+    "page": "guide/objectives",
+    "python_index": 5,
+    "block": "parallel_example",
+    "differs": "parallel=true evaluates each batch with parfor on a parallel pool (Parallel Computing Toolbox), where Python takes an executor; outputs=2 says that the one-line function returns [value, g]",
+    "python_first_line": "from concurrent.futures import ThreadPoolExecutor"
+  },
+  {
+    "page": "guide/operators",
+    "python_index": 1,
+    "block": "spaces_example",
+    "differs": "MATLAB draws its own cities for seed=3, so the tour lengths differ from Python's",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "guide/operators",
+    "python_index": 2,
+    "block": "multi_tsp_example",
+    "differs": "MATLAB draws its own maps, so the lengths differ from Python's; outputs=1 says the one-line objective returns only f",
+    "python_first_line": "import numpy as np"
+  },
+  {
+    "page": "guide/operators",
+    "python_index": 3,
+    "block": "sbx_example",
+    "differs": "MATLAB draws its own random numbers, so the value differs from Python's",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "guide/operators",
+    "python_index": 4,
+    "block": "permutation_ops_example",
+    "differs": "MATLAB draws its own cities for seed=3, so the tour length differs from Python's",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "guide/operators",
+    "python_index": 5,
+    "block": "custom_example",
+    "differs": "a cell {crossover, mutation} with [] keeps the default crossover; MATLAB draws its own cities for seed=3",
+    "python_first_line": "import numpy as np"
+  },
+  {
+    "page": "guide/problems",
+    "python_index": 1,
+    "block": "problem_example",
+    "differs": "several variables go in braces; vars= and objective= are name=value arguments",
+    "python_first_line": "import numpy as np"
+  },
+  {
+    "page": "guide/problems",
+    "python_index": 2,
+    "block": "real_example",
+    "python_first_line": "import numpy as np"
+  },
+  {
+    "page": "guide/problems",
+    "python_index": 3,
+    "block": "integer_binary_example",
+    "python_first_line": "import numpy as np"
+  },
+  {
+    "page": "guide/problems",
+    "python_index": 4,
+    "block": "permutation_example",
+    "differs": "MATLAB indices start at 1, so this permutation reads [2 5 3 1 4]",
+    "python_first_line": "import numpy as np"
+  },
+  {
+    "page": "guide/problems",
+    "python_index": 5,
+    "block": "selection_example",
+    "differs": "MATLAB indices start at 1, so the chosen items are 2 and 5",
+    "python_first_line": "import numpy as np"
+  },
+  {
+    "page": "guide/problems",
+    "python_index": 6,
+    "block": "partition_example",
+    "differs": "MATLAB indices start at 1, so the groups are [2] and [3 1 4]",
+    "python_first_line": "import numpy as np"
+  },
+  {
+    "page": "guide/problems",
+    "python_index": 7,
+    "block": "fixed_sum_example",
+    "differs": "dim=2 fixes the sum of each row (Python: axis=1), and MATLAB draws its own random numbers",
+    "python_first_line": "import numpy as np"
+  },
+  {
+    "page": "guide/problems",
+    "python_index": 8,
+    "block": "random_samples_example",
+    "differs": "MATLAB indices start at 1, and MATLAB draws its own random numbers, so the tours differ from Python's",
+    "python_first_line": "import numpy as np"
+  },
+  {
+    "page": "guide/problems",
+    "python_index": 9,
+    "block": "several_variables_example",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "guide/problems",
+    "python_index": 10,
+    "block": "encode_decode_example",
+    "differs": "MATLAB indices start at 1, so the tour is [3 1 4 2]",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "guide/results",
+    "python_index": 1,
+    "block": "summary_example",
+    "differs": "MATLAB draws its own random numbers, so the values differ from Python's",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "guide/results",
+    "python_index": 2,
+    "block": "best_example",
+    "differs": "MATLAB draws its own random numbers, so the values differ from Python's",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "guide/results",
+    "python_index": 3,
+    "block": "evaluations_example",
+    "differs": "ev.rows(idx) filters and sorts, where Python indexes ev[idx]",
+    "python_first_line": "import numpy as np"
+  },
+  {
+    "page": "guide/results",
+    "python_index": 4,
+    "block": "checkpoints_example",
+    "differs": "MATLAB draws its own random numbers, so the values differ from Python's",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "guide/results",
+    "python_index": 5,
+    "block": "save_example",
+    "differs": "jsonencode writes the plain data of to_dict",
+    "python_first_line": "import json"
+  },
+  {
+    "page": "guide/results",
+    "python_index": 6,
+    "block": "convergence_example",
+    "differs": "figures are saved with exportgraphics, here to tempdir",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "guide/test-problems",
+    "python_index": 1,
+    "block": "welded_beam_example",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "guide/test-problems",
+    "python_index": 2,
+    "block": "nqueens_example",
+    "differs": "rows count from 1, and MATLAB finds its own solution",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "guide/test-problems",
+    "python_index": 3,
+    "block": "gap_example",
+    "differs": "MATLAB draws its own random numbers, so the value differs from Python's",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "index",
+    "python_index": 1,
+    "block": "first_run_example",
+    "differs": "MATLAB draws its own random numbers, so the values differ from Python's",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "index",
+    "python_index": 2,
+    "block": "summary_example",
+    "differs": "MATLAB draws its own random numbers, so the values differ from Python's",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "tuning",
+    "python_index": 1,
+    "block": "tune_example",
+    "differs": "runs serially here (n_jobs=4 needs the Parallel Computing Toolbox) and takes about 8 minutes; MATLAB draws its own random numbers",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "tuning",
+    "python_index": 2,
+    "block": "space_example",
+    "differs": "MATLAB draws its own random numbers, so the settings found differ from Python's; this block takes about 3 minutes",
+    "python_first_line": "import ypea"
+  },
+  {
+    "page": "tuning",
+    "python_index": 3,
+    "block": "sweep_example",
+    "differs": "runs serially here (n_jobs=4 needs the Parallel Computing Toolbox) and takes about 4 minutes; the table goes to results/",
+    "python_first_line": "import ypea"
+  }
+]

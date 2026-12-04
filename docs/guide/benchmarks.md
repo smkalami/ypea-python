@@ -138,5 +138,5 @@ The CEC 2017 rules also fix the budget (10 000 D evaluations), the runs (51) and
 
 The CEC data ships with the package, unchanged, in compressed NumPy files with a notice that credits the organizers (github.com/P-N-Suganthan). Cite the technical report of a suite when you publish results on it:
 
-- N. H. Awad, M. Z. Ali, J. J. Liang, B. Y. Qu and P. N. Suganthan, "Problem Definitions and Evaluation Criteria for the CEC 2017 Special Session and Competition on Single Objective Bound Constrained Real-Parameter Numerical Optimization", Technical Report, Nanyang Technological University, Singapore, 2016.
+- N. H. Awad, M. Z. Ali, P. N. Suganthan, J. J. Liang and B. Y. Qu, "Problem Definitions and Evaluation Criteria for the CEC 2017 Special Session and Competition on Single Objective Real-Parameter Numerical Optimization", Technical Report, Nanyang Technological University, Singapore, 2016.
 - A. Kumar, K. V. Price, A. W. Mohamed, A. A. Hadi and P. N. Suganthan, "Problem Definitions and Evaluation Criteria for the CEC 2022 Special Session and Competition on Single Objective Bound Constrained Numerical Optimization", Technical Report, Nanyang Technological University, Singapore, 2021.

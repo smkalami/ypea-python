@@ -18,15 +18,16 @@ A race runs several settings on a stream of instances, each instance being one p
 Iterated racing repeats this. The first race starts from random settings. The survivors (elites) keep their results and go on to the next race, together with new settings drawn near them, closer each iteration. Tuning ends when the budget is used.
 
 ```mermaid
+%%{init: {"flowchart": {"curve": "monotoneY"}}}%%
 flowchart TB
-    D["draw settings<br>from the space"] --> R["race on instances<br>(problem, seed)"]
-    R --> F{"Friedman test<br>after first_test<br>instances"}
-    F -- "clearly worse" --> X["drop"]
-    F -- "still in" --> R
-    R --> E["elites"]
-    E --> N["draw new settings<br>near the elites"]
+    D("draw settings<br>from the space") --> R("race: run every setting<br>on the next instance")
+    R --> F{"Friedman test<br>after first_test instances"}
+    F -- "clearly worse" --> X("drop")
+    F -- "race goes on" --> R
+    F -- "race over" --> E("elites")
+    E -- "budget left" --> N("draw new settings<br>near the elites")
     N --> R
-    E --> B["best setting<br>when the budget is used"]
+    E -- "budget used" --> B("best setting")
 ```
 
 ## Example

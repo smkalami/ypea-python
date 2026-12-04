@@ -1,0 +1,6 @@
+problem = ypea.Problem( ...
+    vars=ypea.Real("x", shape=20, lb=-10, ub=10), ...  % one variable, or several in braces
+    objective=@(sol) sum(sol.x.^2), ...                % gets a decoded solution
+    sense="min", ...                                   % or "max"
+    name="sphere", ...
+    optimum=0);                                        % optional: results then report the error

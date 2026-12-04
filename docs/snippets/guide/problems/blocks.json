@@ -1,0 +1,49 @@
+[
+  {
+    "python_index": 1,
+    "block": "problem_example",
+    "differs": "several variables go in braces; vars= and objective= are name=value arguments"
+  },
+  {
+    "python_index": 2,
+    "block": "real_example"
+  },
+  {
+    "python_index": 3,
+    "block": "integer_binary_example"
+  },
+  {
+    "python_index": 4,
+    "block": "permutation_example",
+    "differs": "MATLAB indices start at 1, so this permutation reads [2 5 3 1 4]"
+  },
+  {
+    "python_index": 5,
+    "block": "selection_example",
+    "differs": "MATLAB indices start at 1, so the chosen items are 2 and 5"
+  },
+  {
+    "python_index": 6,
+    "block": "partition_example",
+    "differs": "MATLAB indices start at 1, so the groups are [2] and [3 1 4]"
+  },
+  {
+    "python_index": 7,
+    "block": "fixed_sum_example",
+    "differs": "dim=2 fixes the sum of each row (Python: axis=1), and MATLAB draws its own random numbers"
+  },
+  {
+    "python_index": 8,
+    "block": "random_samples_example",
+    "differs": "MATLAB indices start at 1, and MATLAB draws its own random numbers, so the tours differ from Python's"
+  },
+  {
+    "python_index": 9,
+    "block": "several_variables_example"
+  },
+  {
+    "python_index": 10,
+    "block": "encode_decode_example",
+    "differs": "MATLAB indices start at 1, so the tour is [3 1 4 2]"
+  }
+]

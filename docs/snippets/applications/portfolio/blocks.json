@@ -1,0 +1,7 @@
+[
+  {
+    "python_index": 1,
+    "block": "portfolio_example",
+    "differs": "MATLAB draws its own random numbers, so the results differ from Python's. The selected assets are numbered from 1"
+  }
+]

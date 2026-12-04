@@ -1,0 +1,4 @@
+    "DE(crossover_prob=0.1, beta_max=0.7)"
+    "DE(crossover_prob=0.1, beta_max=0.9)"
+    "DE(crossover_prob=0.9, beta_max=0.7)"
+    "DE(crossover_prob=0.9, beta_max=0.9)"

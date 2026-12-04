@@ -1,0 +1,21 @@
+[
+  {
+    "python_index": 1,
+    "block": "problem_example",
+    "differs": "MATLAB draws its own random numbers, so the front differs from Python's"
+  },
+  {
+    "python_index": 2,
+    "block": "scalarize_example"
+  },
+  {
+    "python_index": 3,
+    "block": "front_example",
+    "differs": "front.at(i) gives one solution, where Python indexes front[i]; MATLAB draws its own random numbers"
+  },
+  {
+    "python_index": 4,
+    "block": "front_at_example",
+    "differs": "MATLAB draws its own random numbers, so the fronts differ from Python's"
+  }
+]

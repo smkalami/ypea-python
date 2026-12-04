@@ -1,0 +1,5 @@
+ILS on ft06
+  best objective value: 55
+  error: 0
+  feasible: true (violation 0)
+  evaluations: 20000, iterations: 16, time: 15.3 s, stopped by: max_nfe

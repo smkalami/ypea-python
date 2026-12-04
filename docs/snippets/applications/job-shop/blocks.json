@@ -1,0 +1,7 @@
+[
+  {
+    "python_index": 1,
+    "block": "job_shop_example",
+    "differs": "MATLAB draws its own random numbers, so the results differ from Python's. Machines and jobs are numbered from 1"
+  }
+]

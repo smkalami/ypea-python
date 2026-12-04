@@ -4,7 +4,7 @@ site_author: Mostapha Kalami Heris
 site_url: https://smkalami.github.io/ypea-docs/
 repo_url: https://github.com/smkalami/ypea-python
 repo_name: smkalami/ypea-python
-copyright: Copyright 2026 Mostapha Kalami Heris, MIT license
+copyright: Copyright 2026 Mostapha Kalami Heris, MIT license. MATLAB is a registered trademark of The MathWorks, Inc.
 
 theme:
   name: material
@@ -14,6 +14,7 @@ theme:
     - navigation.sections
     - navigation.top
     - content.code.copy
+    - content.tabs.link
     - search.highlight
   palette:
     - media: "(prefers-color-scheme: light)"
@@ -42,6 +43,12 @@ validation:
 exclude_docs: |
   hooks/
   /figures/
+  /snippets/**/*.m
+  /snippets/**/*.txt
+  /snippets/**/*.json
+
+hooks:
+  - docs/hooks/tabs.py
 
 markdown_extensions:
   - admonition
@@ -51,6 +58,8 @@ markdown_extensions:
   - attr_list
   - md_in_html
   - pymdownx.highlight
+  - pymdownx.tabbed:
+      alternate_style: true
   - pymdownx.superfences:
       custom_fences:
         - name: mermaid
@@ -161,6 +170,17 @@ nav:
       - Operators: api/operators.md
       - Neighborhoods: api/neighborhoods.md
       - Plots: api/plot.md
+  - API reference (MATLAB):
+      - Problems, results and runs: api-m/core.md
+      - Variables: api-m/variables.md
+      - Benchmarks: api-m/benchmarks.md
+      - Indicators: api-m/indicators.md
+      - Test problems: api-m/problems.md
+      - Experiments: api-m/experiment.md
+      - Tuning: api-m/tuning.md
+      - Operators: api-m/operators.md
+      - Neighborhoods: api-m/neighborhoods.md
+      - Plots: api-m/plot.md
   - Comparison with other libraries: comparison.md
   - Changes from the original toolbox: changes.md
   - Changelog: changelog.md

@@ -20,13 +20,14 @@ All 34 algorithms, with their settings, defaults and papers, are listed in [Algo
 A run creates a first set of solutions, then repeats one iteration (a step that creates and evaluates new solutions) until a stopping rule is met. [Callbacks](callbacks.md) run after every iteration.
 
 ```mermaid
+%%{init: {"flowchart": {"curve": "monotoneY"}}}%%
 flowchart TB
-    S["solve(problem, seed)"] --> I["initialize: create and evaluate<br>the first solutions"]
+    S("solve(problem, seed)") --> I("initialize: create and evaluate<br>the first solutions")
     I --> T{"stopping rule met?<br>max_iter, max_nfe, target,<br>max_time, callback"}
-    T -- no --> IT["iterate: create new solutions,<br>evaluate them, select"]
-    IT --> CB["callbacks"]
+    T -- no --> IT("iterate: create new solutions,<br>evaluate them, select")
+    IT --> CB("callbacks")
     CB --> T
-    T -- yes --> R["Result"]
+    T -- yes --> R("Result")
 ```
 
 ## Common settings

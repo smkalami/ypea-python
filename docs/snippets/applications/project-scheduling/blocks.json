@@ -1,0 +1,7 @@
+[
+  {
+    "python_index": 1,
+    "block": "project_scheduling_example",
+    "differs": "MATLAB draws its own random numbers, so the 100 starting orders and the result differ from Python's. Activities are numbered from 1"
+  }
+]

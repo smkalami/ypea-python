@@ -1,0 +1,4 @@
+rastrigin_d10
+     0
+
+    {1×1 ypea.Real}

@@ -1,0 +1,29 @@
+  DE with properties:
+
+                  name: "Differential Evolution"
+            short_name: "DE"
+           base_vector: "rand"
+    diff_vectors_count: 1
+      crossover_method: "bin"
+        crossover_prob: 0.5000
+              beta_min: 0.5000
+              beta_max: 0.5000
+              strategy: "DE/rand/1/bin"
+              max_iter: []
+              pop_size: 50
+               max_nfe: 20000
+                target: []
+              max_time: []
+               display: 0
+                    x0: []
+          local_search: []
+     local_search_prob: 0.1000
+      local_search_nfe: 100
+               problem: []
+                  seed: []
+                   rng: []
+                  iter: 0
+                   pop: []
+                   nfe: 0
+                  best: []
+                 front: []

@@ -1,0 +1,2 @@
+encoded  1013.09
+native   527.85

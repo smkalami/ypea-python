@@ -1,0 +1,4 @@
+MMAS on random_tsp50
+  best objective value: 558.059
+  feasible: true (violation 0)
+  evaluations: 50000, iterations: 1000, time: 2.42 s, stopped by: max_nfe

@@ -1,0 +1,4 @@
+GA on sphere
+  best objective value: 5.54002e-08
+  feasible: true (violation 0)
+  evaluations: 20000, iterations: 199, time: 0.138 s, stopped by: max_nfe
