@@ -9,6 +9,8 @@ random (Poisson) demand.
 
 The variables are s and the order size Q = S - s at each of the five locations. The objective
 is the mean cost over fixed demand scenarios (common random numbers), so it is deterministic.
+The scenarios are in data/: Poisson draws with the means below, from NumPy seeds 2026 (for the
+search) and 99 (300 new scenarios to check the result).
 
     python examples/applications/inventory.py         # solve with CMA-ES and check out of sample
     python examples/applications/inventory.py out     # also save a plot in out/
@@ -20,6 +22,8 @@ from pathlib import Path
 import numpy as np
 
 import ypea
+
+DATA = Path(__file__).parent / "data"
 
 N_RETAILERS = 4
 MEAN_DEMAND = np.array([4.0, 6.0, 8.0, 10.0])  # customers per day at each shop
@@ -41,13 +45,13 @@ S_UPPER = np.array([400, 80, 80, 80, 80])
 Q_UPPER = np.array([400, 100, 100, 100, 100])
 
 
-def demand_scenarios(seed, scenarios=SCENARIOS):
-    """Daily demand at each shop: shape (scenarios, days, shops)."""
-    rng = np.random.default_rng(seed)
-    return rng.poisson(MEAN_DEMAND, (scenarios, WARM_UP + DAYS, N_RETAILERS)).astype(float)
+def read_demand(name):
+    """Daily demand at each shop from a data file: shape (scenarios, days, shops)."""
+    table = np.loadtxt(DATA / name, delimiter=",", skiprows=1)  # scenario, day, shop1 to shop4
+    return table[:, 2:].reshape(-1, WARM_UP + DAYS, N_RETAILERS)
 
 
-DEMAND = demand_scenarios(2026)  # common random numbers: the same demand for every policy
+DEMAND = read_demand("inventory_demand.csv")  # common random numbers: the same demand for every policy
 
 
 def simulate(s, q, demand=DEMAND, by_location=False):
@@ -157,7 +161,7 @@ if __name__ == "__main__":
     print(result.summary())
 
     best = result.best.solution
-    fresh = demand_scenarios(99, scenarios=300)  # demand the search has never seen
+    fresh = read_demand("inventory_fresh.csv")  # demand the search has never seen
     alone = simulate(TUNED_ALONE_S[None], TUNED_ALONE_Q[None], demand=fresh)[0]
     found = simulate(best.s[None], best.q[None], demand=fresh)[0]
     print(f"s = {best.s}, Q = {best.q}")

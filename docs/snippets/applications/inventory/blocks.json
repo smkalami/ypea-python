@@ -2,6 +2,6 @@
   {
     "python_index": 1,
     "block": "inventory_example",
-    "differs": "MATLAB draws its own random numbers, so the demand scenarios and the results differ from Python's. Core MATLAB has no Poisson generator, so the block draws the demand by Knuth's method"
+    "differs": "The MATLAB block loads the demand scenarios from the CSV files in examples/applications/data, which hold the same numbers as the Python draws. CMA-ES draws its own random numbers, so the policy found differs a little from Python's"
   }
 ]

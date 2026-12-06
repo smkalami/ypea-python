@@ -64,7 +64,7 @@ YPEA is available for Python and, from version 2.0, for MATLAB, with the same al
 
 === "MATLAB"
 
-    Download `ypea-2.0.0.mltbx` from the [latest release](https://github.com/smkalami/ypea/releases/latest) and open it in MATLAB, which installs it as an add-on. Or clone [smkalami/ypea](https://github.com/smkalami/ypea) and add its folder (the one that holds `+ypea`) to the path:
+    Download `ypea-2.0.1.mltbx` from the [latest release](https://github.com/smkalami/ypea/releases/latest) and open it in MATLAB, which installs it as an add-on. Or clone [smkalami/ypea](https://github.com/smkalami/ypea) and add its folder (the one that holds `+ypea`) to the path:
 
     ```matlab
     addpath("path/to/ypea")
@@ -141,7 +141,7 @@ Next: [Getting started](getting-started.md), then the [user guide](guide/problem
 
 ## Author
 
-YPEA was created and is maintained by Mostapha Kalami Heris ([ORCID](https://orcid.org/0000-0002-2425-3796), [Yarpiz](https://yarpiz.com)), for Python, MATLAB and the browser (YPEA Studio).
+YPEA was created and is maintained by Mostapha Kalami Heris ([ORCID](https://orcid.org/0000-0002-2425-3796), [Yarpiz](https://yarpiz.com)), for Python, MATLAB and the browser (YPEA Studio). Follow him on [GitHub](https://github.com/smkalami), [LinkedIn](https://linkedin.com/in/smkalami), [X](https://x.com/smkalami).
 
 ## Citing
 

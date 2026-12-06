@@ -160,6 +160,7 @@ algorithm checked against its paper. Coming from the original? Read the
 
 YPEA was created and is maintained by Mostapha Kalami Heris
 ([ORCID](https://orcid.org/0000-0002-2425-3796), [Yarpiz](https://yarpiz.com)).
+Follow him on [GitHub](https://github.com/smkalami), [LinkedIn](https://linkedin.com/in/smkalami), [X](https://x.com/smkalami).
 
 ## Citing
 

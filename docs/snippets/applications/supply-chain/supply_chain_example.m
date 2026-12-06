@@ -1,14 +1,15 @@
 n_sites = 12;
-n_customers = 40;
 
-% the instance, generated from a seed
-generator = ypea.Rng(7);
-sites = generator.uniform(0, 100, n_sites, 2);  % positions in km
-customers = generator.uniform(0, 100, n_customers, 2);
-green = generator.random(1, n_sites) < 0.4;  % sites with green energy
-
+% the instance, from the data files of the examples
+toolbox = fileparts(fileparts(which("ypea.Problem")));  % the folder that holds +ypea and examples
+folder = fullfile(toolbox, "examples", "applications", "data");
+site_table = readmatrix(fullfile(folder, "supply_chain_sites.csv"), NumHeaderLines=1);  % x, y, green
+customer_table = readmatrix(fullfile(folder, "supply_chain_customers.csv"), NumHeaderLines=1);  % x, y, demand
+sites = site_table(:, 1:2);  % positions in km
+customers = customer_table(:, 1:2);
+green = site_table(:, 3)' == 1;  % sites with green energy
 chain = struct();
-chain.demand = generator.integers(10, 60, n_customers, 1);  % units per day
+chain.demand = customer_table(:, 3);  % units per day
 chain.distance = sqrt((customers(:, 1) - sites(:, 1)').^2 + (customers(:, 2) - sites(:, 2)').^2);
 
 % by size: 0 closed, 1 small, 2 large (positions 1, 2 and 3)

@@ -24,7 +24,7 @@ There is no published optimum for this instance. The best known value comes from
 
 The variables are the reorder point s and the order size Q = S - s at each of the five locations: two `Integer` vectors of 5 values, the warehouse first. Using Q instead of S means that every pair of values is a valid policy (S is always above s), so no constraint is needed.
 
-The objective simulates the system for 100 days after a warm-up of 30 days, on 60 demand scenarios, and returns the mean cost per day. The scenarios are drawn once, from a fixed seed, and every policy faces exactly the same demand. These are *common random numbers*, and they matter a lot:
+The objective simulates the system for 100 days after a warm-up of 30 days, on 60 demand scenarios, and returns the mean cost per day. The scenarios are drawn once, from a fixed seed, and every policy faces exactly the same demand. The same scenarios are in CSV files in `examples/applications/data/` in the repository. These are *common random numbers*, and they matter a lot:
 
 - the objective is deterministic, so the same policy always gets the same value, and an algorithm can compare two policies reliably,
 - a difference between two policies comes from the policies, not from luck in the demand they happened to face.

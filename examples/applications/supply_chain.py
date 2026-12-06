@@ -6,7 +6,7 @@ warehouse, and a warehouse cannot handle more than its capacity. Some sites run 
 they emit less, but cost more to open. The two goals are the total cost (opening plus transport)
 and the CO2 emissions (transport plus handling), so the answer is a front of trade-offs.
 
-The instance is generated from a seed. With 3 choices at 12 sites there are 3^12 = 531 441
+The instance is in data/ (drawn once from NumPy seed 7). With 3 choices at 12 sites there are 3^12 = 531 441
 designs, few enough to check them all: the script finds the exact front by brute force and
 compares the algorithms with it.
 
@@ -24,12 +24,14 @@ import ypea
 N_SITES = 12
 N_CUSTOMERS = 40
 
-# the instance, generated from a seed
-rng = np.random.default_rng(7)
-SITES = rng.uniform(0, 100, (N_SITES, 2))  # positions in km
-CUSTOMERS = rng.uniform(0, 100, (N_CUSTOMERS, 2))
-DEMAND = rng.integers(10, 60, N_CUSTOMERS).astype(float)  # units per day
-GREEN = rng.random(N_SITES) < 0.4  # sites with green energy
+# the instance
+DATA = Path(__file__).parent / "data"
+site_table = np.loadtxt(DATA / "supply_chain_sites.csv", delimiter=",", skiprows=1)  # x, y, green
+customer_table = np.loadtxt(DATA / "supply_chain_customers.csv", delimiter=",", skiprows=1)  # x, y, demand
+SITES = site_table[:, :2]  # positions in km
+GREEN = site_table[:, 2] == 1  # sites with green energy
+CUSTOMERS = customer_table[:, :2]
+DEMAND = customer_table[:, 2]  # units per day
 
 DISTANCE = np.linalg.norm(CUSTOMERS[:, None, :] - SITES[None, :, :], axis=2)  # (customers, sites)
 

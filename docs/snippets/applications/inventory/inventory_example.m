@@ -1,4 +1,4 @@
-mean_demand = [4 6 8 10];  % units per day at each shop
+% daily demand at the four shops: Poisson, with means 4, 6, 8 and 10 units
 setup = struct();
 setup.warehouse_lead_time = 5;  % days
 setup.shop_lead_time = 2;
@@ -8,10 +8,12 @@ setup.shop_order_cost = 20.0;
 setup.lost_sale_cost = 20.0;
 setup.warm_up = 30;  % days before costs count
 setup.days = 100;
-n_days = setup.warm_up + setup.days;
 
-% common random numbers: 60 demand scenarios, the same for every policy
-demand = poisson_draws(ypea.Rng(2026), mean_demand, 60, n_days);
+% common random numbers: 60 demand scenarios, the same for every policy, from the data files
+% of the examples
+toolbox = fileparts(fileparts(which("ypea.Problem")));  % the folder that holds +ypea and examples
+folder = fullfile(toolbox, "examples", "applications", "data");
+demand = read_demand(fullfile(folder, "inventory_demand.csv"));
 
 problem = ypea.Problem( ...
     vars={
@@ -28,7 +30,7 @@ best = result.best.solution;
 fprintf("s = %s  Q = %s\n", mat2str(best.s), mat2str(best.q))
 
 % check the policy on 300 new scenarios that the search has never seen
-fresh = poisson_draws(ypea.Rng(99), mean_demand, 300, n_days);
+fresh = read_demand(fullfile(folder, "inventory_fresh.csv"));
 fprintf("out of sample: %.2f per day\n", simulate(best.s, best.q, fresh, setup))
 
 function cost_per_day = simulate(s, q, demand, setup)
@@ -77,16 +79,11 @@ end
 cost_per_day = sum(mean(cost, 2) / setup.days, 3);
 end
 
-function counts = poisson_draws(generator, mean_demand, n_scenarios, n_days)
-% Poisson demands, (scenario, day, shop). Core MATLAB has no Poisson generator, so this
-% multiplies uniform numbers until the product drops below exp(-mean) (Knuth's method).
-limit = repmat(reshape(exp(-mean_demand), 1, 1, []), n_scenarios, n_days, 1);
-counts = zeros(size(limit));
-product = generator.random(size(limit));
-active = product > limit;
-while any(active(:))
-    counts(active) = counts(active) + 1;
-    product(active) = product(active) .* generator.random(nnz(active), 1);
-    active = product > limit;
+function demand = read_demand(file)
+% One row per scenario and day: scenario, day, then the four shops. Returns (scenario, day, shop).
+rows = readmatrix(file, NumHeaderLines=1);
+demand = zeros(max(rows(:, 1)), max(rows(:, 2)), 4);
+for i = 1:size(rows, 1)
+    demand(rows(i, 1), rows(i, 2), :) = rows(i, 3:6);
 end
 end

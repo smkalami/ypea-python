@@ -11,7 +11,7 @@ This example uses data simulated from a known system, so the answer can be check
 
 y(t) = 0.7 y(t-1) + u(t-1) - u(t-2) + 0.3 y(t-1) u(t-1) - 0.2 y(t-2)^2 + noise
 
-The noise enters the system at each step. The input is random but changes slowly, as it often does when a signal is sampled fast. There are 500 samples to fit the model and 300 new ones to test it. Two candidate sets:
+The noise enters the system at each step. The input is random but changes slowly, as it often does when a signal is sampled fast. There are 500 samples to fit the model and 300 new ones to test it. The code below draws them from a seed, and the same numbers are in CSV files in `examples/applications/data/` in the repository. Two candidate sets:
 
 | Candidates | Terms | Structures | Best BIC |
 |---|---|---|---|

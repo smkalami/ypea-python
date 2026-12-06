@@ -1,6 +1,6 @@
 CMA-ES on inventory
-  best objective value: 130.851
+  best objective value: 131.936
   feasible: true (violation 0)
-  evaluations: 10000, iterations: 200, time: 13.3 s, stopped by: max_nfe
-s = [35 18 27 35 42]  Q = [104 11 14 19 26]
-out of sample: 131.75 per day
+  evaluations: 10000, iterations: 200, time: 9.29 s, stopped by: max_nfe
+s = [44 19 27 41 39]  Q = [94 9 15 12 29]
+out of sample: 132.33 per day

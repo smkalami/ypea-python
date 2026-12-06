@@ -3,3 +3,4 @@
 src/ypea/benchmarks/data/** -text
 src/ypea/problems/data/** -text
 tests/data/** -text
+examples/applications/data/** -text

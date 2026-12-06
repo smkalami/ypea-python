@@ -7,7 +7,7 @@ A company serves its customers from warehouses. Where should it open them, and h
   <figcaption>Each site is closed, small or large, and some sites run on green energy. Each line joins a customer to its nearest open site.</figcaption>
 </figure>
 
-This instance has 12 candidate sites and 40 customers, generated from a seed:
+This instance has 12 candidate sites and 40 customers, generated from a seed. The same numbers are in CSV files in `examples/applications/data/` in the repository.
 
 - a small site costs 500 per day to open and handles up to 400 units per day, a large one 900 and 1000 units,
 - green sites cost 50 percent more to open, but emit 0.05 kg of CO2 per unit handled, against 0.4 kg at the other sites,

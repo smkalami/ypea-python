@@ -32,6 +32,17 @@ theme:
         icon: material/brightness-4
         name: Light mode
 
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/smkalami
+      name: Mostapha Kalami Heris on GitHub
+    - icon: fontawesome/brands/linkedin
+      link: https://linkedin.com/in/smkalami
+      name: Mostapha Kalami Heris on LinkedIn
+    - icon: fontawesome/brands/x-twitter
+      link: https://x.com/smkalami
+      name: Mostapha Kalami Heris on X
 extra_css:
   - stylesheets/brand.css
 

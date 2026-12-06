@@ -18,7 +18,9 @@ To cite YPEA for Python, use the `CITATION.cff` file of the repository (GitHub s
 
 To cite YPEA for MATLAB, use the `CITATION.cff` file of [its repository](https://github.com/smkalami/ypea). This DOI always points to the latest version:
 
-> Mostapha Kalami Heris, YPEA: Yarpiz Evolutionary Algorithms for MATLAB, version 2.0.0, 2026. https://doi.org/10.5281/zenodo.24840979
+> Mostapha Kalami Heris, YPEA: Yarpiz Evolutionary Algorithms for MATLAB, version 2.0.1, 2026. https://doi.org/10.5281/zenodo.24840979
+
+To cite exactly version 2.0.1, use https://doi.org/10.5281/zenodo.24879101.
 
 For the original toolbox (version 1.1):
 

@@ -1,16 +1,12 @@
-% the data, generated from a seed
-generator = ypea.Rng(21);
-n = 500;
-u = zeros(n + 200, 1);  % a random input that changes slowly
-for t = 2:n + 200
-    u(t) = 0.98 * u(t - 1) + 0.1 * generator.standard_normal();
-end
-u = u(201:end);
-noise = 0.05 * generator.standard_normal(n, 1);
-y = zeros(n, 1);
-for t = 3:n  % the true system, unknown to the search
-    y(t) = 0.7 * y(t - 1) + u(t - 1) - u(t - 2) + 0.3 * y(t - 1) * u(t - 1) - 0.2 * y(t - 2)^2 + noise(t);
-end
+% the data, from the data files of the examples. A slowly changing random input u drives the
+% true system, unknown to the search:
+%   y(t) = 0.7 y(t-1) + u(t-1) - u(t-2) + 0.3 y(t-1) u(t-1) - 0.2 y(t-2)^2 + noise
+toolbox = fileparts(fileparts(which("ypea.Problem")));  % the folder that holds +ypea and examples
+folder = fullfile(toolbox, "examples", "applications", "data");
+estimation = readmatrix(fullfile(folder, "system_identification_estimation.csv"), NumHeaderLines=1);  % u, y
+u = estimation(:, 1);
+y = estimation(:, 2);
+n = numel(y);  % 500 samples
 
 % the candidate terms: a constant, lags 1 to 3, and all products and squares of the lags
 max_lag = 3;

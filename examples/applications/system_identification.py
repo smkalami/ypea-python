@@ -6,9 +6,12 @@ products and squares), and the search chooses which terms it has. The coefficien
 choice come from ordinary least squares, and the score is the Bayesian information criterion
 (BIC), which rewards a good fit and charges for every extra term.
 
-The data are simulated from a seed with a known true model of five terms (see true_system):
+The data in data/ were simulated once (NumPy seed 21) from a known true model of five terms:
 
     y(t) = 0.7 y(t-1) + u(t-1) - u(t-2) + 0.3 y(t-1) u(t-1) - 0.2 y(t-2)^2 + noise
+
+The input keeps 98 percent of its last value at each step and adds normal noise with standard
+deviation 0.1, and the noise of the output has standard deviation 0.05.
 
 With lags up to 2 there are 15 candidate terms and 2^15 = 32 768 structures, few enough to check
 them all. With lags up to 3 there are 28 terms and 2^28 (about 268 million) structures.
@@ -26,27 +29,7 @@ import numpy as np
 
 import ypea
 
-N_ESTIMATION = 500  # samples to fit the model
-N_VALIDATION = 300  # new samples to test it
-NOISE = 0.05
-
 TRUE_TERMS = ["y(t-1)", "u(t-1)", "u(t-2)", "y(t-1)*u(t-1)", "y(t-2)^2"]
-
-
-def true_system(u, noise):
-    """The system that makes the data. The search does not know it."""
-    y = np.zeros(len(u))
-    for t in range(2, len(u)):
-        y[t] = 0.7 * y[t - 1] + u[t - 1] - u[t - 2] + 0.3 * y[t - 1] * u[t - 1] - 0.2 * y[t - 2] ** 2 + noise[t]
-    return y
-
-
-def slow_input(rng, n):
-    """A random input that changes slowly: each step keeps 98 percent of the last value."""
-    u = np.zeros(n + 200)
-    for t in range(1, n + 200):
-        u[t] = 0.98 * u[t - 1] + 0.1 * rng.standard_normal()
-    return u[200:]  # drop the start, so the input does not begin at 0
 
 
 def candidate_terms(y, u, max_lag):
@@ -87,12 +70,12 @@ def simulate(terms, coefficients, u, max_lag):
     return y
 
 
-# the data, generated from a seed: estimation first, then validation
-rng = np.random.default_rng(21)
-U_ESTIMATION = slow_input(rng, N_ESTIMATION)
-Y_ESTIMATION = true_system(U_ESTIMATION, NOISE * rng.standard_normal(N_ESTIMATION))
-U_VALIDATION = slow_input(rng, N_VALIDATION)
-Y_VALIDATION = true_system(U_VALIDATION, NOISE * rng.standard_normal(N_VALIDATION))
+# the data: 500 samples to fit the model and 300 new ones to test it, columns u and y
+DATA = Path(__file__).parent / "data"
+U_ESTIMATION, Y_ESTIMATION = np.loadtxt(DATA / "system_identification_estimation.csv", delimiter=",",
+                                        skiprows=1, unpack=True)
+U_VALIDATION, Y_VALIDATION = np.loadtxt(DATA / "system_identification_validation.csv", delimiter=",",
+                                        skiprows=1, unpack=True)
 
 
 def fit(terms, regressors, target):
@@ -216,7 +199,7 @@ def plot_validation(result, max_lag):
     import matplotlib.pyplot as plt
 
     best = result.best.solution.terms == 1
-    t = np.arange(N_VALIDATION)
+    t = np.arange(len(U_VALIDATION))
 
     fig, (ax_u, ax_y) = plt.subplots(2, 1, figsize=(7.5, 5), sharex=True, height_ratios=[1, 2.2])
     ax_u.plot(t, U_VALIDATION, color="gray")
@@ -225,7 +208,7 @@ def plot_validation(result, max_lag):
     rms = np.sqrt(np.mean((prediction - Y_VALIDATION) ** 2))
     ax_y.plot(t, Y_VALIDATION, color="black", linewidth=1.8, alpha=0.35, label="measured output")
     ax_y.plot(t, prediction, color="tab:blue", linewidth=1.2, label=f"model selected by {result.algorithm}")
-    ax_y.set_title(f"Free-run prediction on {N_VALIDATION} validation samples, RMS error {rms:.3f}")
+    ax_y.set_title(f"Free-run prediction on {len(U_VALIDATION)} validation samples, RMS error {rms:.3f}")
     ax_y.set_xlabel("time step (validation data)")
     ax_y.set_ylabel("output y")
     ax_y.legend(loc="upper left", fontsize=8)
