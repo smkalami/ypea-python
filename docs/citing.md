@@ -22,7 +22,7 @@ To cite YPEA for MATLAB, use the `CITATION.cff` file of [its repository](https:/
 
 To cite exactly version 2.0.1, use https://doi.org/10.5281/zenodo.24879101.
 
-For the original toolbox (version 1.1):
+For the original MATLAB toolbox (version 1.1, 2020):
 
 > Mostapha Kalami Heris, Yarpiz Evolutionary Algorithms Toolbox for MATLAB (YPEA), version 1.1, Yarpiz, 2020. https://doi.org/10.5281/zenodo.24840980
 

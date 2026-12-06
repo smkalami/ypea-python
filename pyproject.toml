@@ -34,7 +34,7 @@ Documentation = "https://smkalami.github.io/ypea-docs/"
 Source = "https://github.com/smkalami/ypea-python"
 Changelog = "https://smkalami.github.io/ypea-docs/changelog/"
 Issues = "https://github.com/smkalami/ypea-python/issues"
-"Original toolbox" = "https://github.com/smkalami/ypea"
+"YPEA for MATLAB" = "https://github.com/smkalami/ypea"
 
 [tool.hatch.version]
 path = "src/ypea/__init__.py"

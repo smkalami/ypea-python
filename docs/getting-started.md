@@ -204,4 +204,4 @@ Each runs in a few seconds, for example `python examples/tsp_sa.py`.
 - [Problems and variables](guide/problems.md): every variable type.
 - [Algorithms](guide/algorithms.md): choosing one, stopping rules and seeds.
 - [Results and plots](guide/results.md): what a run returns.
-- [Changes from the original toolbox](changes.md), if you used it.
+- [Changes from the original MATLAB toolbox](changes.md), if you used it.

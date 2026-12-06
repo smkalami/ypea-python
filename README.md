@@ -13,7 +13,8 @@
 
 Genetic algorithms, particle swarms, CMA-ES, L-SHADE, NSGA-II, ant colonies, tabu search and
 more all take the same problem and return the same result. Switching methods is one line, so you
-can find what works for your problem and compare methods fairly.
+can find what works for your problem and compare methods fairly. YPEA is also available for MATLAB,
+with the same features and names: [YPEA for MATLAB](https://github.com/smkalami/ypea).
 
 ### 📖 [Read the documentation](https://smkalami.github.io/ypea-docs/)
 
@@ -151,9 +152,11 @@ with real output. Not sure where to start? See
 
 ## Background
 
-YPEA started years ago as a [MATLAB toolbox](https://github.com/smkalami/ypea), used in teaching
-and research. This Python version replaces it: redesigned, with every known defect fixed and each
-algorithm checked against its paper. Coming from the original? Read the
+YPEA started in 2020 as a [MATLAB toolbox](https://github.com/smkalami/ypea), used in teaching
+and research. This Python library is its redesign, with every known defect fixed and each algorithm
+checked against its paper. Version 2.0 of the MATLAB toolbox is a port of this library, so both
+languages share one design and one [documentation](https://smkalami.github.io/ypea-docs/).
+Coming from the original MATLAB toolbox (version 1.1)? Read the
 [changes from the original toolbox](https://smkalami.github.io/ypea-docs/changes/).
 
 ## Author

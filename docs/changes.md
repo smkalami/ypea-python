@@ -1,6 +1,6 @@
 # Changes from the original toolbox
 
-YPEA for Python keeps the ideas and names of the original YPEA toolbox (v1.1), fixes its known defects and follows the published version of each algorithm. Results do not match the original run for run, because the random number generators differ. This page lists every behavior change.
+YPEA for Python keeps the ideas and names of the original YPEA toolbox for MATLAB (v1.1, 2020), fixes its known defects and follows the published version of each algorithm. Results do not match the original run for run, because the random number generators differ. This page lists every behavior change.
 
 Codes such as F1, V1 and A1 label the defects found in a review of the original code: F for the framework, V for variable types, A for algorithms.
 
