@@ -18,6 +18,7 @@ def new_stage(parent, alg, evaluator=None):
     st.evaluator = parent.evaluator if evaluator is None else evaluator
     st.iter, st.pop, st._hist, st._stop_request, st._t0 = 0, None, [], None, time.perf_counter()
     st._x0 = None
+    st._nfe0 = st.evaluator.nfe  # progress and schedules count from the start of the stage
     return st
 
 

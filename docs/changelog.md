@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.1 (2026-12-06)
+
+Fixes. Seeded results change only where the first item says so.
+
+- **Fixed:** inside a `Sequence`, a stage after the first measured its progress from the start of the whole run instead of its own start. It reached the end of its schedules too early: the inertia weight of `PSO(w_final=...)`, the population reduction of L-SHADE, the step schedule of IWO and the mutation rate of MOPSO. The same applied to an algorithm used as the local search of a memetic algorithm. Seeded results of such runs change. Runs without a `Sequence` or local search are unchanged.
+- **Fixed:** the stored best known points of `pressure_vessel()`, `spring()` and `speed_reducer()` broke a constraint by rounding (by 5e-10 or less). They are now strictly feasible, and `optimum` is the value at the stored point, which changes only in the last digits.
+- **Fixed:** an integer setting on a log scale in a tuning space could return one below its lower bound, for example 4 for `integer(5, 100, log=True)`.
+- **Examples:** the inventory, supply chain and system identification examples load their data from CSV files in `examples/applications/data/`, the same numbers as before. The MATLAB toolbox ships the same files.
+
 ## 1.0.0 (2026-12-04)
 
 The first stable release. The public API follows semantic versioning from now on: setting names, defaults and seeded results change only in a new major version, or with a note here when a fix needs it. Subclassing `Algorithm` stays provisional in 1.x.

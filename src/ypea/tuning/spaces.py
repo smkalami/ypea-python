@@ -68,7 +68,8 @@ class Param:
         x = a + u * (b - a)
         x = math.exp(x) if self.log else x
         if self.kind == "int":
-            return min(int(math.floor(x)), int(self.high))
+            # exp(log(low)) can fall just below low, so clip to both bounds
+            return min(max(int(math.floor(x)), int(self.low)), int(self.high))
         return min(max(float(f"{x:.4g}"), self.low), self.high)  # 4 significant digits read well in papers
 
     def to_unit(self, value):

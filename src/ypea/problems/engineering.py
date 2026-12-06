@@ -75,10 +75,10 @@ def pressure_vessel(mixed=True):
     """
     source = "Sandgren (1990), Kannan and Kramer (1994)"
     if mixed:
-        x_opt = {"thickness": np.array([13, 7]), "x": np.array([42.09844559585492, 176.63659584243936])}
+        x_opt = {"thickness": np.array([13, 7]), "x": np.array([42.09844559585492, 176.63659584243945])}
         return Problem([Integer("thickness", 2, lb=1, ub=99), Real("x", 2, lb=10.0, ub=200.0)],
                        pressure_vessel_mixed_obj, vectorized=True, name="pressure_vessel",
-                       optimum=6059.714335048434,
+                       optimum=6059.714335048436,
                        info={"x_opt": x_opt, "source": source,
                              "variant": "mixed, thicknesses in multiples of 0.0625, four constraints"})
     x_opt = np.array([0.7781686413751053, 0.3846491626279018, 40.31961872409872, 200.0])
@@ -160,9 +160,9 @@ def spring():
     "A study of mathematical programming methods for structural optimization", PhD thesis,
     University of Iowa, 1982.
     """
-    x_opt = np.array([0.051689060909504585, 0.3567177356312907, 11.288965995978813])
+    x_opt = np.array([0.05168906090950479, 0.35671773563129294, 11.288965995978879])
     return Problem(Real("x", lb=[0.05, 0.25, 2.0], ub=[2.0, 1.3, 15.0]), spring_obj, vectorized=True,
-                   name="spring", optimum=0.012665232788319181,
+                   name="spring", optimum=0.012665232788319424,
                    info={"x_opt": x_opt, "source": "Belegundu (1982), Arora (1989)",
                          "variant": "continuous N, four constraints"})
 
@@ -205,9 +205,9 @@ def speed_reducer():
     "Useful infeasible solutions in engineering optimization with evolutionary algorithms",
     MICAI 2005, LNAI 3789, 652 to 662.
     """
-    x_opt = np.array([3.5, 0.7, 17.0, 7.3, 7.715319911478245, 3.3502146660964467, 5.286654464980222])
+    x_opt = np.array([3.500000000000001, 0.7, 17.0, 7.3, 7.7153199114782485, 3.350214666096448, 5.286654464980222])
     return Problem(Real("x", lb=[2.6, 0.7, 17.0, 7.3, 7.3, 2.9, 5.0], ub=[3.6, 0.8, 28.0, 8.3, 8.3, 3.9, 5.5]),
-                   speed_reducer_obj, vectorized=True, name="speed_reducer", optimum=2994.47106614682,
+                   speed_reducer_obj, vectorized=True, name="speed_reducer", optimum=2994.4710661468202,
                    info={"x_opt": x_opt, "source": "Golinski (1973), Mezura-Montes and Coello (2005)",
                          "variant": "continuous x3, x5 >= 7.3, eleven constraints"})
 

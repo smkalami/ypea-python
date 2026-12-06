@@ -162,3 +162,13 @@ def test_sweep_grid_list_and_random(tmp_path):
     with pytest.raises(ValueError, match="need n"):
         sweep(ypea.DE, None, TOY[:1], **args)
 
+
+
+def test_log_integer_stays_within_its_bounds():
+    # exp(log(5)) is 4.999..., which once floored to 4, one below the range
+    from ypea.tuning import integer
+
+    for low in (1, 2, 5, 10, 20, 30, 50):
+        param = integer(low, 100, log=True)
+        assert param.from_unit(0.0) == low
+        assert param.from_unit(1.0) == 100

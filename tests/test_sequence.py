@@ -95,3 +95,48 @@ def test_settings_are_checked(sphere10):
             ypea.Sequence(**kw)
     with pytest.raises(ValueError):
         ypea.Sequence([ypea.GA(), ypea.AntSystem()]).solve(sphere10, seed=0)  # ants need discrete variables
+
+
+class _Probe(ypea.RandomSearch):
+    """Random search that records progress() at each iteration."""
+
+    def __init__(self, *, trace=None, **kwargs):
+        self.trace = trace if trace is not None else []
+        super().__init__(**kwargs)
+
+    def iterate(self):
+        self.trace.append(self.progress())
+        super().iterate()
+
+
+def test_progress_of_a_later_stage_counts_from_its_start(sphere10):
+    # stage 2 gets 500 of 1000 evaluations: its progress must run from about 0 to about 1,
+    # not start at (500 + 10) / 500 (the bug of 1.0.0)
+    trace = []
+    alg = ypea.Sequence([ypea.RandomSearch(pop_size=10), _Probe(pop_size=10, trace=trace)],
+                        shares=[0.5, 0.5], max_nfe=1000)
+    alg.solve(sphere10, seed=1)
+    assert len(trace) == 49  # 10 evaluations at the start of the stage, then 10 per iteration
+    assert trace[0] == pytest.approx(10 / 500)
+    assert trace[-1] == pytest.approx(490 / 500)
+
+
+class _SizeProbe(ypea.LSHADE):
+    """L-SHADE that records its planned population size at each iteration."""
+
+    def __init__(self, *, trace=None, **kwargs):
+        self.trace = trace if trace is not None else []
+        super().__init__(**kwargs)
+
+    def iterate(self):
+        self.trace.append(self.planned_size())
+        super().iterate()
+
+
+def test_lshade_shrinks_its_population_over_a_later_stage(sphere10):
+    # the linear reduction must start near the initial size in stage 2, not at the minimum
+    trace = []
+    alg = ypea.Sequence([ypea.DE(), _SizeProbe(trace=trace)], shares=[0.5, 0.5], max_nfe=20_000)
+    alg.solve(sphere10, seed=1)
+    assert trace[0] > 150  # 18 d = 180 at the start, minus one generation of reduction
+    assert trace[-1] <= 10

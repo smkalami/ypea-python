@@ -333,7 +333,7 @@ class LSHADE(_HistoryDE):
     def planned_size(self):
         """Population size the linear reduction gives at the current point of the run."""
         if self.max_nfe is not None:
-            progress = self.nfe / self.max_nfe
+            progress = (self.nfe - self._nfe0) / self.max_nfe
         else:
             progress = self.iter / self.planned_iterations(self.n_init)
         n = self.n_init + (self.min_pop_size - self.n_init) * min(progress, 1.0)

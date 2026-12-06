@@ -38,8 +38,8 @@ def test_best_known_solution(make, published, digits):
     p = make()
     sol = _x_opt(p)
     f, v = p.evaluate(ypea.problem.Solution(**sol))
-    assert v <= 1e-9
-    assert f == pytest.approx(p.optimum, rel=1e-12)
+    assert v == 0  # strictly feasible: every g <= 0, not only within a tolerance
+    assert f == p.optimum  # the stored optimum is the value at the stored point
     assert round(f, digits) == pytest.approx(published, abs=10.0**-digits)
     # the same through the encoding and the vectorized path
     F, V = ypea.problem.parse_batch(p.objective(p.decode(p.encode(sol))), 1)

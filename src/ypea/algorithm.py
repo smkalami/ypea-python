@@ -106,6 +106,10 @@ class Algorithm:
     #: "single", "multi" or "both": the number of objectives the algorithm handles
     objectives = "single"
 
+    #: evaluations already used when this algorithm started: 0 for a run, the count at the
+    #: start of the stage inside a Sequence or a local search, whose max_nfe is its own share
+    _nfe0 = 0
+
     #: old setting names that still work, with a DeprecationWarning, until ypea 2.0:
     #: {old name: (new name, {old bool value: new value} or None)}
     renamed = {}
@@ -160,7 +164,7 @@ class Algorithm:
         for schedules that must end when the run ends, whichever limit stops it."""
         parts = []
         if self.max_nfe is not None:
-            parts.append(self.nfe / self.max_nfe)
+            parts.append((self.nfe - self._nfe0) / self.max_nfe)
         if self.iter_limit is not None:
             parts.append((self.iter - 1) / max(self.iter_limit - 1, 1))
         if self.max_time is not None:
