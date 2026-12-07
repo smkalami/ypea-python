@@ -187,6 +187,28 @@ class PolynomialMutation(Mutation):
         return np.where(flag, np.clip(x + delta, 0.0, 1.0), x)
 
 
+#: the variable types for which space="auto" chooses the native operators
+ORDERING_TYPES = ("Permutation", "Selection", "BinarySelection", "Partition", "BinaryPartition")
+
+
+def resolve_space(alg, problem):
+    """The search space of a run: ``alg.space`` when it is "encoded" or "native". With "auto",
+    native when the settings ask for native operators (``operators`` or a native crossover or
+    mutation), encoded when they ask for code operators, and otherwise native exactly when
+    every variable of the problem is a permutation, selection or partition type."""
+    if alg.space in ("encoded", "native"):
+        return alg.space
+    if getattr(alg, "operators", None):
+        return "native"
+    spaces = {op.space for op in (getattr(alg, "crossover", None), getattr(alg, "mutation", None)) if op is not None}
+    if "native" in spaces:
+        return "native"
+    if "code" in spaces:
+        return "encoded"
+    ordering = problem.vars and all(type(v).__name__ in ORDERING_TYPES for v in problem.vars)
+    return "native" if ordering else "encoded"
+
+
 def check_operator(op, kind, space, problem=None):
     """Check that ``op`` is a ``kind`` ("crossover" or "mutation") operator that fits the
     algorithm's ``space`` ("encoded" or "native") and, when given, the problem. None passes."""
@@ -196,10 +218,10 @@ def check_operator(op, kind, space, problem=None):
     if not isinstance(op, base):
         raise TypeError(f"{kind} must be a ypea.operators.{base.__name__} (for example "
                         f"{'PolynomialMutation()' if kind == 'mutation' else 'SBX()'}) or None, got {op!r}")
-    if op.space == "native" and space != "native":
-        raise ValueError(f"{op!r} works on native values, so it needs space='native'")
+    if op.space == "native" and space == "encoded":
+        raise ValueError(f"{op!r} works on native values, so it needs space='native' or 'auto'")
     if op.space == "code" and space == "native":
-        raise ValueError(f"{op!r} works on the [0, 1] codes, so it needs space='encoded' (the default)")
+        raise ValueError(f"{op!r} works on the [0, 1] codes, so it needs space='encoded' or 'auto'")
     if op.space == "native" and problem is not None and not any(type(v) in op.types for v in problem.vars):
         names = ", ".join(t.__name__ for t in op.types)
         raise ValueError(f"{op!r} applies to {names} variables, and this problem has none")

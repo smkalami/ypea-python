@@ -31,7 +31,7 @@ with the same features and names: [YPEA for MATLAB](https://github.com/smkalami/
 pip install ypea
 ```
 
-Python 3.12 or newer, and NumPy is the only requirement. `pip install "ypea[all]"` adds plots
+Python 3.10 or newer, and NumPy is the only requirement. `pip install "ypea[all]"` adds plots
 (matplotlib) and statistical tests (SciPy).
 
 ## A first run

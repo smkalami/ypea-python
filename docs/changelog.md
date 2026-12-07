@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.1.0 (2026-12-07)
+
+Improvements made while the library has no users yet. Seeded results change only where an item says so. The old setting names are removed in this release: the promise of 1.0.0 to keep them through 1.x is withdrawn, because nobody used them.
+
+- **Changed:** ypea now needs Python 3.10 or newer (before, 3.12). The tests run on 3.10, 3.11 and 3.12, and the continuous integration also covers 3.14.
+- **Changed:** GA, SA, NSGA-II, NSGA-III, SPEA2 and MOEA/D default to `space="auto"`. It chooses the native operators when every variable is a permutation, selection or partition type, or when `operators=` or a native operator is given, and the [0, 1] codes otherwise. Seeded results change for those algorithms on such problems with the default setting. `result.extra["space"]` says which space a run used. `space="encoded"` keeps the old behavior.
+- **Changed:** in reports, the value of a single-objective run is that of its best feasible solution, and a run that found no feasible solution counts as the worst. It loses every comparison, ranks last in the Friedman test on that problem, and the table adds a "Feasible" row. Before, an infeasible best solution was scored like a feasible one.
+- **Changed:** an experiment or a tuning run with an output folder recognizes a stored run by a fingerprint of the model as well (variables, bounds, sense, optimum and the objective's values at three fixed points), so a changed objective or data runs again under the same problem name. A noisy objective is recognized by its structure only, so it still resumes. Stored runs of earlier versions are not reused.
+- **Changed:** a constraint whose largest violation among the first solutions is below 1e-9 gets the scale 1, so a violation at rounding level cannot give it a huge weight.
+- **Removed:** the old setting names of 1.0 (`wdamp`, `type` of BA, `mutation_prob` of BBO, `selection` of CA, `batch` of MOEA/D, `mutation_rate` of MOPSO, `incpopsize`, `strategy` of the local searches) and GA's selection aliases `"roulettewheel"`, `"rw"` and `"rand"`. Use the names of the docs.
+- A report table notes when the Friedman test runs on fewer than 10 problems.
+- GRASP and the ant colony algorithms name themselves in their errors and suggest algorithms for real and fixed-sum variables.
+
 ## 1.0.1 (2026-12-06)
 
 Fixes. Seeded results change only where the first item says so.

@@ -23,13 +23,15 @@ MINUS = "−"
 
 
 def describe(v, smaller_is_better=True) -> dict:
+    """Statistics of the runs with a finite value (the feasible runs), and their count."""
     v = np.asarray(v, dtype=float)
-    if len(v) == 0:
-        return dict.fromkeys(STATS, np.nan)
-    lo, hi = float(np.min(v)), float(np.max(v))
-    return {"mean": float(np.mean(v)), "std": float(STATS["std"](v)),
+    ok = v[np.isfinite(v)]
+    if len(ok) == 0:
+        return {**dict.fromkeys(STATS, np.nan), "feasible": 0, "runs": len(v)}
+    lo, hi = float(np.min(ok)), float(np.max(ok))
+    return {"mean": float(np.mean(ok)), "std": float(STATS["std"](ok)),
             "best": lo if smaller_is_better else hi, "worst": hi if smaller_is_better else lo,
-            "median": float(np.median(v))}
+            "median": float(np.median(ok)), "feasible": len(ok), "runs": len(v)}
 
 
 class Table:
@@ -146,7 +148,9 @@ def comparison_table(samples, labels, problems, smaller, stat="mean", stats=tupl
         raise ValueError(f"baseline {baseline!r} is not one of {labels}")
     desc = {p: {a: describe(samples[p][a], smaller[p]) for a in labels} for p in problems}
     # Friedman ranks over problems, from the chosen statistic; maximization becomes minimization
-    keys = [[desc[p][a][stat] * (1 if smaller[p] else -1) for a in labels] for p in problems]
+    # an algorithm with a run that found no feasible solution ranks last on that problem
+    keys = [[desc[p][a][stat] * (1 if smaller[p] else -1) if desc[p][a]["feasible"] == desc[p][a]["runs"]
+             else np.inf for a in labels] for p in problems]
     fr = st.friedman(keys)
     best_ranked = labels[int(np.argmin(fr["ranks"]))]
     control = baseline or best_ranked
@@ -174,6 +178,9 @@ def comparison_table(samples, labels, problems, smaller, stat="mean", stats=tupl
                 row.append({"text": num(v), "bold": win is not None and kv == win,
                             "mark": marks.get((p, a)) if s == stat else None})
             rows.append(row)
+        if any(desc[p][a]["feasible"] < desc[p][a]["runs"] for a in labels):
+            rows.append([{"text": ""}, {"text": "Feasible"}]
+                        + [{"text": f"{desc[p][a]['feasible']} of {desc[p][a]['runs']}"} for a in labels])
     notes = []
     groups.append(len(rows))
     if marks:
@@ -195,6 +202,9 @@ def comparison_table(samples, labels, problems, smaller, stat="mean", stats=tupl
         notes.append(f"Friedman test on the {stat} {metric} over {fr['n']} problems: chi2 = {fr['chi2']:.4g}, "
                      f"p = {fr['p']:.3g}.{idd} Post hoc z test against {control} with Holm adjusted p values "
                      f"(Derrac et al. 2011).")
+        if fr["n"] < 10:  # the chi-square approximation needs enough problems
+            notes.append(f"With {fr['n']} problems, the p values of the Friedman test are rough: use about 10 "
+                         "problems or more for a ranking.")
     data = {"describe": desc, "marks": marks, "friedman": fr, "posthoc": ph, "control": control,
             "labels": list(labels), "problems": list(problems)}
     return Table(["Problem", "Statistic", *labels], rows, groups, notes, data)

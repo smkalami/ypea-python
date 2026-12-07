@@ -43,7 +43,6 @@ class ILS(LocalSearch):
 
     name = "Iterated Local Search"
     short_name = "ILS"
-    renamed = {"strategy": ("improvement", None)}
 
     def __init__(self, *, strength=3, perturbation="random", acceptance="restart", restart_after=100,
                  temperature=0.01, improvement="first", batch=10, step_min=1e-8, **kwargs):

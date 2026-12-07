@@ -1,8 +1,8 @@
 # Native operators
 
-By default every algorithm searches the *codes* of the variables: each variable is stored as numbers in [0, 1], and `decode` turns them into a tour, a mask, integers and so on (see [How variables work](problems.md#how-variables-work)). That works for every type, but some types do better with *native operators*, which change the decoded values directly and follow the rules of the type. A crossover of two tours, for example, should give a tour that keeps parts of both parents.
+Every algorithm can search the *codes* of the variables: each variable is stored as numbers in [0, 1], and `decode` turns them into a tour, a mask, integers and so on (see [How variables work](problems.md#how-variables-work)). That works for every type, but some types do better with *native operators*, which change the decoded values directly and follow the rules of the type. A crossover of two tours, for example, should give a tour that keeps parts of both parents.
 
-GA, SA, NSGA-II, NSGA-III, SPEA2 and MOEA/D take `space="native"`. They then decode each variable, apply its native operators, and encode the children back. This example solves a random 40 city traveling salesman problem (TSP) with GA in both spaces and prints the length of the best tour (shorter is better):
+GA, SA, NSGA-II, NSGA-III, SPEA2 and MOEA/D take `space="native"`. They then decode each variable, apply its native operators, and encode the children back. Their default, `space="auto"`, chooses the native space when every variable is a permutation, selection or partition type (or when `operators=` or a native operator is given), and the encoded space otherwise. `result.extra["space"]` says which one a run used. This example solves a random 40 city traveling salesman problem (TSP) with GA in both spaces and prints the length of the best tour (shorter is better):
 
 ```python
 import ypea
@@ -113,7 +113,7 @@ print(f"{result.best.obj_value:.3g}")
 0.0606
 ```
 
-A code operator needs `space="encoded"` (the default). A native operator needs `space="native"` and changes only the variables of the types it lists. An `operators` entry for a variable overrides it. The run raises a clear error before it starts if they do not fit, for example `SBX` with `space="native"`.
+A code operator needs `space="encoded"` or `"auto"`. A native operator needs `space="native"` or `"auto"` and changes only the variables of the types it lists. An `operators` entry for a variable overrides it. The run raises a clear error before it starts if they do not fit, for example `SBX` with `space="native"`.
 
 `eta` is the distribution index: larger values keep children and mutants closer to their parents. The defaults are the NSGA-II settings of Deb et al. (2002).
 

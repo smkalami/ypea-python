@@ -160,3 +160,13 @@ def test_race_reports_raw_violation(vectorized):
     f, v = run_one((DE, {"max_nfe": 300}, p, 1, None, None))
     r = DE(max_nfe=300).solve(p, seed=1)
     assert v == pytest.approx(5 + 10 * r.best.solution.x[0] ** 2) and v >= 5
+
+
+def test_a_rounding_level_first_violation_does_not_set_a_tiny_scale():
+    # the first solutions violate g1 only by rounding (1e-13), g2 by a lot: without the floor,
+    # a later slip of g1 by 1e-10 would weigh 1000, far more than a real violation of g2
+    from ypea.evaluation import _scales
+
+    s = _scales(np.array([[1e-13, 30.0], [0.0, 49.0]]))
+    assert s.tolist() == [1.0, 49.0]
+    assert _scales(np.array([[2e-9, 1.0]])).tolist() == [2e-9, 1.0]  # a real (small) violation still scales

@@ -2,11 +2,9 @@
 
 from __future__ import annotations
 
-import functools
 import inspect
 import numbers
 import time
-import warnings
 
 import numpy as np
 
@@ -29,33 +27,6 @@ def is_int(x, low=None):
 def is_real(x, low=None, high=None):
     ok = isinstance(x, numbers.Real) and not isinstance(x, bool) and np.isfinite(x)
     return ok and (low is None or x >= low) and (high is None or x <= high)
-
-
-def rename_settings(cls, settings):
-    """A copy of the dict ``settings`` with the old names of ``cls.renamed`` translated to the
-    new ones, with a DeprecationWarning for the caller of the function that calls this."""
-    settings = dict(settings)
-    for old, (new, values) in getattr(cls, "renamed", {}).items():
-        if old not in settings:
-            continue
-        if new in settings:
-            raise TypeError(f"give {new!r} or its old name {old!r}, not both")
-        value = settings[new] = settings.pop(old)
-        hint = new
-        if values and isinstance(value, bool):
-            settings[new] = values[value]
-            hint = f"{new}={values[value]!r}"
-        warnings.warn(f"{cls.__name__}: {old!r} is deprecated and will be removed in ypea 2.0, use {hint}",
-                      DeprecationWarning, stacklevel=3)
-    return settings
-
-
-def _accept_renamed(init):
-    """Wrap ``__init__`` so the old setting names of ``renamed`` still work, with a warning."""
-    @functools.wraps(init)
-    def wrapper(self, *args, **kwargs):
-        return init(self, *args, **rename_settings(type(self), kwargs))
-    return wrapper
 
 
 class Algorithm:
@@ -109,15 +80,6 @@ class Algorithm:
     #: evaluations already used when this algorithm started: 0 for a run, the count at the
     #: start of the stage inside a Sequence or a local search, whose max_nfe is its own share
     _nfe0 = 0
-
-    #: old setting names that still work, with a DeprecationWarning, until ypea 2.0:
-    #: {old name: (new name, {old bool value: new value} or None)}
-    renamed = {}
-
-    def __init_subclass__(cls, **kwargs):
-        super().__init_subclass__(**kwargs)
-        if cls.renamed and "__init__" in vars(cls):
-            cls.__init__ = _accept_renamed(cls.__init__)
 
     def __init__(self, *, max_iter=None, pop_size=100, max_nfe=None, target=None,
                  max_time=None, display=False, x0=None, local_search=None, local_search_prob=0.1,
@@ -423,9 +385,15 @@ class Algorithm:
         return Result(best=best, history=history, algorithm=self.short_name, params=self.params(),
                       problem=self.problem.name, seed=self.seed, nfe=self.nfe,
                       iterations=self.iter, run_time=float(t[-1]), stop_reason=stop_reason,
-                      optimum=self.problem.optimum if m == 1 else None, extra=self.result_extra(),
+                      optimum=self.problem.optimum if m == 1 else None, extra=self._extra(),
                       front=front, best_feasible=best_feasible, evaluations=evaluations,
                       constraint_scale=None if ev.constraint_scale is None else np.array(ev.constraint_scale))
+
+    def _extra(self):
+        extra = self.result_extra()
+        if getattr(self, "_space", None) is not None:  # the search space a "space" setting resolved to
+            extra = {**extra, "space": self._space}
+        return extra
 
     def result_extra(self) -> dict:
         """Algorithm specific information to keep in ``Result.extra`` (override it)."""

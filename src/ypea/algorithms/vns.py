@@ -47,7 +47,6 @@ class VNS(LocalSearch):
 
     name = "Variable Neighborhood Search"
     short_name = "VNS"
-    renamed = {"strategy": ("improvement", None)}
 
     def __init__(self, *, variant="basic", k_max=5, shaking="distinct", improvement="first", batch=10,
                  step_min=1e-8, **kwargs):

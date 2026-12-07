@@ -155,7 +155,6 @@ class HillClimbing(LocalSearch):
 
     name = "Hill Climbing"
     short_name = "HC"
-    renamed = {"strategy": ("improvement", None)}
 
     def __init__(self, *, improvement="first", batch=10, step_min=1e-8, restart=True, **kwargs):
         self.improvement = improvement

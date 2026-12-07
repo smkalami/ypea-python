@@ -40,6 +40,46 @@ def key_hash(data) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
 
 
+def model_fingerprint(problem) -> str:
+    """A stable hash of a problem's model, so a stored run is not reused after the model changes.
+
+    It covers the variables (types, shapes, bounds and other settings), the sense, the number
+    of objectives, the optimum, and the objective's outputs at three fixed points, which also
+    catches a change in data the objective reads. A noisy objective gives different outputs
+    each time: then only the structure counts, so its runs can still be resumed."""
+    import numpy as np
+
+    def plain(value):
+        if isinstance(value, np.ndarray):
+            return value.tolist()
+        if isinstance(value, (list, tuple)):
+            return [plain(v) for v in value]
+        if isinstance(value, np.generic):
+            return value.item()
+        return value if isinstance(value, (str, int, float, bool, type(None))) else repr(value)
+
+    structure = {
+        "vars": [[type(v).__name__, {k: plain(x) for k, x in sorted(vars(v).items())}] for v in problem.vars],
+        "sense": plain(problem.sense), "n_obj": problem.n_obj, "optimum": plain(problem.optimum),
+    }
+    d = problem.code_size
+    codes = [np.full(d, 0.25), np.full(d, 0.5), np.linspace(0.1, 0.9, d)]
+
+    def outputs():
+        out = []
+        for c in codes:
+            f, v = problem.evaluate(problem.decode_one(c))
+            out.append([plain(np.round(np.asarray(f, dtype=float), 12)), round(float(v), 12)])
+        return out
+
+    try:
+        first, second = outputs(), outputs()
+        structure["outputs"] = first if first == second else None
+    except Exception:  # an objective that fails at these points is still identified by its structure
+        structure["outputs"] = None
+    return key_hash(structure)
+
+
 def write_json(path, data):
     """Write JSON atomically: a temporary file in the same folder, then ``os.replace``."""
     path = Path(path)

@@ -92,7 +92,7 @@ Two infeasible solutions with exactly the same violation are ordered by their ob
   <figcaption>DE with the feasibility rules on min (x - 2)² + (y - 1)² with x² ≤ y and x + y ≤ 2. The population at iteration 1 (open circles) is mostly infeasible. By iteration 8 (red) it has moved into the feasible region. After 40 iterations the best solution (star) sits where the two boundaries meet, at (1, 1), not at the unconstrained minimum (2, 1).</figcaption>
 </figure>
 
-**Scaling of the constraints.** Constraints often differ in size, say a stress in megapascals and a length in meters, and the largest would decide every raw sum. So, as Deb (2000) recommends, each constraint is scaled before the sum. With `constraint_scaling=True` (the default) a run divides each constraint by its largest violation among its first solutions and keeps these scales for the whole run.
+**Scaling of the constraints.** Constraints often differ in size, say a stress in megapascals and a length in meters, and the largest would decide every raw sum. So, as Deb (2000) recommends, each constraint is scaled before the sum. With `constraint_scaling=True` (the default) a run divides each constraint by its largest violation among its first solutions and keeps these scales for the whole run. A largest violation below 1e-9 counts as none (scale 1), so a constraint that the first solutions miss only by rounding does not get a huge weight.
 
 - The scales come from at least 20 solutions. When an algorithm starts with fewer (CMA-ES, Nelder-Mead, SA, HS), the run first evaluates random solutions to make up 20. They count as evaluations and can become the best solution.
 - A constraint that no early solution violates keeps the scale 1.

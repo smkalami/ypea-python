@@ -118,7 +118,6 @@ class MOPSO(Algorithm):
 
     name = "Multi-Objective Particle Swarm Optimization"
     short_name = "MOPSO"
-    renamed = {"mutation_rate": ("mutation_decay", None)}
     objectives = "multi"
 
     def __init__(self, *, w=0.7, c1=1.0, c2=1.0, repository_size=100, divisions=30, mutation_decay=0.5,

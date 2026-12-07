@@ -76,12 +76,27 @@ class Report:
         return key in ("error", "igd") or (key == "obj_value" and self._problem[problem]["sense"] == "min")
 
     def values(self, label, problem, metric="error") -> np.ndarray:
-        """Final values of the runs of one algorithm on one problem."""
+        """Final values of the runs of one algorithm on one problem.
+
+        The value of a single-objective run is that of its best feasible solution. A run that
+        found no feasible solution gets the worst value (infinite), so it loses every
+        comparison, and tables count it in a "Feasible" row."""
         key = self._key(problem, metric)
         if key in ("igd", "hypervolume"):
             return np.array([float(r["indicators"][key]) for r in self.records(label, problem)])
-        v = np.array([float(r["result"][key] if key == "error" else r["result"]["best"]["obj_value"])
-                      for r in self.records(label, problem)])
+        worst = np.inf if self.smaller_is_better(problem, metric) else -np.inf
+        opt = self._problem[problem]["optimum"]
+        v = []
+        for r in self.records(label, problem):
+            best = r["result"]["best"]
+            if best["violation"] > 0:  # under the penalty rule a feasible solution may still exist
+                best = r["result"].get("best_feasible")
+            if best is None:
+                v.append(worst)
+            else:
+                f = float(best["obj_value"])
+                v.append(abs(f - opt) if key == "error" else f)
+        v = np.array(v, dtype=float)
         return self._floor(v) if key == "error" else v
 
     def _floor(self, errors):

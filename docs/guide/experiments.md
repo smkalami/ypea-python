@@ -53,7 +53,7 @@ Each run has its own seed, so a result does not depend on `n_jobs` or on which a
 
 ### Resuming
 
-The output folder holds `metadata.json` and one file per run, `runs/<label>/<problem>/run_<i>.json`. `run()` skips every run already stored with the same settings, problem, budget and seeds. So an interrupted experiment continues where it stopped, added runs or problems run alone, and a run whose settings changed runs again. After the first example, this call runs only the sixth run of each algorithm and problem:
+The output folder holds `metadata.json` and one file per run, `runs/<label>/<problem>/run_<i>.json`. `run()` skips every run already stored with the same settings, problem, budget and seeds, and the same model. The model is recognized by its variables, bounds, sense and optimum and by the objective's values at three fixed points, so a change to the objective or the data it reads runs the experiment again even under the same problem name. (A noisy objective is recognized by its structure only, so it still resumes.) So an interrupted experiment continues where it stopped, added runs or problems run alone, and a run whose settings or model changed runs again. After the first example, this call runs only the sixth run of each algorithm and problem:
 
 ```python
 import ypea
@@ -79,7 +79,7 @@ exp.run()  # runs 0 to 4 are read from the folder, run 5 is new
 
 ## Reports
 
-`exp.report()` gives a `Report` of the runs, and `ypea.Report.load(folder)` reads the same report later from the output folder. `report.table()` compares the algorithms. This example repeats the experiment of the first example (the stored runs are read, not run again) and prints its table:
+`exp.report()` gives a `Report` of the runs, and `ypea.Report.load(folder)` reads the same report later from the output folder. `report.table()` compares the algorithms. The value of a single-objective run is that of its best feasible solution, and a run that found no feasible solution counts as the worst: it loses every comparison, and the table adds a "Feasible" row with the count for that problem. This example repeats the experiment of the first example (the stored runs are read, not run again) and prints its table:
 
 ```python
 import ypea
@@ -132,6 +132,7 @@ print(table)
 
 Wilcoxon rank sum test against L-SHADE at alpha = 0.05: + better, = no significant difference, − worse.
 Friedman test on the mean error over 3 problems: chi2 = 6, p = 0.0498. Post hoc z test against L-SHADE with Holm adjusted p values (Derrac et al. 2011).
+With 3 problems, the p values of the Friedman test are rough: use about 10 problems or more for a ranking.
 ```
 
 The table is Markdown text. For every problem, it has the mean, standard deviation, best, worst and median of the final error over the runs, with the best of each row in bold. The marks after the means and the last three rows come from the statistical tests explained below. Here L-SHADE has the lowest mean error on all three problems, so it ranks first. This tiny example only shows the format: a real study needs more runs and the full budget.
@@ -313,6 +314,7 @@ report.plot_convergence("zdt1_m2_d30", metric="igd")
 
 Wilcoxon rank sum test against MOEA/D at alpha = 0.05: + better, = no significant difference, − worse.
 Friedman test on the mean IGD over 3 problems: chi2 = 4.667, p = 0.097. Iman and Davenport: F = 7, p = 0.0494. Post hoc z test against MOEA/D with Holm adjusted p values (Derrac et al. 2011).
+With 3 problems, the p values of the Friedman test are rough: use about 10 problems or more for a ranking.
 
 | Problem | Statistic | NSGA-II | MOEA/D | SPEA2 |
 |:---|:---|---:|---:|---:|
@@ -325,6 +327,7 @@ Friedman test on the mean IGD over 3 problems: chi2 = 4.667, p = 0.097. Iman and
 
 Wilcoxon rank sum test against MOEA/D at alpha = 0.05: + better, = no significant difference, − worse.
 Friedman test on the mean hypervolume over 3 problems: chi2 = 4.667, p = 0.097. Iman and Davenport: F = 7, p = 0.0494. Post hoc z test against MOEA/D with Holm adjusted p values (Derrac et al. 2011).
+With 3 problems, the p values of the Friedman test are rough: use about 10 problems or more for a ranking.
 ```
 
 The tables have the same statistics and tests as with one objective, and the default `metric="error"` means IGD. `report.values(label, problem, "igd")` gives the final values, and `report.curves` the values at the checkpoints.

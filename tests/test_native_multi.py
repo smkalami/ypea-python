@@ -65,9 +65,10 @@ def test_native_operators_and_settings_are_checked():
     with pytest.raises(ValueError, match="space='encoded'"):
         ypea.NSGAII(space="native", crossover=SBX()).solve(p, seed=0)
     with pytest.raises(ValueError, match="space='native'"):
-        ypea.SPEA2(crossover=NativeCrossover(uniform_crossover, types=ypea.Permutation)).solve(p, seed=0)
-    with pytest.raises(ValueError, match="operators need space='native'"):
-        ypea.MOEAD(operators={"tour": None}).solve(p, seed=0)
+        native = NativeCrossover(uniform_crossover, types=ypea.Permutation)
+        ypea.SPEA2(space="encoded", crossover=native).solve(p, seed=0)
+    with pytest.raises(ValueError, match="operators need space='native' or 'auto'"):
+        ypea.MOEAD(space="encoded", operators={"tour": None}).solve(p, seed=0)
     with pytest.raises(ValueError, match="space must be"):
         ypea.NSGAIII(space="codes").solve(p, seed=0)
 

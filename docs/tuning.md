@@ -67,7 +67,7 @@ if __name__ == "__main__":
 
 The first line is the best setting found. The second describes the first race: 83 random settings ran on 6 instances (484 runs, because settings were dropped along the way), and 55 survived. `result.runs` is the number of runs used in total, and `result.elites` holds the surviving settings of the last race, best first.
 
-`budget` counts runs, not evaluations. With `output`, every run is saved, and the same call resumes an interrupted tuning. The result depends only on `seed`, not on `n_jobs`.
+`budget` counts runs, not evaluations. With `output`, every run is saved, and the same call resumes an interrupted tuning. A changed model or data is recognized and runs again, as in an experiment. The result depends only on `seed`, not on `n_jobs`.
 
 ### Choosing what to tune
 
@@ -156,6 +156,7 @@ if __name__ == "__main__":
 |  | Holm APV | 1 | 1 | control | 0.653 | 1 | 1 |
 
 Friedman test on the mean error over 4 problems: chi2 = 3.857, p = 0.57. Iman and Davenport: F = 0.7168, p = 0.621. Post hoc z test against DE(crossover_prob=0.5, pop_size=20) with Holm adjusted p values (Derrac et al. 2011).
+With 4 problems, the p values of the Friedman test are rough: use about 10 problems or more for a ranking.
 ```
 
 No setting wins on every function, and the Friedman p value of 0.57 shows no significant difference between the six on these four problems.

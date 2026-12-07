@@ -6,6 +6,7 @@ import numpy as np
 
 from ..algorithm import Algorithm, check, is_int, is_real
 from ..operators import NativeOperators, check_operator
+from ..operators.library import resolve_space
 
 
 class SA(Algorithm):
@@ -36,7 +37,9 @@ class SA(Algorithm):
     mutation_rate : probability that a component changes in a move (at least one changes)
     mutation_step_size : standard deviation of the Gaussian move (in code units)
     mutation_step_size_damp : the step size is multiplied by this after every iteration
-    space : "encoded" (default) moves in the [0, 1] codes. "native" applies the native
+    space : "auto" (the default) chooses "native" when every variable is a permutation, selection
+        or partition type, or when the operator settings ask for it, and "encoded" otherwise.
+        "encoded" moves in the [0, 1] codes. "native" applies the native
         mutation of each variable type, and types without one use the Gaussian move.
     operators : dict, optional
         Maps a variable name to an object with a ``mutate(x, rng)`` method, or a tuple
@@ -56,7 +59,7 @@ class SA(Algorithm):
 
     def __init__(self, *, max_sub_iter=10, initial_temp=1000.0, final_temp=1.0, move_count=5,
                  mutation_rate=0.1, mutation_step_size=0.1, mutation_step_size_damp=0.99,
-                 pop_size=10, space="encoded", operators=None, mutation=None, selection="pool", **kwargs):
+                 pop_size=10, space="auto", operators=None, mutation=None, selection="pool", **kwargs):
         self.max_sub_iter = max_sub_iter
         self.selection = selection
         self.initial_temp, self.final_temp = initial_temp, final_temp
@@ -81,13 +84,13 @@ class SA(Algorithm):
         check(is_real(self.mutation_step_size, 0), "mutation_step_size must be nonnegative")
         check(is_real(self.mutation_step_size_damp, 0) and self.mutation_step_size_damp > 0,
               "mutation_step_size_damp must be positive")
-        check(self.space in ("encoded", "native"), "space must be 'encoded' or 'native'")
+        check(self.space in ("auto", "encoded", "native"), "space must be 'auto', 'encoded' or 'native'")
         check(self.operators is None or isinstance(self.operators, dict),
               "operators must be a dict of variable name to operators, or None")
         check_operator(self.mutation, "mutation", self.space)
 
     def check_problem(self, problem):
-        check_operator(self.mutation, "mutation", self.space, problem)
+        check_operator(self.mutation, "mutation", resolve_space(self, problem), problem)
 
     def initialize(self):
         self.pop = self.initial_population()
@@ -97,7 +100,8 @@ class SA(Algorithm):
         self._temp_damp = (self.final_temp / self.initial_temp) ** (1 / steps)
         self._sigma = self.mutation_step_size
         self._native = None
-        if self.space == "native":
+        self._space = resolve_space(self, self.problem)
+        if self._space == "native":
             self._native = NativeOperators(self.problem, self.operators, mutation=self.mutation,
                                            rate=self.mutation_rate, sigma=self.mutation_step_size)
 

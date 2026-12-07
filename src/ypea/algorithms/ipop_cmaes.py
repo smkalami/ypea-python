@@ -62,7 +62,6 @@ class IPOPCMAES(CMAES):
 
     name = "CMA-ES with Restarts and Increasing Population Size"
     short_name = "IPOP-CMA-ES"
-    renamed = {"incpopsize": ("pop_size_factor", None)}
 
     mu = None  # always lambda // 2, not a setting (kept as a class attribute for pickling)
 

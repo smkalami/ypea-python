@@ -131,7 +131,7 @@ def test_operator_compatibility_errors():
     with pytest.raises(ValueError, match="space='encoded'"):
         ypea.GA(space="native", crossover=SBX())
     with pytest.raises(ValueError, match="space='native'"):
-        ypea.GA(mutation=NativeMutation(lambda x, rng: x, types=ypea.Integer))
+        ypea.GA(space="encoded", mutation=NativeMutation(lambda x, rng: x, types=ypea.Integer))
     with pytest.raises(TypeError, match="Crossover"):
         ypea.GA(crossover=PolynomialMutation())
     with pytest.raises(TypeError, match="Mutation"):
@@ -147,3 +147,22 @@ def test_operator_compatibility_errors():
         SBX(eta=-1)
     with pytest.raises(ValueError, match="prob"):
         PolynomialMutation(prob=2)
+
+
+def test_auto_space_chooses_native_for_ordering_problems_only():
+    tour = ypea.problems.random_tsp(12, seed=1)
+    box = ypea.benchmarks.problem("sphere", 4)
+    mixed = ypea.Problem([ypea.Permutation("p", n=4), ypea.Real("x", shape=2)], lambda s: float(s.x.sum()))
+    for alg, problem, want in [
+        (ypea.GA(max_nfe=200), tour, "native"),
+        (ypea.SA(max_nfe=200), tour, "native"),
+        (ypea.NSGAII(max_nfe=200), ypea.benchmarks.multi_problem("zdt1", dim=5), "encoded"),
+        (ypea.GA(max_nfe=200), box, "encoded"),
+        (ypea.GA(max_nfe=200), mixed, "encoded"),  # not only ordering variables
+        (ypea.GA(max_nfe=200, space="encoded"), tour, "encoded"),
+        (ypea.GA(max_nfe=200, crossover=SBX()), tour, "encoded"),  # a code operator asks for codes
+        (ypea.GA(max_nfe=200, mutation=NativeMutation(lambda x, rng: x, types=ypea.Real)), box, "native"),
+    ]:
+        result = alg.solve(problem, seed=0)
+        assert result.extra["space"] == want, (alg, problem.name)
+        assert alg.space in ("auto", "encoded")  # the setting itself is not overwritten

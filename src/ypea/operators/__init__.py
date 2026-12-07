@@ -428,11 +428,11 @@ def native_variation(problem, operators, crossover, mutation, code_crossover, co
 
 def check_space(alg, problem=None):
     """Check the ``space``, ``operators``, ``crossover`` and ``mutation`` settings of ``alg``."""
-    if alg.space not in ("encoded", "native"):
-        raise ValueError("space must be 'encoded' or 'native'")
+    if alg.space not in ("auto", "encoded", "native"):
+        raise ValueError("space must be 'auto', 'encoded' or 'native'")
     if not (alg.operators is None or isinstance(alg.operators, dict)):
         raise ValueError("operators must be a dict of variable name to operators, or None")
-    if alg.operators and alg.space != "native":
-        raise ValueError("operators need space='native'")
+    if alg.operators and alg.space == "encoded":
+        raise ValueError("operators need space='native' or 'auto'")
     check_operator(alg.crossover, "crossover", alg.space, problem)
     check_operator(alg.mutation, "mutation", alg.space, problem)

@@ -27,8 +27,8 @@ def test_every_population_algorithm_takes_it_within_the_budget(cls):
 def test_memetic_ga_beats_plain_ga_on_a_tour():
     p = ypea.problems.random_tsp(30, seed=1)
     ls = ypea.HillClimbing(moves={ypea.Permutation: ("inversion",)}, restart=False)
-    plain = ypea.GA(max_nfe=20_000).solve(p, seed=0)
-    r = ypea.GA(local_search=ls, local_search_nfe=200, max_nfe=20_000).solve(p, seed=0)
+    plain = ypea.GA(max_nfe=20_000, space="encoded").solve(p, seed=0)
+    r = ypea.GA(local_search=ls, local_search_nfe=200, max_nfe=20_000, space="encoded").solve(p, seed=0)
     assert r.best.obj_value < 0.9 * plain.best.obj_value
 
 

@@ -320,7 +320,7 @@ def test_wrong_use(name):
         make(name, max_archive=0)
     if name != "MOPSO":
         with pytest.raises(ValueError, match="native"):
-            make(name, mutation=NativeMutation(keep, ypea.Permutation))
+            make(name, space="encoded", mutation=NativeMutation(keep, ypea.Permutation))
         with pytest.raises(TypeError, match="crossover"):
             make(name, crossover="sbx")
 

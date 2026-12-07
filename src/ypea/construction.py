@@ -153,13 +153,14 @@ class _Sequence(_Part):
 
 
 class _Values(_Part):
-    def __init__(self, var, a, b):
+    def __init__(self, var, a, b, who="An ant colony algorithm"):
         super().__init__(var, a, b)
         self.width = (var.ub - var.lb + 1).ravel()
         d, top = len(self.width), int(self.width.max())
         if d * top > MAX_TABLE:
-            raise ValueError(f"{var.name}: too many integer values for an ant colony table "
-                             f"({d} components x {top} values)")
+            raise ValueError(f"{who}: the integer variable {var.name!r} has too many values for a "
+                             f"construction table ({d} components x {top} values). Use a smaller range, or "
+                             f"an algorithm that searches the codes, such as GA or DE.")
         self.shape = (d, top)
         self.user_shape = (*var.shape, top)
         self.allowed = np.arange(top) < self.width[:, None]
@@ -252,15 +253,17 @@ class Construction:
     order : "random" or "fixed", the order in which an ant fills the positions
     """
 
-    def __init__(self, problem, pheromone="successor", tour=False, order="random"):
+    def __init__(self, problem, pheromone="successor", tour=False, order="random", algorithm=None):
         self.problem = problem
+        who = algorithm or "The ant colony algorithms and GRASP"  # named in the error messages
         self.parts, self.names = [], []
         for var, a, b in zip(problem.vars, problem._slices[:-1], problem._slices[1:], strict=True):
             if isinstance(var, (Real, FixedSum)):
-                raise ValueError(f"{var.name}: ant colony algorithms build discrete solutions and do not support "
-                                 f"{type(var).__name__} variables. Use ACOR for continuous problems.")
+                raise ValueError(f"{who} builds discrete solutions and does not accept the {type(var).__name__} "
+                                 f"variable {var.name!r}. For real or fixed-sum variables use ACOR, L-SHADE, DE "
+                                 f"or GA, or a local search method.")
             if isinstance(var, Integer):
-                self.parts.append(_Values(var, a, b))
+                self.parts.append(_Values(var, a, b, who))
                 self.names.append(var.name)
                 continue
             for r in range(var.rows):

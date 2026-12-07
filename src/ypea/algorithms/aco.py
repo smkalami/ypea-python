@@ -78,7 +78,7 @@ class AntColony(Algorithm):
               "tau0 may be inf only for MaxMinAntSystem, which clamps it to tau_max")
 
     def _construction(self, problem):
-        cons = Construction(problem, self.pheromone, self.tour, self.order)
+        cons = Construction(problem, self.pheromone, self.tour, self.order, algorithm=self.short_name)
         h = self.heuristic(problem) if callable(self.heuristic) else self.heuristic
         check(h is None or isinstance(h, dict), "the heuristic function must return None or a dict")
         return cons, cons.heuristic(h)

@@ -37,7 +37,6 @@ class BBO(Algorithm):
 
     name = "Biogeography-based Optimization"
     short_name = "BBO"
-    renamed = {"mutation_prob": ("mutation_rate", None)}
 
     def __init__(self, *, keep_rate=0.2, alpha=1.0, mutation_rate=0.1, mutation_step_size=0.05,
                  mutation_step_size_damp=0.99, **kwargs):

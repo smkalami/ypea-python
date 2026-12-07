@@ -8,6 +8,7 @@ from ..algorithm import Algorithm, check, is_int, is_real
 from ..benchmarks.multi import das_dennis
 from ..comparison import Comparator
 from ..operators import SBX, PolynomialMutation, check_space, native_variation
+from ..operators.library import resolve_space
 
 DECOMPOSITIONS = ("tchebycheff", "weighted_sum", "pbi")
 
@@ -99,10 +100,9 @@ class MOEAD(Algorithm):
     name = "Multiobjective Evolutionary Algorithm Based on Decomposition"
     short_name = "MOEA/D"
     objectives = "multi"
-    renamed = {"batch": ("update", {False: "steady", True: "generational"})}
 
     def __init__(self, *, neighbors=20, decomposition="tchebycheff", theta=5.0, crossover=None, mutation=None,
-                 space="encoded", operators=None, update="steady", max_archive=None, **kwargs):
+                 space="auto", operators=None, update="steady", max_archive=None, **kwargs):
         self.neighbors = neighbors
         self.decomposition = decomposition
         self.theta = theta
@@ -135,7 +135,8 @@ class MOEAD(Algorithm):
         t = min(self.neighbors, n)
         dist = np.linalg.norm(self.weights[:, None] - self.weights[None], axis=-1)
         self.neighborhood = np.argsort(dist, axis=1, kind="stable")[:, :t]
-        if self.space == "native":
+        self._space = resolve_space(self, self.problem)
+        if self._space == "native":
             self._crossover, self._mutation = native_variation(self.problem, self.operators, self.crossover,
                                                                self.mutation, SBX(prob=1.0), PolynomialMutation())
         else:

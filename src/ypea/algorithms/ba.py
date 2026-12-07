@@ -67,7 +67,6 @@ class BA(Algorithm):
 
     name = "Bees Algorithm"
     short_name = "BA"
-    renamed = {"type": ("variant", None)}
 
     def __init__(self, *, variant="standard", selected_site_ratio=0.5, selected_site_bee_ratio=0.1,
                  elite_site_ratio=0.4, elite_site_bee_ratio=2.0, recruited_bee_ratio=0.1,

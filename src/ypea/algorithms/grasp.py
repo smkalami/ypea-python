@@ -42,7 +42,6 @@ class GRASP(LocalSearch):
 
     name = "Greedy Randomized Adaptive Search Procedure"
     short_name = "GRASP"
-    renamed = {"strategy": ("improvement", None)}
 
     def __init__(self, *, heuristic=None, alpha=None, pheromone="successor", tour=False, order="random",
                  improvement="first", batch=10, **kwargs):
@@ -71,7 +70,7 @@ class GRASP(LocalSearch):
         return self.step
 
     def _construction(self, problem):
-        cons = Construction(problem, self.pheromone, self.tour, self.order)
+        cons = Construction(problem, self.pheromone, self.tour, self.order, algorithm=self.short_name)
         h = self.heuristic(problem) if callable(self.heuristic) else self.heuristic
         check(h is None or isinstance(h, dict), "the heuristic function must return None or a dict")
         return cons, cons.heuristic(h)

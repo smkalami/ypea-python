@@ -67,7 +67,6 @@ class CA(Algorithm):
 
     name = "Cultural Algorithm"
     short_name = "CA"
-    renamed = {"selection": ("survival", {True: "best", False: "offspring"})}
 
     def __init__(self, *, accept_rate=0.2, influence_type=4, alpha=0.9, beta=0.2, survival="best", **kwargs):
         self.accept_rate = accept_rate

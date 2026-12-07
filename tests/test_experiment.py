@@ -261,11 +261,11 @@ def test_igd_and_hypervolume_are_stored_and_compared(tmp_path):
     # error means IGD with a true front, smaller is better, and hypervolume is larger is better
     t = rep.table(stats=("mean",))
     # without SciPy the last note says the rank sum test is missing
-    assert ("mean IGD" in t.notes[-1] or stats.scipy_stats() is None) and rep.smaller_is_better(p.name)
+    assert (any("mean IGD" in n for n in t.notes) or stats.scipy_stats() is None) and rep.smaller_is_better(p.name)
     assert t.data["describe"][p.name]["RS"]["mean"] == pytest.approx(rep.values("RS", p.name, "igd").mean())
     assert not rep.smaller_is_better(p.name, "hypervolume")
     t = rep.table(metric="hypervolume", stats=("mean",))
-    assert "mean hypervolume" in t.notes[-1] or stats.scipy_stats() is None
+    assert any("mean hypervolume" in n for n in t.notes) or stats.scipy_stats() is None
     assert t.data["friedman"]["ranks"].tolist() == [1.0, 2.0]  # NSGA-II beats random search
     grid, curves = rep.curves("RS", p.name, "igd")
     assert grid.tolist() == [300, 600] and curves[0].tolist() == pytest.approx(cp["igd"])
@@ -325,3 +325,76 @@ def test_multi_objective_report_figures_and_html(tmp_path):
     plt.close("all")
     page = rep.save_html(metric="hypervolume").read_text("utf-8")
     assert "mean hypervolume" in page and page.count("<img") == 3
+
+
+def test_runs_without_a_feasible_solution_count_as_worst():
+    from ypea.experiment.tables import comparison_table
+
+    samples = {"p": {"A": np.array([1.0, 2.0, 3.0]), "B": np.array([0.5, np.inf, 0.6])}}
+    table = comparison_table(samples, ["A", "B"], ["p"], {"p": True}, test=None)
+    b = table.data["describe"]["p"]["B"]
+    assert (b["feasible"], b["runs"]) == (2, 3) and b["mean"] == pytest.approx(0.55)  # feasible runs only
+    ranks = table.data["friedman"]["ranks"]
+    assert ranks[1] > ranks[0]  # B had a run without a feasible solution, so it ranks last
+    assert any(row[1]["text"] == "Feasible" and row[3]["text"] == "2 of 3" for row in table.rows)
+
+
+def test_report_values_use_the_best_feasible_solution():
+    from ypea.experiment import Report
+
+    meta = {"algorithms": {"A": {}}, "problems": [{"name": "p", "sense": "min", "optimum": 1.0}]}
+
+    def record(run, best, best_feasible):
+        return {"label": "A", "problem": "p", "run": run,
+                "result": {"best": best, "best_feasible": best_feasible}}
+
+    records = [
+        record(0, {"obj_value": 3.0, "violation": 0.0}, {"obj_value": 3.0, "violation": 0.0}),
+        record(1, {"obj_value": 0.5, "violation": 2.0}, {"obj_value": 4.0, "violation": 0.0}),  # penalty
+        record(2, {"obj_value": 0.2, "violation": 1.0}, None),  # never feasible
+    ]
+    values = Report(meta, records).values("A", "p")
+    np.testing.assert_array_equal(values, [2.0, 3.0, np.inf])
+
+
+def test_a_changed_model_is_not_confused_with_stored_runs(tmp_path):
+    # the same problem name and output folder, but data the objective reads changes: the stored
+    # runs must not be reused. A noisy objective must still resume.
+    data = {"shift": 0.0, "noise": 0.0, "calls": 0}
+    rng = np.random.default_rng(0)
+
+    def objective(sol):
+        data["calls"] += 1
+        return float(np.sum((sol.x - data["shift"]) ** 2)) + data["noise"] * rng.random()
+
+    def run():
+        problem = ypea.Problem(ypea.Real("x", shape=2, lb=-1, ub=1), objective, name="p")
+        Experiment({"RS": ypea.RandomSearch(pop_size=10)}, [problem], runs=1, max_nfe=50, seed=1,
+                   output=tmp_path).run()
+
+    run()
+    data["calls"] = 0
+    run()
+    assert data["calls"] < 50  # resumed: only the few fingerprint evaluations
+    data["shift"] = 0.5
+    data["calls"] = 0
+    run()
+    assert data["calls"] >= 50  # the model changed, so the run was done again
+
+    data["noise"] = 1.0  # a noisy objective: identified by its structure, so it resumes
+    run()
+    data["calls"] = 0
+    run()
+    assert data["calls"] < 50
+
+
+def test_a_friedman_test_on_few_problems_carries_a_note():
+    from ypea.experiment.tables import comparison_table
+
+    rng = np.random.default_rng(0)
+    few = {f"p{i}": {"A": rng.random(5), "B": rng.random(5) + 1} for i in range(3)}
+    notes = comparison_table(few, ["A", "B"], list(few), dict.fromkeys(few, True), test=None).notes
+    assert any("rough" in n for n in notes)
+    many = {f"p{i}": {"A": rng.random(5), "B": rng.random(5) + 1} for i in range(10)}
+    notes = comparison_table(many, ["A", "B"], list(many), dict.fromkeys(many, True), test=None).notes
+    assert not any("rough" in n for n in notes)

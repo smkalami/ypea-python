@@ -70,7 +70,7 @@ MAX-MIN Ant System finds a tour of length 432 in under a second, 1.4 percent abo
 
 Six setups, each with 10 seeded runs of 100 000 evaluations:
 
-- **GA, codes**: GA on the [0, 1] codes of the tour (random keys), the default `space="encoded"`.
+- **GA, codes**: GA on the [0, 1] codes of the tour (random keys), `space="encoded"`.
 - **GA, native**: GA with `space="native"`, so the permutation crossovers (OX, PMX and CX) and moves.
 - **Memetic GA**: the native GA with a population of 20, where 10 percent of the new tours get a 2-opt local search of up to 1000 evaluations (`local_search=`, see [Memetic runs](../algorithms/memetic.md)).
 - **HC, 2-opt**: hill climbing with inversion moves only, which restarts from a random tour at each local optimum.

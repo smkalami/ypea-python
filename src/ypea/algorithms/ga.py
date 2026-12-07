@@ -6,10 +6,9 @@ import numpy as np
 
 from ..algorithm import Algorithm, check, is_int, is_real
 from ..operators import NativeOperators, check_operator
+from ..operators.library import resolve_space
 
-_SELECTION = {"random": "random", "rand": "random",
-              "roulette": "roulette", "roulettewheel": "roulette", "rw": "roulette",
-              "tournament": "tournament"}
+_SELECTION = ("random", "roulette", "tournament")
 
 
 class GA(Algorithm):
@@ -30,13 +29,15 @@ class GA(Algorithm):
     mutation_rate : fraction of components changed in a mutant. 0 turns mutation off, also in the native space
     mutation_step_size : standard deviation of the Gaussian mutation (in code units)
     mutation_step_size_damp : the step size is multiplied by this after every iteration
-    selection : "roulette" (rank-based roulette wheel, also "roulettewheel" or "rw"), "tournament"
+    selection : "roulette" (rank-based roulette wheel), "tournament"
         or "random"
     selection_pressure : roulette wheel probabilities are proportional to
         exp(-selection_pressure * r), with the rank r from 0 (best) to 1 (worst). Larger values
         favor the best solutions more.
     tournament_size : number of competitors in tournament selection
-    space : "encoded" (the default) works on the [0, 1] codes. "native" decodes each
+    space : "auto" (the default) chooses "native" when every variable is a permutation, selection
+        or partition type, or when the operator settings ask for it, and "encoded" otherwise.
+        "encoded" works on the [0, 1] codes. "native" decodes each
         variable, applies its native operators (``ypea.operators``), and encodes the
         children back. Types without native operators use the code operators.
     operators : dict, optional
@@ -66,7 +67,7 @@ class GA(Algorithm):
 
     def __init__(self, *, crossover_prob=0.7, crossover_inflation=0.5, mutation_prob=0.3,
                  mutation_rate=0.1, mutation_step_size=0.1, mutation_step_size_damp=0.99,
-                 selection="roulette", selection_pressure=5.0, tournament_size=3, space="encoded",
+                 selection="roulette", selection_pressure=5.0, tournament_size=3, space="auto",
                  operators=None, crossover=None, mutation=None, **kwargs):
         self.crossover_prob = crossover_prob
         self.crossover_inflation = crossover_inflation
@@ -74,7 +75,7 @@ class GA(Algorithm):
         self.mutation_rate = mutation_rate
         self.mutation_step_size = mutation_step_size
         self.mutation_step_size_damp = mutation_step_size_damp
-        self.selection = _SELECTION.get(str(selection).lower(), selection)
+        self.selection = selection
         self.selection_pressure = selection_pressure
         self.tournament_size = tournament_size
         self.space = space
@@ -92,26 +93,27 @@ class GA(Algorithm):
         check(is_real(self.mutation_step_size, 0), "mutation_step_size must be nonnegative")
         check(is_real(self.mutation_step_size_damp, 0) and self.mutation_step_size_damp > 0,
               "mutation_step_size_damp must be positive")
-        check(self.selection in _SELECTION.values(),
+        check(self.selection in _SELECTION,
               "selection must be 'roulette', 'tournament' or 'random'")
         check(is_real(self.selection_pressure, 0), "selection_pressure must be nonnegative")
         check(is_int(self.tournament_size, 1),
               "tournament_size must be a positive integer")
-        check(self.space in ("encoded", "native"), "space must be 'encoded' or 'native'")
+        check(self.space in ("auto", "encoded", "native"), "space must be 'auto', 'encoded' or 'native'")
         check(self.operators is None or isinstance(self.operators, dict),
               "operators must be a dict of variable name to operators, or None")
         check_operator(self.crossover, "crossover", self.space)
         check_operator(self.mutation, "mutation", self.space)
 
     def check_problem(self, problem):
-        check_operator(self.crossover, "crossover", self.space, problem)
-        check_operator(self.mutation, "mutation", self.space, problem)
+        check_operator(self.crossover, "crossover", resolve_space(self, problem), problem)
+        check_operator(self.mutation, "mutation", resolve_space(self, problem), problem)
 
     def initialize(self):
         self.pop = self.sort(self.initial_population())
         self._sigma = self.mutation_step_size
         self._native = None
-        if self.space == "native":
+        self._space = resolve_space(self, self.problem)
+        if self._space == "native":
             self._native = NativeOperators(self.problem, self.operators, crossover=self.crossover,
                                            mutation=self.mutation, alpha=self.crossover_inflation,
                                            rate=self.mutation_rate, sigma=self.mutation_step_size)

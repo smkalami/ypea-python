@@ -6,6 +6,7 @@ import numpy as np
 
 from ..algorithm import Algorithm, check, is_int
 from ..operators import SBX, PolynomialMutation, check_space, native_variation
+from ..operators.library import resolve_space
 from ..population import Population
 
 
@@ -102,7 +103,7 @@ class SPEA2(Algorithm):
     short_name = "SPEA2"
     objectives = "multi"
 
-    def __init__(self, *, archive_size=None, crossover=None, mutation=None, space="encoded", operators=None,
+    def __init__(self, *, archive_size=None, crossover=None, mutation=None, space="auto", operators=None,
                  max_archive=None, **kwargs):
         self.archive_size = archive_size
         self.crossover = crossover
@@ -122,7 +123,8 @@ class SPEA2(Algorithm):
         check_space(self, problem)
 
     def initialize(self):
-        if self.space == "native":
+        self._space = resolve_space(self, self.problem)
+        if self._space == "native":
             self._crossover, self._mutation = native_variation(self.problem, self.operators, self.crossover,
                                                                self.mutation, SBX(), PolynomialMutation())
         else:

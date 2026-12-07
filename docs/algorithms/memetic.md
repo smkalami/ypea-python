@@ -6,9 +6,9 @@ algorithm of at most `local_search_nfe` evaluations (default 100). A better solu
 in the population (Lamarckian). The local search counts its evaluations, including its start,
 toward the run's budget, and the run's limits stop it too.
 
-Use moves that differ from the population's own variation, or the local search undoes it. On
-tours, for example, a hill climber with inversion (2-opt) moves suits a GA that uses order
-crossover.
+Use moves that differ from the population's own variation, or the local search undoes it. A
+local search helps most where the population's own operators are weak, for example a GA that
+searches the [0, 1] codes of a tour.
 
 ## Example
 
@@ -20,7 +20,7 @@ problem = ypea.problems.random_tsp(50, seed=2)
 moves = {ypea.Permutation: ("inversion",)}
 two_opt = ypea.HillClimbing(moves=moves, restart=False)
 
-alg = ypea.GA(local_search=two_opt, local_search_nfe=500, max_nfe=50_000)
+alg = ypea.GA(space="encoded", local_search=two_opt, local_search_nfe=500, max_nfe=50_000)
 result = alg.solve(problem, seed=1)
 print(result.summary())
 ```
@@ -29,7 +29,9 @@ print(result.summary())
 GA on random_tsp50
   best objective value: 870.115
   feasible: True (violation 0)
-  evaluations: 50000, iterations: 11, time: 2.28 s, stopped by: max_nfe
+  evaluations: 50000, iterations: 11, time: 1.39 s, stopped by: max_nfe
 ```
 
-The same GA without the local search ends near 1450 on this problem.
+The same GA without the local search ends near 1450 on this problem. With its native tour operators,
+the default for a tour (`space="auto"`), GA alone reaches about 612, so on tours the native space
+matters more than the local search.

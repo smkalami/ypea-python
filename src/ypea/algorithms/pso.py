@@ -42,7 +42,6 @@ class PSO(Algorithm):
 
     name = "Particle Swarm Optimization"
     short_name = "PSO"
-    renamed = {"wdamp": ("w_damp", None)}
 
     def __init__(self, *, w=0.9, w_damp=0.99, c1=2.0, c2=2.0, w_final=0.4, max_velocity=0.15, **kwargs):
         self.w, self.w_damp, self.c1, self.c2 = w, w_damp, c1, c2

@@ -21,3 +21,4 @@
 
 Wilcoxon rank sum test against L-SHADE at alpha = 0.05: + better, = no significant difference, − worse.
 Friedman test on the mean error over 3 problems: chi2 = 6, p = 0.0498. Post hoc z test against L-SHADE with Holm adjusted p values (Derrac et al. 2011).
+With 3 problems, the p values of the Friedman test are rough: use about 10 problems or more for a ranking.

@@ -60,7 +60,7 @@ YPEA is available for Python and, from version 2.0, for MATLAB, with the same al
     pip install ypea
     ```
 
-    YPEA needs Python 3.12 or newer. The optional extras for plots and statistics are in [Getting started](getting-started.md).
+    YPEA needs Python 3.10 or newer. The optional extras for plots and statistics are in [Getting started](getting-started.md).
 
 === "MATLAB"
 

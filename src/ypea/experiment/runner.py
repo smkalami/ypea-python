@@ -147,6 +147,7 @@ class Experiment:
                     settings = {
                         "algorithm": f"{type(alg).__module__}.{type(alg).__qualname__}",
                         "params": _plain(alg.params()), "problem": p.name,
+                        "model": self._model_key(p),
                         "max_nfe": self.max_nfe, "max_iter": self.max_iter,
                         "seeds": self.seeds, "seed": seed_info, "run": i, "checkpoints": nfe,
                     }
@@ -157,6 +158,13 @@ class Experiment:
                            "seed": seed, "checkpoints": nfe, "settings": settings, "indicators": ind,
                            "key": store.key_hash(settings),
                            "path": None if self.output is None else store.run_path(self.output, label, p.name, i)}
+
+    def _model_key(self, problem):
+        """The fingerprint of a problem's model, computed once per problem."""
+        cache = self.__dict__.setdefault("_model_keys", {})
+        if problem.name not in cache:
+            cache[problem.name] = store.model_fingerprint(problem)
+        return cache[problem.name]
 
     def metadata(self) -> dict:
         """The settings of the experiment and the versions and machine it runs on, as saved in ``metadata.json``."""

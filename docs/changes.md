@@ -29,7 +29,7 @@ Codes such as F1, V1 and A1 label the defects found in a review of the original 
 | Evaluation | One solution at a time. | Also vectorized (`vectorized=True`) or parallel (`executor=`). Objective values that are not finite (NaN, inf, -inf) count as the worst, and NaN constraint values as infinite violation. |
 | Display | On by default, one line per iteration. | Off by default. Use `display=True` or `callbacks=[ypea.callbacks.Print()]`. |
 | Plots | Methods of the algorithm class. | `ypea.plot.convergence(result)`. |
-| Setting names | `wdamp` (PSO), `type` (BA), `mutation_prob` (BBO) and `selection="roulettewheel"` (GA). | `w_damp`, `variant`, `mutation_rate` and `selection="roulette"`. The old names still work. The first three give a deprecation warning and will be removed in version 2.0. |
+| Setting names | `wdamp` (PSO), `type` (BA), `mutation_prob` (BBO) and `selection="roulettewheel"` (GA). | `w_damp`, `variant`, `mutation_rate` and `selection="roulette"`. The old names are no longer accepted. |
 
 ## Algorithms
 
@@ -210,6 +210,12 @@ These paper values were tested and not adopted, because they did worse:
 | MOPSO | `w` | 0.7 | 0.4 | Coello Coello et al. (2004) | 21 ZDT, DTLZ and WFG problems: 0.7 had 14 wins, 2 ties, 5 losses in IGD and 13, 4, 4 in hypervolume against 0.4 |
 
 The other defaults equal their paper value (CMA-ES, IPOP-CMA-ES, L-SHADE, FA `gamma`), use the standard published values (JADE, SHADE, Nelder-Mead), or keep the original value, because their papers give no general value or have not been checked yet.
+
+### Search space
+
+| Algorithms | Parameter | Default | Alternative | Evidence (default against alternative) |
+|---|---|---|---|---|
+| GA, SA, NSGA-II, NSGA-III, SPEA2, MOEA/D | `space` | "auto" (native for permutation, selection and partition problems) | "encoded" | permutations: GA on the [0, 1] codes ends 79.6 percent above the optimum of eil51 in its best of 10 runs, against 1.4 percent with native operators ([TSP](applications/tsp.md)); selections and partitions: no study yet, native operators follow the same reasoning |
 
 ### Local search methods
 

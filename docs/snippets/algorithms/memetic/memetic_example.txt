@@ -1,4 +1,4 @@
 GA on random_tsp50
   best objective value: 846.706
   feasible: true (violation 0)
-  evaluations: 50000, iterations: 8, time: 2.96 s, stopped by: max_nfe
+  evaluations: 50000, iterations: 8, time: 4.04 s, stopped by: max_nfe

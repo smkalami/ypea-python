@@ -9,6 +9,7 @@ import numpy as np
 from ..algorithm import Algorithm, check, is_int
 from ..benchmarks.multi import das_dennis
 from ..operators import SBX, PolynomialMutation, check_space, native_variation
+from ..operators.library import resolve_space
 from ..population import Population
 
 
@@ -173,7 +174,9 @@ class NSGAII(Algorithm):
         ``space="native"``. None (the default) is polynomial mutation with the paper's
         settings, ``PolynomialMutation(eta=20)``, which changes each of the n codes with
         probability 1/n.
-    space : "encoded" (the default) applies ``crossover`` and ``mutation`` to the [0, 1]
+    space : "auto" (the default) chooses "native" when every variable is a permutation, selection
+        or partition type, or when the operator settings ask for it, and "encoded" otherwise.
+        "encoded" applies ``crossover`` and ``mutation`` to the [0, 1]
         codes. "native" applies the native operators of each variable type (see the guide
         Native operators). Real variables keep SBX and polynomial mutation, so a problem
         with only Real variables runs exactly as with "encoded".
@@ -191,7 +194,7 @@ class NSGAII(Algorithm):
     short_name = "NSGA-II"
     objectives = "multi"
 
-    def __init__(self, *, crossover=None, mutation=None, space="encoded", operators=None, max_archive=None,
+    def __init__(self, *, crossover=None, mutation=None, space="auto", operators=None, max_archive=None,
                  **kwargs):
         self.crossover = crossover
         self.mutation = mutation
@@ -213,7 +216,8 @@ class NSGAII(Algorithm):
 
     def initialize(self):
         cx, mut = self.default_operators()
-        if self.space == "native":
+        self._space = resolve_space(self, self.problem)
+        if self._space == "native":
             self._cx, self._mut = native_variation(self.problem, self.operators, self.crossover, self.mutation,
                                                    cx, mut)
         else:

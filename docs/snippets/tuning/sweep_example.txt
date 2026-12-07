@@ -8,3 +8,4 @@
 |  | Holm APV | 1 | 1 | 1 | 0.653 | 1 | control |
 
 Friedman test on the mean error over 4 problems: chi2 = 3, p = 0.7. Iman and Davenport: F = 0.5294, p = 0.751. Post hoc z test against DE(crossover_prob=0.9, pop_size=50) with Holm adjusted p values (Derrac et al. 2011).
+With 4 problems, the p values of the Friedman test are rough: use about 10 problems or more for a ranking.

@@ -9,6 +9,7 @@
 
 Wilcoxon rank sum test against MOEA/D at alpha = 0.05: + better, = no significant difference, − worse.
 Friedman test on the mean IGD over 3 problems: chi2 = 0.6667, p = 0.717. Iman and Davenport: F = 0.25, p = 0.79. Post hoc z test against MOEA/D with Holm adjusted p values (Derrac et al. 2011).
+With 3 problems, the p values of the Friedman test are rough: use about 10 problems or more for a ranking.
 | Problem | Statistic | NSGA-II | MOEA/D | SPEA2 |
 |:---|:---|---:|---:|---:|
 | zdt1_m2_d30 | Mean | 6.633e-01 = | **6.810e-01** | 6.500e-01 = |
@@ -20,3 +21,4 @@ Friedman test on the mean IGD over 3 problems: chi2 = 0.6667, p = 0.717. Iman an
 
 Wilcoxon rank sum test against MOEA/D at alpha = 0.05: + better, = no significant difference, − worse.
 Friedman test on the mean hypervolume over 3 problems: chi2 = 4.667, p = 0.097. Iman and Davenport: F = 7, p = 0.0494. Post hoc z test against MOEA/D with Holm adjusted p values (Derrac et al. 2011).
+With 3 problems, the p values of the Friedman test are rough: use about 10 problems or more for a ranking.

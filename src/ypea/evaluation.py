@@ -292,8 +292,13 @@ class Evaluator:
         self._archive_ids = ids_new
 
 
+#: a largest first violation below this counts as none, so a constraint that the first
+#: solutions miss only by rounding does not get a tiny scale (and a huge weight) for the run
+MIN_SCALE = 1e-9
+
+
 def _scales(P):
-    """Scale of each constraint: its largest finite violation in P, or 1 if that is 0."""
+    """Scale of each constraint: its largest finite violation in P, or 1 if that is below MIN_SCALE."""
     P = np.where(np.isfinite(P), P, 0.0)
     s = P.max(axis=0)
-    return np.where(s > 0, s, 1.0)
+    return np.where(s >= MIN_SCALE, s, 1.0)
