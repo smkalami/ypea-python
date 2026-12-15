@@ -398,3 +398,115 @@ def test_a_friedman_test_on_few_problems_carries_a_note():
     many = {f"p{i}": {"A": rng.random(5), "B": rng.random(5) + 1} for i in range(10)}
     notes = comparison_table(many, ["A", "B"], list(many), dict.fromkeys(many, True), test=None).notes
     assert not any("rough" in n for n in notes)
+
+
+def test_a12_matches_the_u_statistic_and_handles_ties_and_inf():
+    scipy_stats = pytest.importorskip("scipy.stats")
+    rng = np.random.default_rng(3)
+    a, b = rng.integers(0, 8, 15).astype(float), rng.integers(2, 10, 12).astype(float)
+    u = scipy_stats.mannwhitneyu(a, b).statistic  # pairs with a > b, ties count half
+    assert stats.a12(a, b)[0] == pytest.approx(1 - u / (len(a) * len(b)))
+    assert stats.a12(a, b, smaller_is_better=False)[0] == pytest.approx(u / (len(a) * len(b)))
+    assert stats.a12([1, 1], [1, 1, 1]) == (0.5, "negligible")
+    assert stats.a12([1, 2], [3, 4]) == (1.0, "large")
+    assert stats.a12([3, 4], [1, 2]) == (0.0, "large")
+    assert stats.a12([1, np.inf], [np.inf, np.inf])[0] == 0.75  # infinite values tie
+    # the thresholds of Vargha and Delaney: 0.56, 0.64 and 0.71
+    ones, zeros = [1.0] * 100, [0.0] * 100
+    for wins, label in ((55, "negligible"), (56, "small"), (63, "small"), (64, "medium"), (71, "large")):
+        a = zeros[:wins] + [2.0] * (100 - wins)
+        assert stats.a12(a, ones[:1]) == (pytest.approx(wins / 100), label)
+        assert stats.a12(ones[:1], a)[1] == label  # the same distance on the other side
+
+
+def test_holm_by_hand_and_posthoc_unchanged():
+    assert stats.holm([0.01, 0.04, 0.03]) == pytest.approx([0.03, 0.06, 0.06])
+    assert stats.holm([0.5, 0.9]) == [1.0, 1.0]
+    assert stats.holm([]) == []
+
+
+def test_kruskal_matches_scipy():
+    scipy_stats = pytest.importorskip("scipy.stats")
+    rng = np.random.default_rng(5)
+    samples = [rng.integers(0, 6, 9).astype(float), rng.normal(2, 1, 12), rng.normal(3, 1, 7)]
+    ref = scipy_stats.kruskal(*samples)
+    out = stats.kruskal(samples)
+    assert out["h"] == pytest.approx(ref.statistic) and out["p"] == pytest.approx(ref.pvalue)
+    assert stats.kruskal([[1, 1], [1, 1, 1]]) == {"h": 0.0, "p": 1.0}
+    with pytest.raises(ValueError):
+        stats.kruskal([[1, 2]])
+
+
+def test_pairwise_table():
+    pytest.importorskip("scipy")
+    rng = np.random.default_rng(1)
+    samples = {"A": rng.normal(0, 1, 20), "B": rng.normal(3, 1, 20), "C": rng.normal(0.1, 1, 20)}
+    t = tables.pairwise_table(samples, ["A", "B", "C"], title="f1")
+    assert t.header == ["A", "B", "p", "Holm p", "A12", "Effect", "Better"] and len(t.rows) == 3
+    pairs = {(p["a"], p["b"]): p for p in t.data["pairs"]}
+    assert pairs["A", "B"]["better"] == "A" and pairs["B", "C"]["better"] == "C"
+    assert pairs["A", "C"]["better"] is None and pairs["A", "B"]["effect"] == "large"
+    assert [p["holm"] for p in t.data["pairs"]] == pytest.approx(stats.holm([p["p"] for p in t.data["pairs"]]))
+    assert "Kruskal-Wallis" in t.notes[0] and "no difference" in t.to_markdown()
+    # larger is better: the same samples now favor B
+    assert tables.pairwise_table(samples, ["A", "B"], smaller_is_better=False).data["pairs"][0]["better"] == "B"
+    with pytest.raises(ValueError):
+        tables.pairwise_table({"A": samples["A"], "B": np.array([])}, ["A", "B"])
+
+
+def _target_report():
+    meta = {"algorithms": {"A": {}, "B": {}},
+            "problems": [{"name": "p", "sense": "min", "optimum": 1.0}, {"name": "q", "sense": "max", "optimum": None}]}
+
+    def record(label, problem, run, nfe, values, total=100, old=False):
+        result = {"nfe": total, "trace": {"nfe": nfe, "obj_value": values, "violation": [0.0] * len(nfe)}}
+        if not old:
+            result["feasible_trace"] = {"nfe": nfe, "obj_value": values}
+        return {"label": label, "problem": problem, "run": run, "result": result}
+
+    records = [
+        record("A", "p", 0, [1, 10, 40], [9.0, 1.5, 1.05]),   # error 0.5 at 10, 0.05 at 40
+        record("A", "p", 1, [1, 30], [5.0, 1.2]),             # error 0.2 at 30
+        record("A", "p", 2, [1], [7.0], total=80),            # never
+        record("B", "p", 0, [5], [1.0]),
+        record("B", "p", 1, [2, 7], [3.0, 1.0], old=True),    # stored without the feasible trace
+        record("B", "p", 2, [9], [0.6]),                      # below the optimum: the error is 0.4
+        record("A", "q", 0, [1, 20], [2.0, 8.0]),
+        record("B", "q", 0, [1], [3.0]),
+    ]
+    return Report(meta, records)
+
+
+def test_evals_to_target_and_the_fixed_target_table():
+    rep = _target_report()
+    np.testing.assert_array_equal(rep.evals_to_target("A", "p", 0.5), [10, 30, np.inf])
+    np.testing.assert_array_equal(rep.evals_to_target("A", "p", 0.1), [40, np.inf, np.inf])
+    np.testing.assert_array_equal(rep.evals_to_target("B", "p", 0.0), [5, 7, np.inf])
+    np.testing.assert_array_equal(rep.evals_to_target("A", "q", 8.0, metric="obj_value"), [20])  # maximization
+    np.testing.assert_array_equal(rep.evals_to_target("B", "q", 8.0, metric="obj_value"), [np.inf])
+    rep.zero_below = 0.45  # the error 0.4 now counts as 0
+    np.testing.assert_array_equal(rep.evals_to_target("B", "p", 0.0), [5, 7, 9])
+    rep.zero_below = None
+    assert tables.expected_running_time([10, 30, np.inf], [100, 100, 80]) == (10 + 30 + 80) / 2
+    assert tables.expected_running_time([np.inf], [100]) == np.inf
+    t = rep.fixed_target({"p": 0.5, "q": 8.0})
+    assert t.data["p"]["success"] == {"A": 2, "B": 3} and t.data["p"]["ert"] == {"A": 60.0, "B": 7.0}
+    assert t.data["q"]["ert"] == {"A": 20.0, "B": np.inf}
+    text = t.to_markdown()
+    assert "2 of 3" in text and "**7**" in text and "n/a" in text and "Auger and Hansen" in text
+    with pytest.raises(ValueError, match="no value"):
+        rep.fixed_target({"p": 0.5})
+
+
+def test_an_infeasible_point_does_not_reach_the_target():
+    p = ypea.Problem(ypea.Real("x", shape=2, lb=-5, ub=5), lambda s: (float(np.sum(s.x**2)), 1.0 - s.x[0]),
+                     name="shifted", optimum=1.0)  # x[0] >= 1, so the optimum is 1 at (1, 0)
+    rep = Experiment({"DE": ypea.DE(pop_size=10)}, [p], runs=3, max_nfe=600, seed=1).run().report()
+    hits = rep.evals_to_target("DE", "shifted", 1e-2)
+    final = rep.values("DE", "shifted")
+    assert np.array_equal(np.isfinite(hits), final <= 1e-2) and np.all(hits[np.isfinite(hits)] <= 600)
+    # the unconstrained minimum 0 lies below the optimum, so only feasible points may count
+    for r, h in zip(rep.records("DE", "shifted"), hits, strict=True):
+        ft = r["result"]["feasible_trace"]
+        first = [n for n, f in zip(ft["nfe"], ft["obj_value"], strict=True) if abs(f - 1.0) <= 1e-2]
+        assert (first[0] if first else np.inf) == h

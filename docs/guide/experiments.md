@@ -149,6 +149,102 @@ Random algorithms give a different result in every run, so a lower mean can be l
 
 `table.data` holds the numbers, for example `table.data["friedman"]["ranks"]`. `report.values(label, problem)` gives the final values of the runs, and `report.curves(label, problem)` the best value of every run along the evaluations.
 
+### Comparing every pair
+
+The table above compares each algorithm with one control. When no algorithm is the control, `report.pairwise(problem)` compares every pair on one problem:
+
+```python
+import ypea
+from ypea.experiment import Experiment
+
+problems = ypea.benchmarks.cec2017(10, functions=[1, 5, 11])
+algorithms = {
+    "DE": ypea.DE(),
+    "PSO": ypea.PSO(),
+    "L-SHADE": ypea.LSHADE(),
+}
+
+exp = Experiment(
+    algorithms,
+    problems,
+    runs=5,
+    max_nfe=3_000,
+    seed=2026,
+    output="results/cec2017",
+)
+exp.run()
+report = exp.report()
+
+print(report.pairwise("cec2017_f5_d10"))
+```
+
+```text
+| A | B | p | Holm p | A12 | Effect | Better |
+|:---|:---|---:|---:|---:|---:|---:|
+| DE | PSO | 0.0317 | 0.0635 | 0.08 | large | no difference |
+| DE | L-SHADE | 0.00794 | 0.0238 | 0.00 | large | L-SHADE |
+| PSO | L-SHADE | 0.0952 | 0.0952 | 0.16 | large | no difference |
+
+cec2017_f5_d10: Kruskal-Wallis test over 3 algorithms: H = 9.74, p = 0.00767.
+Wilcoxon rank sum test of each pair, with Holm adjusted p values over the 3 pairs. Better: the algorithm that is significantly better at alpha = 0.05.
+A12: the chance that a run of A beats a run of B (Vargha and Delaney 2000), 0.5 means no difference.
+```
+
+- **Kruskal-Wallis test** over all algorithms: a small p value means that at least one algorithm differs from the others on this problem.
+- **p** is the Wilcoxon rank sum test of the pair, and **Holm p** corrects it for the number of pairs. Testing many pairs finds some "significant" differences by chance, and the correction guards against that. Here the first pair is below 0.05 alone, but not after the correction.
+- **A12** is an effect size (Vargha and Delaney 2000): the chance that a random run of A beats a random run of B. 0.5 means no difference, 0 that B always wins and 1 that A always wins. A p value says whether a difference is real, and A12 says how large it is. The label is negligible, small (from 0.56 or 0.44), medium (from 0.64 or 0.36) or large (from 0.71 or 0.29).
+
+With 5 runs the effects look large while most tests stay undecided. Use 20 runs or more for a real comparison.
+
+### Reaching a target
+
+A table of final values says how good the results are at the end of the budget. A fixed-target analysis asks the other question: how many evaluations does an algorithm need to reach a given quality? `report.fixed_target(target)` counts the runs that reached the target and gives the expected running time (ERT):
+
+```python
+import ypea
+from ypea.experiment import Experiment
+
+problems = ypea.benchmarks.cec2017(10, functions=[1, 5, 11])
+algorithms = {
+    "DE": ypea.DE(),
+    "PSO": ypea.PSO(),
+    "L-SHADE": ypea.LSHADE(),
+}
+
+exp = Experiment(
+    algorithms,
+    problems,
+    runs=5,
+    max_nfe=3_000,
+    seed=2026,
+    output="results/cec2017",
+)
+exp.run()
+report = exp.report()
+
+table = report.fixed_target(100.0)
+print(table)
+print(report.evals_to_target("L-SHADE", "cec2017_f5_d10", 100.0))
+```
+
+```text
+| Problem | Statistic | DE | PSO | L-SHADE |
+|:---|:---|---:|---:|---:|
+| cec2017_f1_d10 | Success | 0 of 5 | 0 of 5 | 0 of 5 |
+|  | ERT | n/a | n/a | n/a |
+| cec2017_f5_d10 | Success | 5 of 5 | 5 of 5 | 5 of 5 |
+|  | ERT | 754.6 | **332.4** | 415.2 |
+| cec2017_f11_d10 | Success | 0 of 5 | 4 of 5 | 5 of 5 |
+|  | ERT | n/a | **2316** | 2710 |
+
+Success: the runs that reached the target error of 100.
+ERT: the expected running time, the evaluations of all runs divided by the number of runs that reached the target (Auger and Hansen 2005). Lower is better, and n/a means that no run reached it.
+
+[428. 655. 246. 362. 385.]
+```
+
+The ERT estimates how many evaluations it takes to reach the target once, when a failed run is followed by a new one. On the last problem PSO has the lower ERT although one of its runs failed, because its successful runs were fast. `target` is one number for all problems, or a dict from problem name to number. `evals_to_target` gives the evaluations of each run (infinite for a run that never reached the target), and `report.plot_ecdf(problem, target)` draws the share of runs that reached it against the evaluations. With one objective only feasible solutions count. With several objectives the target is an IGD or a hypervolume, checked at the checkpoints.
+
 ### Exporting tables
 
 Each table can be saved as CSV, Markdown, LaTeX or HTML:

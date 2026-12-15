@@ -75,13 +75,19 @@ class Front:
     ``positions`` has shape (k, code_size), ``obj_values`` (k, n_obj) and ``violations``
     (k,). ``solutions`` holds the k decoded solutions. The rows are sorted by the first
     objective (then the second, and so on), best first. ``front[i]`` gives an
-    ``Individual`` whose ``obj_value`` is an array.
+    ``Individual`` whose ``obj_value`` is an array. ``sense`` holds "min" or "max" for each
+    objective (None means all are minimized).
+
+    ``knee()``, ``compromise()`` and ``by_weights(weights)`` each choose one solution and
+    return its index, so ``front[front.knee()]`` is that solution. They work on normalized
+    objectives: 0 is the best value of an objective on the front and 1 its worst.
     """
 
     positions: np.ndarray
     obj_values: np.ndarray
     violations: np.ndarray
     solutions: list
+    sense: list | None = None
 
     def __len__(self):
         return len(self.violations)
@@ -93,6 +99,60 @@ class Front:
     def feasible(self) -> np.ndarray:
         """True for each feasible solution (all of them, once any feasible solution was found)."""
         return self.violations <= 0
+
+    def normalized(self) -> np.ndarray:
+        """The objective values scaled to [0, 1] per objective, shape (k, n_obj): 0 is the best
+        value on the front and 1 the worst. An objective with one value on the front is 0."""
+        if len(self) == 0:
+            raise ValueError("the front is empty")
+        f = np.asarray(self.obj_values, dtype=float)
+        if self.sense is not None:
+            f = f * np.array([1.0 if s == "min" else -1.0 for s in self.sense])
+        lo, span = f.min(axis=0), np.ptp(f, axis=0)
+        return (f - lo) / np.where(span > 0, span, 1.0)
+
+    def knee(self) -> int:
+        """Index of the knee point: the solution with the smallest sum of normalized
+        objectives. It lies farthest below the hyperplane through the worst value of each
+        objective, which for two objectives is the line through the two ends of the front
+        (Das 1999). Near it, a small gain in one objective costs a large loss in another.
+        The first of equal solutions is taken.
+
+        Das, I. (1999). On characterizing the "knee" of the Pareto curve based on
+        normal-boundary intersection. Structural Optimization, 18, 107 to 115.
+        """
+        return int(np.argmin(self.normalized().sum(axis=1)))
+
+    def compromise(self) -> int:
+        """Index of the compromise solution: the one closest (Euclidean distance on
+        normalized objectives) to the ideal point, which has the best value of every
+        objective (Zeleny 1973). The first of equal solutions is taken.
+
+        Zeleny, M. (1973). Compromise programming. In Multiple Criteria Decision Making,
+        University of South Carolina Press, 262 to 301.
+        """
+        return int(np.argmin(np.sum(self.normalized() ** 2, axis=1)))
+
+    def pseudo_weights(self) -> np.ndarray:
+        """The pseudo weights of each solution (Deb 2001), shape (k, n_obj): how much it
+        favors each objective, ``(1 - normalized)`` scaled so that each row sums to 1. A
+        solution that is worst in every objective gets equal weights.
+
+        Deb, K. (2001). Multi-Objective Optimization using Evolutionary Algorithms. Wiley.
+        """
+        w = 1 - self.normalized()
+        total = w.sum(axis=1, keepdims=True)
+        return np.where(total > 0, w / np.where(total > 0, total, 1.0), 1 / w.shape[1])
+
+    def by_weights(self, weights) -> int:
+        """Index of the solution whose pseudo weights are closest to ``weights`` (one
+        positive importance per objective, scaled to sum 1; the distance is the sum of
+        absolute differences). ``by_weights([3, 1])`` favors the first objective."""
+        w = np.asarray(weights, dtype=float)
+        pw = self.pseudo_weights()
+        if w.shape != (pw.shape[1],) or np.any(w < 0) or not w.sum() > 0:
+            raise ValueError(f"weights must be {pw.shape[1]} non-negative numbers, not all zero")
+        return int(np.argmin(np.abs(pw - w / w.sum()).sum(axis=1)))
 
 
 @dataclass

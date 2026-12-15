@@ -1,0 +1,9 @@
+| A | B | p | Holm p | A12 | Effect | Better |
+|:---|:---|---:|---:|---:|---:|---:|
+| DE | PSO | 0.0952 | 0.19 | 0.16 | large | no difference |
+| DE | L-SHADE | 0.0159 | 0.0476 | 0.04 | large | L-SHADE |
+| PSO | L-SHADE | 0.31 | 0.31 | 0.28 | large | no difference |
+
+cec2017_f5_d10: Kruskal-Wallis test over 3 algorithms: H = 6.98, p = 0.0305.
+Wilcoxon rank sum test of each pair, with Holm adjusted p values over the 3 pairs. Better: the algorithm that is significantly better at alpha = 0.05.
+A12: the chance that a run of A beats a run of B (Vargha and Delaney 2000), 0.5 means no difference.

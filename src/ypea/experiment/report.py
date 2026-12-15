@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 
 from . import store
-from .tables import comparison_table
+from .tables import comparison_table, fixed_target_table, pairwise_table
 
 METRICS = ("error", "obj_value", "igd", "hypervolume")
 NAMES = {"igd": "IGD", "hypervolume": "hypervolume"}
@@ -152,6 +152,77 @@ class Report:
         smaller = {p: self.smaller_is_better(p, metric) for p in self.problems}
         return comparison_table(samples, self.labels, self.problems, smaller, stat=stat, stats=tuple(stats),
                                 test=test, baseline=baseline, alpha=alpha, fmt=fmt, metric=self._shown(metric))
+
+    def pairwise(self, problem, metric="error", alpha=0.05):
+        """All pairs of algorithms on one problem, as a ``Table``: the Wilcoxon rank sum p
+        value of each pair, its Holm adjusted p value over all pairs, and the A12 effect
+        size with its label (Vargha and Delaney 2000). A note gives the Kruskal-Wallis test
+        over all algorithms. Use it when no single algorithm is the control. Needs SciPy.
+        """
+        samples = {a: self.values(a, problem, metric) for a in self.labels}
+        return pairwise_table(samples, self.labels, self.smaller_is_better(problem, metric), alpha, problem)
+
+    def evals_to_target(self, label, problem, target, metric="error") -> np.ndarray:
+        """The evaluations each run of one algorithm needed to reach ``target`` on one
+        problem, infinite for a run that never reached it.
+
+        A run reaches the target when its value of ``metric`` is at least as good: an error
+        or IGD at or below it, a hypervolume at or above it, an objective value at or beyond
+        it in the problem's sense. With one objective only feasible solutions count, and the
+        evaluation is exact. With several objectives it is the first checkpoint at which
+        the target was met, so it is as fine as the checkpoints."""
+        key = self._key(problem, metric)
+        smaller = self.smaller_is_better(problem, metric)
+        out = []
+        for r in self.records(label, problem):
+            if key in ("igd", "hypervolume"):
+                cp = r["checkpoints"]
+                if cp is None:
+                    raise ValueError(f"the runs on {problem} have no checkpoints (they need max_nfe)")
+                nfe, f = cp["nfe"], [float(v) for v in cp[key]]
+            else:
+                trace = r["result"].get("feasible_trace")
+                if trace is None or trace["nfe"] is None:  # a run stored without it
+                    t = r["result"]["trace"]
+                    ok = [v <= 0 for v in t["violation"]]
+                    trace = {"nfe": [n for n, k in zip(t["nfe"], ok, strict=True) if k],
+                             "obj_value": [v for v, k in zip(t["obj_value"], ok, strict=True) if k]}
+                nfe, f = trace["nfe"], [float(v) for v in trace["obj_value"]]
+            f = np.array(f, dtype=float)
+            if key == "error":
+                f = self._floor(np.abs(f - self._problem[problem]["optimum"]))
+            reached = f <= target if smaller else f >= target
+            out.append(float(nfe[int(np.argmax(reached))]) if reached.any() else np.inf)
+        return np.array(out, dtype=float)
+
+    def fixed_target(self, target, metric="error", fmt=".4g"):
+        """Fixed-target table: for each algorithm and problem, how many runs reached
+        ``target`` and the expected running time (ERT), the evaluations spent by all runs
+        divided by the number of runs that reached the target (Auger and Hansen 2005). The
+        lowest ERT is in bold. ``target`` is one number for all problems or a dict from
+        problem name to number. See ``evals_to_target`` for when a run reaches the target.
+
+        Auger, A. and Hansen, N. (2005). Performance evaluation of an advanced local search
+        evolutionary algorithm. IEEE Congress on Evolutionary Computation, 1777 to 1784.
+        """
+        targets = target if isinstance(target, dict) else dict.fromkeys(self.problems, target)
+        missing = [p for p in self.problems if p not in targets]
+        if missing:
+            raise ValueError(f"target has no value for {missing}")
+        hits = {p: {a: self.evals_to_target(a, p, targets[p], metric) for a in self.labels} for p in self.problems}
+        spent = {p: {a: np.array([r["result"]["nfe"] for r in self.records(a, p)], dtype=float)
+                     for a in self.labels} for p in self.problems}
+        return fixed_target_table(hits, spent, self.labels, self.problems, targets, self._shown(metric), fmt)
+
+    def plot_ecdf(self, problem, target, metric="error", ax=None):
+        """The share of runs of each algorithm that reached ``target`` on one problem,
+        against the evaluations (the empirical cumulative distribution of
+        ``evals_to_target``). A curve that rises earlier and higher is better."""
+        from .. import plot
+
+        hits = {a: self.evals_to_target(a, problem, target, metric) for a in self.labels if self.records(a, problem)}
+        top = max([r["result"]["nfe"] for a in self.labels for r in self.records(a, problem)] or [1])
+        return plot.ecdf(hits, top, title=f"{problem}, target {target:g}")
 
     def _shown(self, metric):
         """The metric's name in notes and titles: IGD or hypervolume when every problem has

@@ -375,3 +375,40 @@ def test_front_plot_accepts_a_result():
     r = ypea.RandomSearch(max_nfe=200).solve(p, seed=1)
     ax = ypea.plot.front(r, r.front, true_front=pareto_front("zdt1", 50))
     assert len(ax.collections) == 3
+
+
+def test_choosing_one_solution_from_a_front():
+    from ypea.result import Front
+
+    F = np.array([[0.0, 10.0], [1.0, 4.0], [2.0, 1.0], [6.0, 0.5], [10.0, 0.0]])
+    front = Front(np.zeros((5, 1)), F, np.zeros(5), list(range(5)))
+    n = front.normalized()
+    assert np.allclose(n[:, 0], F[:, 0] / 10) and np.allclose(n[:, 1], F[:, 1] / 10)
+    assert front.knee() == 2 and front.compromise() == 2
+    # the knee is the point farthest from the line through the two ends
+    d = (1 - n.sum(axis=1)) / np.sqrt(2)
+    assert int(np.argmax(d)) == front.knee()
+    w = front.pseudo_weights()
+    assert np.allclose(w.sum(axis=1), 1) and np.allclose(w[0], [1, 0]) and np.allclose(w[4], [0, 1])
+    assert front.by_weights([1, 0]) == 0 and front.by_weights([0, 5]) == 4 and front.by_weights([1, 1]) == 2
+    with pytest.raises(ValueError):
+        front.by_weights([1, 1, 1])
+    with pytest.raises(ValueError):
+        front.by_weights([0, 0])
+    # a maximized objective: the same front with the second objective as "larger is better"
+    flipped = Front(np.zeros((5, 1)), F * [1, -1], np.zeros(5), list(range(5)), ["min", "max"])
+    assert np.allclose(flipped.normalized(), n) and flipped.knee() == 2
+    # one solution, and an objective with a single value
+    one = Front(np.zeros((1, 1)), np.array([[3.0, 4.0]]), np.zeros(1), [0])
+    assert one.knee() == 0 and one.compromise() == 0 and np.allclose(one.pseudo_weights(), [[0.5, 0.5]])
+    flat = Front(np.zeros((2, 1)), np.array([[1.0, 5.0], [2.0, 5.0]]), np.zeros(2), [0, 1])
+    assert flat.knee() == 0 and np.allclose(flat.normalized()[:, 1], 0)
+    with pytest.raises(ValueError, match="empty"):
+        Front(np.zeros((0, 1)), np.zeros((0, 2)), np.zeros(0), []).knee()
+
+
+def test_a_result_front_carries_the_senses():
+    p = ypea.Problem(ypea.Real("x", shape=3, lb=0, ub=1), lambda s: [float(s.x[0]), float(1 - s.x[0] + s.x[1])],
+                     sense=["min", "max"])
+    front = ypea.NSGAII(max_nfe=400, pop_size=20).solve(p, seed=1).front
+    assert front.sense == ["min", "max"] and 0 <= front.knee() < len(front)

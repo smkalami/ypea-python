@@ -66,3 +66,19 @@ def test_front_plots():
     with pytest.raises(ValueError):
         ypea.plot.front()
     plt.close("all")
+
+
+def test_ecdf():
+    ax = ypea.plot.ecdf({"A": [10, 30, np.inf], "B": [np.inf, np.inf]}, 100)
+    x, y = ax.lines[0].get_xdata(), ax.lines[0].get_ydata()
+    assert list(x) == [0, 10, 30, 100] and np.allclose(y, [0, 1 / 3, 2 / 3, 2 / 3])
+    assert list(ax.lines[1].get_ydata()) == [0, 0]
+    plt.close("all")
+
+
+def test_report_ecdf():
+    p = ypea.Problem(ypea.Real("x", shape=2, lb=-5, ub=5), sphere_obj, name="sphere2", optimum=0.0)
+    rep = Experiment({"PSO": ypea.PSO(pop_size=8), "DE": ypea.DE(pop_size=8)}, [p], runs=2, max_nfe=80).run().report()
+    ax = rep.plot_ecdf("sphere2", 1.0)
+    assert len(ax.lines) == 2 and ax.lines[0].get_xdata()[-1] == 80 and "target 1" in ax.get_title()
+    plt.close("all")

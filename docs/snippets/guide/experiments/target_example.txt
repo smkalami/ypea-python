@@ -1,0 +1,12 @@
+| Problem | Statistic | DE | PSO | L-SHADE |
+|:---|:---|---:|---:|---:|
+| cec2017_f1_d10 | Success | 0 of 5 | 0 of 5 | 0 of 5 |
+|  | ERT | n/a | n/a | n/a |
+| cec2017_f5_d10 | Success | 5 of 5 | 5 of 5 | 5 of 5 |
+|  | ERT | 585 | **260** | 500 |
+| cec2017_f11_d10 | Success | 1 of 5 | 5 of 5 | 5 of 5 |
+|  | ERT | 1.489e+04 | **2025** | 2569 |
+
+Success: the runs that reached the target error of 100.
+ERT: the expected running time, the evaluations of all runs divided by the number of runs that reached the target (Auger and Hansen 2005). Lower is better, and n/a means that no run reached it.
+   678   188   551   705   378

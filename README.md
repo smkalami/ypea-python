@@ -9,7 +9,7 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24744973.svg)](https://doi.org/10.5281/zenodo.24744973)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-**Define your optimization problem once. Solve it with any of 34 metaheuristics.**
+**Define your optimization problem once. Solve it with any of 30+ metaheuristics.**
 
 Genetic algorithms, particle swarms, CMA-ES, L-SHADE, NSGA-II, ant colonies, tabu search and
 more all take the same problem and return the same result. Switching methods is one line, so you
@@ -60,8 +60,10 @@ here to your own problem in a few minutes.
 
 ## Why YPEA
 
-- **Every algorithm solves every problem.** Real, integer, binary, permutation, selection,
-  partition and fixed sum variables work with all 34 algorithms.
+- **One problem model for every algorithm.** Real, integer, binary, permutation, selection,
+  partition and fixed sum variables are all encoded in [0, 1], so an algorithm made for real
+  vectors also solves orders, selections and groupings. Only the three ant colony methods and
+  GRASP, which build discrete solutions, do not take real and fixed sum variables.
   [Problems and variables](https://smkalami.github.io/ypea-docs/guide/problems/)
 - **Constraints built in.** Return `(f, g)` and YPEA applies Deb's feasibility rules, or a
   penalty if you prefer. Equality constraints too.
@@ -90,7 +92,7 @@ here to your own problem in a few minutes.
 
 ## The algorithms
 
-All 34 algorithms, plus two ways to combine them:
+More than 30 metaheuristics, three reference methods for comparisons (Hill Climbing, Nelder-Mead and Random Search), and two ways to combine them:
 
 | Abbreviation | Full name | Python class | Family |
 |---|---|---|---|
@@ -115,7 +117,7 @@ All 34 algorithms, plus two ways to combine them:
 | AS | [Ant System (with Elitist and Rank-Based AS)](https://smkalami.github.io/ypea-docs/algorithms/ant-system/) | `ypea.AntSystem` | Ant colonies (discrete problems) |
 | ACS | [Ant Colony System](https://smkalami.github.io/ypea-docs/algorithms/ant-colony-system/) | `ypea.AntColonySystem` | Ant colonies (discrete problems) |
 | MMAS | [MAX-MIN Ant System](https://smkalami.github.io/ypea-docs/algorithms/max-min-ant-system/) | `ypea.MaxMinAntSystem` | Ant colonies (discrete problems) |
-| HC | [Hill Climbing](https://smkalami.github.io/ypea-docs/algorithms/hill-climbing/) | `ypea.HillClimbing` | Local search |
+| HC | [Hill Climbing](https://smkalami.github.io/ypea-docs/algorithms/hill-climbing/) | `ypea.HillClimbing` | Reference methods |
 | TS | [Tabu Search](https://smkalami.github.io/ypea-docs/algorithms/tabu-search/) | `ypea.TabuSearch` | Local search |
 | VNS | [Variable Neighborhood Search](https://smkalami.github.io/ypea-docs/algorithms/vns/) | `ypea.VNS` | Local search |
 | ILS | [Iterated Local Search](https://smkalami.github.io/ypea-docs/algorithms/ils/) | `ypea.ILS` | Local search |
@@ -169,7 +171,7 @@ Follow him on [GitHub](https://github.com/smkalami), [LinkedIn](https://linkedin
 
 If YPEA helps your research, please cite it (see `CITATION.cff`):
 
-Mostapha Kalami Heris, YPEA: Yarpiz Evolutionary Algorithms for Python, version 1.0.0, 2026. https://doi.org/10.5281/zenodo.24744973
+Mostapha Kalami Heris, YPEA: Yarpiz Evolutionary Algorithms for Python, version 1.2.0, 2026. https://doi.org/10.5281/zenodo.24744973
 
 [Citing](https://smkalami.github.io/ypea-docs/citing/) also gives the citation of the original
 toolbox.

@@ -2,7 +2,7 @@
 
 ![YPEA: Yarpiz Evolutionary Algorithms](assets/brand/ypea-hero.svg)
 
-**Define your optimization problem once. Solve it with any of 34 metaheuristics.**
+**Define your optimization problem once. Solve it with any of 30+ metaheuristics.**
 
 Yarpiz Evolutionary Algorithms (YPEA) puts genetic algorithms, particle swarms, CMA-ES, L-SHADE, NSGA-II, ant colonies, tabu search and more behind one problem definition and one result. Switching methods is one line, so you can find what works for your problem and compare methods fairly. It replaces the [original YPEA toolbox](https://github.com/smkalami/ypea), redesigned, with known defects fixed and each algorithm checked against its paper.
 
@@ -22,7 +22,7 @@ YPEA is available for Python and, from version 2.0, for MATLAB, with the same al
 
 -   **[Algorithms](algorithms/index.md)**
 
-    All 34 methods, how to choose one, and a run with real output on each page.
+    More than 30 metaheuristics and three reference methods, how to choose one, and a run with real output on each page.
 
 -   **[Applications](applications/index.md)**
 
@@ -44,7 +44,7 @@ YPEA is available for Python and, from version 2.0, for MATLAB, with the same al
 
 ## Why YPEA
 
-- **Every algorithm solves every problem.** All variable types (real, integer, binary, permutation, selection, partition, fixed sum) are encoded in [0, 1], so all 34 algorithms solve every problem.
+- **One problem model for every algorithm.** All variable types (real, integer, binary, permutation, selection, partition, fixed sum) are encoded in [0, 1], so an algorithm made for real vectors also solves orders, selections and groupings. Only the three ant colony methods and GRASP, which build discrete solutions, do not take real and fixed sum variables.
 - **Constraints built in.** The objective may return `(f, g)` with `g <= 0`. Deb's feasibility rules are the default, and a penalty method is the alternative.
 - **Results you can trust.** The same seed gives the same result. The evaluation budget is never exceeded, and every improvement of the best solution is recorded with its evaluation count.
 - **Fast when you need it.** Vectorized objectives get the whole population at once, and an executor evaluates solutions in parallel.
@@ -64,7 +64,7 @@ YPEA is available for Python and, from version 2.0, for MATLAB, with the same al
 
 === "MATLAB"
 
-    Download `ypea-2.0.1.mltbx` from the [latest release](https://github.com/smkalami/ypea/releases/latest) and open it in MATLAB, which installs it as an add-on. Or clone [smkalami/ypea](https://github.com/smkalami/ypea) and add its folder (the one that holds `+ypea`) to the path:
+    Download `ypea-2.1.0.mltbx` from the [latest release](https://github.com/smkalami/ypea/releases/latest) and open it in MATLAB, which installs it as an add-on. Or clone [smkalami/ypea](https://github.com/smkalami/ypea) and add its folder (the one that holds `+ypea`) to the path:
 
     ```matlab
     addpath("path/to/ypea")

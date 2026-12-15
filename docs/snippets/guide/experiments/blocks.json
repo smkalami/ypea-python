@@ -15,20 +15,30 @@
   },
   {
     "python_index": 4,
-    "block": "export_example"
+    "block": "pairwise_example",
+    "differs": "MATLAB draws its own random numbers, so the values differ from Python's"
   },
   {
     "python_index": 5,
+    "block": "target_example",
+    "differs": "target is a number, or a containers.Map or struct from problem name to number; MATLAB draws its own random numbers"
+  },
+  {
+    "python_index": 6,
+    "block": "export_example"
+  },
+  {
+    "python_index": 7,
     "block": "figures_example",
     "differs": "figures are saved with exportgraphics"
   },
   {
-    "python_index": 6,
+    "python_index": 8,
     "block": "sweep_example",
     "differs": "the values of each setting are fields of a struct"
   },
   {
-    "python_index": 7,
+    "python_index": 9,
     "block": "multi_example",
     "differs": "MATLAB draws its own random numbers, so the values differ from Python's; this block takes 2 to 3 minutes"
   }

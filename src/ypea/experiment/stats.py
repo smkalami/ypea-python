@@ -6,10 +6,18 @@
   correction, and the Iman and Davenport statistic. Ranks need only NumPy, p values SciPy.
 * ``posthoc``: the z test of each algorithm against a control (Derrac et al. 2011, eq. 12)
   with Holm-adjusted p values. NumPy only.
+* ``a12``: the Vargha and Delaney effect size of two samples of runs. NumPy only.
+* ``kruskal``: Kruskal-Wallis test of several samples of runs on one problem. The statistic
+  needs only NumPy, the p value SciPy.
+* ``holm``: Holm-adjusted p values of a family of tests. NumPy only.
 
 Derrac, J., Garcia, S., Molina, D. and Herrera, F. (2011). A practical tutorial on the use
 of nonparametric statistical tests as a methodology for comparing evolutionary and swarm
 intelligence algorithms. Swarm and Evolutionary Computation, 1(1), 3 to 18.
+
+Vargha, A. and Delaney, H. D. (2000). A critique and improvement of the CL common language
+effect size statistics of McGraw and Wong. Journal of Educational and Behavioral
+Statistics, 25(2), 101 to 132.
 """
 
 from __future__ import annotations
@@ -57,6 +65,66 @@ def rank_sum(a, b, alpha=0.05, smaller_is_better=True):
     return ("+" if a_lower == smaller_is_better else "-"), p
 
 
+def a12(a, b, smaller_is_better=True):
+    """Effect size of Vargha and Delaney (2000). Returns (A, label).
+
+    ``A`` is the chance that a random run of ``a`` is better than a random run of ``b``,
+    with ties counting half: 0.5 means no difference, 1 that every run of ``a`` beats
+    every run of ``b``. The label follows their thresholds for the distance from 0.5:
+    "negligible" (A between 0.44 and 0.56), "small", "medium" (from 0.64 or 0.36) and
+    "large" (from 0.71 or 0.29). Infinite values (runs with no feasible solution) are
+    allowed and tie with each other.
+    """
+    a, b = np.asarray(a, dtype=float), np.asarray(b, dtype=float)
+    n, m = len(a), len(b)
+    if n == 0 or m == 0:
+        raise ValueError("a12 needs at least one value in each sample")
+    r = rankdata(np.r_[a, b])
+    larger = (r[:n].sum() - n * (n + 1) / 2) / (n * m)  # chance that a run of a is larger
+    value = float(1 - larger if smaller_is_better else larger)
+    d = round(abs(value - 0.5), 12)  # 0.56 - 0.5 is not exactly 0.06 in floating point
+    label = "negligible" if d < 0.06 else "small" if d < 0.14 else "medium" if d < 0.21 else "large"
+    return value, label
+
+
+def holm(p) -> list:
+    """Holm-adjusted p values, in the order of ``p``:
+    ``APV_i = min(1, max over j <= i of (m - j + 1) p_j)`` for the m sorted p values."""
+    p = [float(v) for v in p]
+    out, running = [0.0] * len(p), 0.0
+    for j, i in enumerate(sorted(range(len(p)), key=lambda i: p[i])):
+        running = max(running, (len(p) - j) * p[i])
+        out[i] = min(1.0, running)
+    return out
+
+
+def kruskal(samples) -> dict:
+    """Kruskal-Wallis test of two or more samples (one array of run values each).
+
+    Returns a dict with ``h`` (the statistic with the tie correction, as in
+    ``scipy.stats.kruskal``) and ``p`` (None without SciPy). When all values are equal the
+    test is undefined, and the result is ``h = 0`` and ``p = 1``. Infinite values tie with
+    each other.
+    """
+    samples = [np.asarray(s, dtype=float) for s in samples]
+    if len(samples) < 2 or min(len(s) for s in samples) == 0:
+        raise ValueError("kruskal needs two or more samples, each with at least one value")
+    allv = np.concatenate(samples)
+    n = len(allv)
+    ties = float(np.sum(np.unique(allv, return_counts=True)[1].astype(float) ** 3) - n)
+    c = 1 - ties / (n**3 - n) if n > 1 else 0.0
+    if c <= 0:
+        return {"h": 0.0, "p": 1.0}
+    r = rankdata(allv)
+    h, start = 0.0, 0
+    for s in samples:
+        h += r[start:start + len(s)].sum() ** 2 / len(s)
+        start += len(s)
+    h = float((12 / (n * (n + 1)) * h - 3 * (n + 1)) / c)
+    st = scipy_stats()
+    return {"h": h, "p": None if st is None else float(st.chi2.sf(h, len(samples) - 1))}
+
+
 def friedman(values, smaller_is_better=True) -> dict:
     """Friedman test. ``values`` has one row per problem and one column per algorithm.
 
@@ -101,8 +169,5 @@ def posthoc(ranks, n, control) -> dict:
     others = [i for i in range(k) if i != control]
     z = {i: float((ranks[i] - ranks[control]) / se) for i in others}
     p = {i: math.erfc(abs(z[i]) / math.sqrt(2)) for i in others}
-    holm, running = {}, 0.0
-    for j, i in enumerate(sorted(others, key=lambda i: p[i]), start=1):
-        running = max(running, (k - j) * p[i])
-        holm[i] = min(1.0, running)
-    return {"z": z, "p": p, "holm": holm}
+    adjusted = holm([p[i] for i in others])
+    return {"z": z, "p": p, "holm": dict(zip(others, adjusted, strict=True))}

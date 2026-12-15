@@ -57,7 +57,7 @@ sequenceDiagram
 
 `tell(values)` takes what the objective would return, in the same order: `f`, `(f, g)` or `(f, g, h)` per solution (see [Objectives and constraints](objectives.md)), or the arrays of the whole batch for a vectorized problem. With several objectives, `f` is a list or array (shape (n, m) when vectorized).
 
-This example has a constraint and a vectorized objective, so each `ask()` gives one `Solution` whose `x` holds the whole batch, and `tell` takes the arrays of objective values and constraint values. The best solution lies on the line x + y = 2, with the value 0.5.
+This example has a constraint and a vectorized objective, so each `ask()` gives one `Solution` whose `x` and `y` hold the values of the whole batch, and `tell` takes the arrays of objective values and constraint values. The best solution lies on the line x + y = 2, with the value 0.5.
 
 ```python
 import ypea
@@ -65,12 +65,17 @@ import ypea
 
 def design(sol):
     # minimize (x - 2)^2 + (y - 1)^2 subject to x + y <= 2
-    x, y = sol.x[..., 0], sol.x[..., 1]
-    return (x - 2) ** 2 + (y - 1) ** 2, x + y - 2
+    f = (sol.x - 2) ** 2 + (sol.y - 1) ** 2
+    g = sol.x + sol.y - 2
+    return f, g
 
 
+variables = [
+    ypea.Real("x", lb=-5, ub=5),
+    ypea.Real("y", lb=-5, ub=5),
+]
 problem = ypea.Problem(
-    ypea.Real("x", shape=2, lb=-5, ub=5),
+    variables,
     objective=None,
     vectorized=True,
 )

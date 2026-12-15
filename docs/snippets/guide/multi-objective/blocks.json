@@ -15,6 +15,11 @@
   },
   {
     "python_index": 4,
+    "block": "choose_example",
+    "differs": "the methods return an index from 1, and front.at(i) gives the solution; MATLAB draws its own random numbers"
+  },
+  {
+    "python_index": 5,
     "block": "front_at_example",
     "differs": "MATLAB draws its own random numbers, so the fronts differ from Python's"
   }

@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import numpy as np
 
-__all__ = ["band", "boxes", "convergence", "front", "rank_bars"]
+__all__ = ["band", "boxes", "convergence", "ecdf", "front", "rank_bars"]
 
 def _plt():
     try:
@@ -127,6 +127,23 @@ def boxes(samples, *, log=None, ax=None, ylabel="Final error", title=None):
     if title:
         ax.set_title(title, fontsize=FONT)
     return _finish(ax, "", ylabel, np.concatenate(data), log, False)
+
+
+def ecdf(evals, max_nfe, *, ax=None, xlabel="Function evaluations",
+         ylabel="Share of runs that reached the target", title=None):
+    """Fixed-target curves: ``evals`` maps a label to the evaluations each of its runs
+    needed to reach a target (infinite for a run that never did). Draws the share of runs
+    that reached it against the evaluations, up to ``max_nfe``. Returns the Axes."""
+    ax = _axes(ax)
+    for label, v in evals.items():
+        v = np.asarray(v, dtype=float)
+        x = np.sort(v[np.isfinite(v)])
+        ax.step(np.r_[0, x, max_nfe], np.r_[0, np.arange(1, len(x) + 1), len(x)] / max(1, len(v)),
+                where="post", label=label, lw=1)
+    ax.set_ylim(-0.02, 1.02)
+    if title:
+        ax.set_title(title, fontsize=FONT)
+    return _finish(ax, xlabel, ylabel, np.array([1.0]), False, len(evals) > 1)
 
 
 def rank_bars(ranks, *, ax=None, ylabel="Average Friedman rank"):

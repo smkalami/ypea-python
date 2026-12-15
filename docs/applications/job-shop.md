@@ -111,7 +111,7 @@ Five algorithms that suit permutations, each with 10 seeded runs: 20 000 evaluat
 
 <figure markdown="span">
   ![Gantt chart of the ILS schedule for ft10 with seed 1, makespan 949](../assets/figures/job-shop-ft10.svg)
-  <figcaption>The ft10 schedule of ILS with seed 1: makespan 949, 2.0 percent above the optimum of 930. Each row is a machine, and each bar is one operation, labeled with its job where it fits.</figcaption>
+  <figcaption>The ft10 schedule of ILS with seed 1: makespan 949, 2.0 percent above the optimum of 930. It is a separate run from the 10 of the table, whose best is 945. Each row is a machine, and each bar is one operation, labeled with its job where it fits.</figcaption>
 </figure>
 
 All five find the optimum of ft06, most of them in every run. ft10 is much harder. ILS does best, with a best run 1.6 percent above the optimum and an average about 4 percent above it, followed by SA and VNS. The local search methods ([ILS](../algorithms/ils.md), [VNS](../algorithms/vns.md), [hill climbing](../algorithms/hill-climbing.md)) work well here because a small change to the order, such as swapping two operations, usually changes the schedule only a little. For the last few percent, specialized methods (tabu search on the critical path, constraint programming) are stronger: ypea is a general toolbox, and this example shows how far the general methods get.

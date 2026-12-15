@@ -172,3 +172,24 @@ def test_log_integer_stays_within_its_bounds():
         param = integer(low, 100, log=True)
         assert param.from_unit(0.0) == low
         assert param.from_unit(1.0) == 100
+
+
+def _shifted(name, shift):
+    def obj(sol):
+        return float(np.sum((sol.x - shift) ** 2))
+    return ypea.Problem(ypea.Real("x", shape=3, lb=-5, ub=5), obj, name=name)
+
+
+def test_tune_redoes_runs_when_a_problem_changes_under_its_name(tmp_path):
+    args = {"budget": 60, "space": Space({"crossover_prob": real(0, 1)}), "max_nfe_per_run": 200,
+            "first_test": 3, "seed": 0, "output": tmp_path}
+    first = tune(ypea.DE, [_shifted("a", 0.0), _shifted("b", 1.0)], **args)
+    second = tune(ypea.DE, [_shifted("a", 2.0), _shifted("b", 3.0)], **args)
+    assert len(list((tmp_path / "runs").glob("*.json"))) == first.runs + second.runs
+
+
+def test_tune_with_more_problems_than_settings():
+    probs = [_shifted(f"p{i}", i / 4) for i in range(12)]
+    r = tune(ypea.DE, probs, budget=40, space=Space({"crossover_prob": real(0, 1)}),
+             max_nfe_per_run=200, first_test=3, seed=0)
+    assert r.runs <= 40

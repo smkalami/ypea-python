@@ -20,5 +20,8 @@ Guide: [Experiments and statistics](../guide/experiments.md).
     options:
       members:
         - rank_sum
+        - a12
+        - kruskal
+        - holm
         - friedman
         - posthoc

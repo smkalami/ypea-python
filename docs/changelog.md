@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.2.0 (2026-12-15)
+
+New analysis tools. The default comparison table and all seeded results are unchanged.
+
+- **New:** `report.pairwise(problem)` compares every pair of algorithms on one problem: a Kruskal-Wallis test over all of them, the Wilcoxon rank sum test of each pair with Holm adjusted p values, and the A12 effect size of Vargha and Delaney with its label. The functions `a12`, `kruskal` and `holm` are in `ypea.experiment.stats`.
+- **New:** fixed-target analysis. `report.fixed_target(target)` gives the number of runs that reached a target and the expected running time (ERT), `report.evals_to_target` the evaluations of each run, and `report.plot_ecdf` the share of runs that reached the target against the evaluations (`ypea.plot.ecdf`).
+- **New:** choosing one solution from a front: `front.knee()`, `front.compromise()` and `front.by_weights(weights)`, with `front.pseudo_weights()` and `front.normalized()`. A front now carries the senses of its objectives in `front.sense`.
+- **Fix:** `tune` used the wrong list for the problem fingerprint in the key of a stored run. With more training problems than settings it stopped with an `IndexError`. With an `output` folder, a problem whose objective or data changed under the same name could reuse old runs. Tuning results of fresh runs are unchanged.
+- **Docs:** the headline says "30+ metaheuristics", with Hill Climbing, Nelder-Mead and Random Search listed as reference methods. The constrained examples use two named variables `x` and `y`.
+
 ## 1.1.0 (2026-12-07)
 
 Improvements made while the library has no users yet. Seeded results change only where an item says so. The old setting names are removed in this release: the promise of 1.0.0 to keep them through 1.x is withdrawn, because nobody used them.

@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "ypea"
 dynamic = ["version"]
-description = "Yarpiz Evolutionary Algorithms: define an optimization problem once, solve it with any of 34 metaheuristics."
+description = "Yarpiz Evolutionary Algorithms: define an optimization problem once, solve it with any of 30+ metaheuristics."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]

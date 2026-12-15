@@ -17,16 +17,17 @@ The table was checked against each library's source code and documentation at py
 |---|---|---|---|---|---|---|---|
 | One model for all algorithms | partial (1) | partial | partial | partial | yes | yes | partial |
 | Permutation and partition variables | yes | partial | partial | partial | partial | partial | partial |
-| Mixed variable types in one problem | yes | partial | no | partial | yes | yes | partial |
+| Mixed variable types in one problem | yes | partial | partial | partial | yes | yes | partial |
 | Constraint handling | yes | yes | yes | yes (2) | no | yes | yes |
 | Multi-objective algorithms | yes | yes | yes | yes | no | yes | yes |
 | Local search and ant colony methods | yes | partial | no | partial | partial | partial | yes |
 | Hybrids (memetic, sequences) | yes | partial | no | no | partial | partial | partial |
 | Experiment runner and statistics | yes | no | no | yes | partial | yes | yes (3) |
-| Parameter tuning | yes | yes | no | no | yes | no | no |
+| Parameter tuning | partial (4) | yes | no | no | yes | no | no |
 
-1. Every algorithm except the three ant colony methods ([AS, ACS and MMAS](algorithms/ant-colony.md)), which reject real and fixed sum variables.
+1. Every algorithm except the three ant colony methods ([AS, ACS and MMAS](algorithms/ant-colony.md)) and [GRASP](algorithms/grasp.md), which build discrete solutions and reject real and fixed sum variables.
 2. Needs a comparator other than the default.
 3. The statistical tests need an extra toolbox.
+4. The tuner takes training problems with one objective only.
 
 If a cell is wrong or out of date, please [open an issue](https://github.com/smkalami/ypea-python/issues).

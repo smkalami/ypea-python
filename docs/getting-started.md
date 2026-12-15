@@ -17,7 +17,7 @@
 
 === "MATLAB"
 
-    Download `ypea-2.0.1.mltbx` from the [latest release](https://github.com/smkalami/ypea/releases/latest) and open it in MATLAB, which installs it as an add-on. Or clone [smkalami/ypea](https://github.com/smkalami/ypea) and add its folder (the one that holds `+ypea`) to the path:
+    Download `ypea-2.1.0.mltbx` from the [latest release](https://github.com/smkalami/ypea/releases/latest) and open it in MATLAB, which installs it as an add-on. Or clone [smkalami/ypea](https://github.com/smkalami/ypea) and add its folder (the one that holds `+ypea`) to the path:
 
     ```matlab
     addpath("path/to/ypea")
@@ -120,20 +120,26 @@ import ypea
 
 
 def circle(sol):
-    x, y = sol.x
-    f = (x - 2) ** 2 + (y - 1) ** 2
-    g = x**2 + y**2 - 1  # stay inside the unit circle
+    f = (sol.x - 2) ** 2 + (sol.y - 1) ** 2
+    g = sol.x**2 + sol.y**2 - 1  # stay inside the unit circle
     return f, g
 
 
-problem = ypea.Problem(ypea.Real("x", shape=2, lb=-2, ub=2), circle)
+variables = [
+    ypea.Real("x", lb=-2, ub=2),
+    ypea.Real("y", lb=-2, ub=2),
+]
+problem = ypea.Problem(variables, circle)
 result = ypea.LSHADE(max_nfe=5_000).solve(problem, seed=1)
-print(result.best.solution.x.round(4), result.best.feasible)
+best = result.best.solution
+print(round(best.x, 4), round(best.y, 4), result.best.feasible)
 ```
 
 ```text
-[0.8944 0.4472] True
+0.8944 0.4472 True
 ```
+
+The problem has two variables, `x` and `y`, and the objective reads each by its name.
 
 The exact solution is (2, 1) / sqrt(5), about (0.8944, 0.4472), and `True` says the best solution is feasible. [Objectives and constraints](guide/objectives.md) explains how feasible and infeasible solutions compare.
 

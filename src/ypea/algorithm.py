@@ -376,7 +376,8 @@ class Algorithm:
             # sorted by the objectives, the first one first, each as "smaller is better"
             order = np.lexsort((self.problem.comparator.sign * a.F)[:, ::-1].T)
             X = a.X[order].copy()
-            front = Front(X, a.F[order].copy(), a.V[order].copy(), [decode(x) for x in X])
+            front = Front(X, a.F[order].copy(), a.V[order].copy(), [decode(x) for x in X],
+                          list(self.problem.comparator.sense))
         evaluations = None
         if ev.log is not None:
             parts = ev.log or [(np.zeros((0, self.dim)), np.zeros((0, m)), np.zeros(0))]

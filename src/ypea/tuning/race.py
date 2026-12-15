@@ -122,7 +122,7 @@ def tune(algorithm_class, problems, budget, *, space=None, max_nfe_per_run=10_00
                          "ypea.tuning.sweep, whose report gives IGD and hypervolume")
     names = [p.name for p in problems]
     # with an output folder, stored runs are recognized by the model too (a few evaluations each)
-    models = [store.model_fingerprint(p) if output is not None else None for p in problems]
+    fingerprints = [store.model_fingerprint(p) if output is not None else None for p in problems]
     if not names or len(set(names)) != len(names):
         raise ValueError(f"problem names must be unique, got {names}")
     for name, v, low in (("budget", budget, 1), ("n_jobs", n_jobs, 1), ("first_test", first_test, 2)):
@@ -162,7 +162,7 @@ def tune(algorithm_class, problems, budget, *, space=None, max_nfe_per_run=10_00
             settings = {**fixed, **configs[c], **budget_settings}
             key = store.key_hash({"algorithm": f"{algorithm_class.__module__}.{algorithm_class.__qualname__}",
                                   "settings": _plain(settings), "problem": names[p], "seed": s,
-                                  "model": models[p]})
+                                  "model": fingerprints[p]})
             path = None if output is None else str(Path(output) / "runs" / f"{key}.json")
             tasks.append((algorithm_class, settings, problems[p], s, path, key))
         out = pool.map(run_one, tasks) if pool is not None and len(tasks) > 1 else map(run_one, tasks)

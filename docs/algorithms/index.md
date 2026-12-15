@@ -37,7 +37,7 @@ The classic metaheuristics.
 
 ## Modern baselines and reference methods
 
-Four modern baselines for benchmark studies and two reference methods.
+Four modern baselines for benchmark studies, and three reference methods to compare against, which are not metaheuristics: a local search, a classical direct search and pure random sampling.
 
 | Class | Algorithm | Default population |
 |---|---|---|
@@ -45,6 +45,7 @@ Four modern baselines for benchmark studies and two reference methods.
 | [`SHADE`](shade.md) | Success History based Adaptive Differential Evolution | 100 |
 | [`LSHADE`](lshade.md) | Success History based Adaptive Differential Evolution with Linear Population Size Reduction | 18 n, falling to 4 |
 | [`IPOPCMAES`](ipop-cmaes.md) | CMA-ES with Restarts and Increasing Population Size | 4 + floor(3 ln n), doubled at each restart |
+| [`HillClimbing`](hill-climbing.md) (`HC`) | Hill Climbing with random restarts | 1 |
 | [`NelderMead`](nelder-mead.md) | Nelder-Mead Simplex | n + 1 vertices |
 | [`RandomSearch`](random-search.md) | Random Search | 100 |
 
@@ -54,7 +55,6 @@ Single-solution methods that move one solution through its neighborhood. They su
 
 | Class | Algorithm | Default population |
 |---|---|---|
-| [`HillClimbing`](hill-climbing.md) (`HC`) | Hill Climbing with random restarts | 1 |
 | [`TabuSearch`](tabu-search.md) (`TS`) | Tabu Search | 1 |
 | [`VNS`](vns.md) | Variable Neighborhood Search | 1 |
 | [`ILS`](ils.md) | Iterated Local Search | 1 |

@@ -132,6 +132,70 @@ def _save(text, path):
     return text
 
 
+def pairwise_table(samples, labels, smaller_is_better=True, alpha=0.05, title=""):
+    """All pairs of algorithms on one problem. samples[label] is the array of run values."""
+    if st.scipy_stats() is None:
+        raise ImportError(st.STATS_HINT)
+    labels = [a for a in labels if len(samples[a])]
+    if len(labels) < 2:
+        raise ValueError("a pairwise comparison needs two or more algorithms with runs")
+    kw = st.kruskal([samples[a] for a in labels])
+    pairs = []
+    for i, a in enumerate(labels):
+        for b in labels[i + 1:]:
+            value, effect = st.a12(samples[a], samples[b], smaller_is_better)
+            pairs.append({"a": a, "b": b, "p": st.rank_sum(samples[a], samples[b], alpha, smaller_is_better)[1],
+                          "a12": value, "effect": effect})
+    rows = []
+    for pair, adjusted in zip(pairs, st.holm([pair["p"] for pair in pairs]), strict=True):
+        pair["holm"] = adjusted
+        pair["better"] = None if not adjusted < alpha else pair["a"] if pair["a12"] > 0.5 else pair["b"]
+        rows.append([{"text": pair["a"]}, {"text": pair["b"]}, {"text": f"{pair['p']:.3g}"},
+                     {"text": f"{adjusted:.3g}"}, {"text": f"{pair['a12']:.2f}"}, {"text": pair["effect"]},
+                     {"text": pair["better"] or "no difference"}])
+    notes = [f"{title + ': ' if title else ''}Kruskal-Wallis test over {len(labels)} algorithms: "
+             f"H = {kw['h']:.4g}, p = {kw['p']:.3g}.",
+             f"Wilcoxon rank sum test of each pair, with Holm adjusted p values over the {len(pairs)} pairs. "
+             f"Better: the algorithm that is significantly better at alpha = {alpha}.",
+             "A12: the chance that a run of A beats a run of B (Vargha and Delaney 2000), 0.5 means no "
+             "difference."]
+    data = {"kruskal": kw, "pairs": pairs, "labels": labels}
+    return Table(["A", "B", "p", "Holm p", "A12", "Effect", "Better"], rows, notes=notes, data=data)
+
+
+def expected_running_time(hits, spent) -> float:
+    """ERT: the evaluations of all runs (up to the target for a run that reached it, the
+    whole run otherwise) divided by the number of runs that reached it. Infinite when
+    none did. ``hits`` holds the evaluations to the target (infinite when never)."""
+    hits, spent = np.asarray(hits, dtype=float), np.asarray(spent, dtype=float)
+    ok = np.isfinite(hits)
+    return float((hits[ok].sum() + spent[~ok].sum()) / ok.sum()) if ok.any() else np.inf
+
+
+def fixed_target_table(hits, spent, labels, problems, targets, metric="error", fmt=".4g"):
+    """hits[problem][label] holds the evaluations each run needed to reach the target
+    (infinite when never), spent[problem][label] the evaluations each run used."""
+    rows, groups, data = [], [], {}
+    for p in problems:
+        groups.append(len(rows))
+        ert = {a: expected_running_time(hits[p][a], spent[p][a]) if len(hits[p][a]) else np.inf for a in labels}
+        ok = {a: int(np.isfinite(hits[p][a]).sum()) for a in labels}
+        best = min(ert.values())
+        rows.append([{"text": p}, {"text": "Success"}]
+                    + [{"text": f"{ok[a]} of {len(hits[p][a])}"} for a in labels])
+        rows.append([{"text": ""}, {"text": "ERT"}]
+                    + [{"text": format(ert[a], fmt) if np.isfinite(ert[a]) else "n/a",
+                        "bold": bool(np.isfinite(best) and ert[a] == best)} for a in labels])
+        data[p] = {"target": targets[p], "success": ok, "ert": ert, "evals": {a: hits[p][a] for a in labels}}
+    same = len(set(targets.values())) == 1
+    notes = [f"Success: the runs that reached the target {metric}"
+             + (f" of {next(iter(targets.values())):g}" if same else " of each problem") + ".",
+             "ERT: the expected running time, the evaluations of all runs divided by the number of runs that "
+             "reached the target (Auger and Hansen 2005). Lower is better, and n/a means that no run "
+             "reached it."]
+    return Table(["Problem", "Statistic", *labels], rows, groups, notes, data)
+
+
 def comparison_table(samples, labels, problems, smaller, stat="mean", stats=tuple(STATS), test="wilcoxon",
                      baseline=None, alpha=0.05, fmt=".3e", metric="error"):
     """Build the comparison table.

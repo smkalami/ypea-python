@@ -4,7 +4,7 @@ Every algorithm is a class with the same interface: you set it up once with its 
 
 ## Choosing an algorithm
 
-All 34 algorithms, with their settings, defaults and papers, are listed in [Algorithms](../algorithms/index.md). No algorithm wins everywhere, so compare a few on your problem with an [experiment](experiments.md). Good starting points:
+The metaheuristics and the three reference methods (Hill Climbing, Nelder-Mead and Random Search), with their settings, defaults and papers, are listed in [Algorithms](../algorithms/index.md). No algorithm wins everywhere, so compare a few on your problem with an [experiment](experiments.md). Good starting points:
 
 - **Continuous, 10 000 evaluations per dimension or more:** L-SHADE and IPOP-CMA-ES, with JADE and SHADE close behind.
 - **Smooth or badly scaled, or a small budget:** CMA-ES. Nelder-Mead for a fast local search on a few variables.

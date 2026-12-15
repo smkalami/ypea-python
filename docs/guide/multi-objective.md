@@ -112,6 +112,50 @@ print(front[0].solution.x.round(3), front[0].obj_value.round(3), front[0].feasib
 
 `front[i]` is an `Individual` whose `obj_value` is an array. `result.best`, `result.best_feasible` and `result.error` are None, because no single solution is best.
 
+### Choosing one solution
+
+In the end, one solution has to be chosen from the front. Three methods each return the index of a solution. They work on normalized objectives, where 0 is the best value of an objective on the front and 1 its worst:
+
+```python
+import numpy as np
+import ypea
+
+
+def zdt1_like(sol):
+    x = sol.x
+    g = 1 + 9 * np.mean(x[1:])
+    return [x[0], g * (1 - np.sqrt(x[0] / g))]
+
+
+problem = ypea.Problem(ypea.Real("x", shape=5, lb=0, ub=1), zdt1_like, n_obj=2)
+result = ypea.NSGAII(max_nfe=5_000).solve(problem, seed=1)
+front = result.front
+
+knee = front[front.knee()]
+compromise = front[front.compromise()]
+favor_first = front[front.by_weights([3, 1])]
+
+print(len(front))
+print("knee        ", knee.obj_value.round(3))
+print("compromise  ", compromise.obj_value.round(3))
+print("weights 3, 1", favor_first.obj_value.round(3))
+```
+
+```text
+627
+knee         [0.202 0.551]
+compromise   [0.313 0.441]
+weights 3, 1 [0.053 0.77 ]
+```
+
+| Method | The solution it returns |
+|---|---|
+| `knee()` | The one with the smallest sum of normalized objectives. For two objectives it is the point farthest from the line through the two ends of the front (Das 1999). Near it, a small gain in one objective costs a large loss in the other. |
+| `compromise()` | The one closest to the ideal point, which has the best value of every objective (Zeleny 1973). |
+| `by_weights(weights)` | The one whose pseudo weights (Deb 2001) are closest to your weights, one importance per objective. `[3, 1]` asks for a solution that favors the first objective three to one. |
+
+`front.pseudo_weights()` gives the pseudo weights of every solution, and `front.normalized()` the normalized objectives. Maximized objectives are handled by their sense.
+
 The front uses constrained domination (Deb et al. 2002), whatever the problem's `constraints` setting. Once a feasible solution exists, the front holds only feasible solutions that no other member dominates. Before that, it holds the least violating solutions, and among equal violations the non-dominated ones. Duplicates do not enter. With `constraints="penalty"`, the algorithms themselves compare solutions by Pareto dominance of the penalized objective values.
 
 The front grows without limit by default. Multi-objective algorithms take `max_archive`, for example `ypea.NSGAII(max_archive=100)`. After each batch of evaluations, the most crowded members (smallest crowding distance) are removed one at a time until the front fits. The extreme solutions of each objective always stay.
