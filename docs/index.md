@@ -64,7 +64,7 @@ YPEA is available for Python and, from version 2.0, for MATLAB, with the same al
 
 === "MATLAB"
 
-    Download `ypea-2.1.0.mltbx` from the [latest release](https://github.com/smkalami/ypea/releases/latest) and open it in MATLAB, which installs it as an add-on. Or clone [smkalami/ypea](https://github.com/smkalami/ypea) and add its folder (the one that holds `+ypea`) to the path:
+    Download `ypea-2.2.0.mltbx` from the [latest release](https://github.com/smkalami/ypea/releases/latest) and open it in MATLAB, which installs it as an add-on. Or clone [smkalami/ypea](https://github.com/smkalami/ypea) and add its folder (the one that holds `+ypea`) to the path:
 
     ```matlab
     addpath("path/to/ypea")
