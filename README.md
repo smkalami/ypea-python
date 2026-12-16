@@ -161,6 +161,19 @@ languages share one design and one [documentation](https://smkalami.github.io/yp
 Coming from the original MATLAB toolbox (version 1.1)? Read the
 [changes from the original toolbox](https://smkalami.github.io/ypea-docs/changes/).
 
+## The YPEA ecosystem
+
+YPEA is a set of separate projects that share one design. Each has its own releases.
+
+| Project | Links |
+|---|---|
+| YPEA for Python, the library | [GitHub](https://github.com/smkalami/ypea-python), [PyPI](https://pypi.org/project/ypea/), DOI [10.5281/zenodo.24744973](https://doi.org/10.5281/zenodo.24744973) |
+| YPEA for MATLAB, the toolbox | [GitHub](https://github.com/smkalami/ypea), DOI [10.5281/zenodo.24840979](https://doi.org/10.5281/zenodo.24840979) |
+| YPEA Studio, the browser app | [ypea.yarpiz.com](https://ypea.yarpiz.com/), [GitHub](https://github.com/smkalami/ypea-studio), DOI [10.5281/zenodo.25031349](https://doi.org/10.5281/zenodo.25031349) |
+| Documentation for Python and MATLAB | [smkalami.github.io/ypea-docs](https://smkalami.github.io/ypea-docs/) |
+
+Each DOI covers all versions of its project.
+
 ## Author
 
 YPEA was created and is maintained by Mostapha Kalami Heris

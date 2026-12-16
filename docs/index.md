@@ -139,6 +139,19 @@ You describe the problem. The algorithm never sees your variable types. It searc
 
 Next: [Getting started](getting-started.md), then the [user guide](guide/problems.md) or an [algorithm](algorithms/index.md).
 
+## The YPEA ecosystem
+
+YPEA is a set of separate projects that share one design. Each has its own releases.
+
+| Project | Links |
+|---|---|
+| YPEA for Python, the library | [GitHub](https://github.com/smkalami/ypea-python), [PyPI](https://pypi.org/project/ypea/), DOI [10.5281/zenodo.24744973](https://doi.org/10.5281/zenodo.24744973) |
+| YPEA for MATLAB, the toolbox | [GitHub](https://github.com/smkalami/ypea), DOI [10.5281/zenodo.24840979](https://doi.org/10.5281/zenodo.24840979) |
+| YPEA Studio, the browser app | [ypea.yarpiz.com](https://ypea.yarpiz.com/), [GitHub](https://github.com/smkalami/ypea-studio), DOI [10.5281/zenodo.25031349](https://doi.org/10.5281/zenodo.25031349) |
+| Documentation for Python and MATLAB | [smkalami.github.io/ypea-docs](https://smkalami.github.io/ypea-docs/) |
+
+Each DOI covers all versions of its project.
+
 ## Author
 
 YPEA was created and is maintained by Mostapha Kalami Heris ([ORCID](https://orcid.org/0000-0002-2425-3796), [Yarpiz](https://yarpiz.com)), for Python, MATLAB and the browser (YPEA Studio). Follow him on [GitHub](https://github.com/smkalami), [LinkedIn](https://linkedin.com/in/smkalami), [X](https://x.com/smkalami).
